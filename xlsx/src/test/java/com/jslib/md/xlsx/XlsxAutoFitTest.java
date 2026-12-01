@@ -21,7 +21,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class XlsxAutoFitTest {
-	// average text lengths 2.5 and 15, that is, 14.28% and 85.72% of table width
+	// longest lines 4 and 19 characters; at 100 characters every cell fits on one line
 	private static final String TABLE = "|Name|Description|\n|-|-|\n|a|long long long text|\n";
 
 	private File documentDir;
@@ -45,7 +45,7 @@ public class XlsxAutoFitTest {
 	}
 
 	@Test
-	public void GivenAutoFit_WhenExecute_ThenShareDefaultTableWidthByTextQuantity() throws Exception {
+	public void GivenAutoFit_WhenExecute_ThenKeepCompactColumnAtLongestLinePlusSlack() throws Exception {
 		// GIVEN
 		String projectProperties = "table.auto.fit=true\n";
 
@@ -53,9 +53,10 @@ public class XlsxAutoFitTest {
 		Sheet sheet = generate(projectProperties, TABLE);
 
 		// THEN
-		// default table width of 100 characters, in 1/256 of character
-		assertThat(sheet.getColumnWidth(0), equalTo(3656));
-		assertThat(sheet.getColumnWidth(1), equalTo(21944));
+		// default table width of 100 characters, in 1/256 of character: first column longest line, 4, is less than minimal
+		// width of 10 so it takes only that plus 1 character slack; second column takes width left
+		assertThat(sheet.getColumnWidth(0), equalTo(5 * 256));
+		assertThat(sheet.getColumnWidth(1), equalTo(95 * 256));
 	}
 
 	@Test
@@ -67,9 +68,10 @@ public class XlsxAutoFitTest {
 		Sheet sheet = generate(projectProperties, TABLE);
 
 		// THEN
-		// 25% and 75% of 120 characters
-		assertThat(sheet.getColumnWidth(0), equalTo(30 * 256));
-		assertThat(sheet.getColumnWidth(1), equalTo(90 * 256));
+		// minimal width 25% of 120 is 30 characters, more than longest lines 4 and 19, so both columns are compact: 5 and 21
+		// with slack, then 94 characters left are shared as 4 to 19
+		assertThat(sheet.getColumnWidth(0), equalTo(21 * 256));
+		assertThat(sheet.getColumnWidth(1), equalTo(99 * 256));
 	}
 
 	@Test
@@ -83,31 +85,26 @@ public class XlsxAutoFitTest {
 		Sheet sheet = generate(projectProperties, markdown);
 
 		// THEN
-		// average lengths (4 + 1 + 17) / 3 = 7.33 and (11 + 19 + 1) / 3 = 10.33, that is, 41.50% and 58.50% after rounding to fiftieths of percent
-		assertThat(sheet.getColumnWidth(0), equalTo(10624));
-		assertThat(sheet.getColumnWidth(1), equalTo(14976));
+		// longest lines 17, from appended row, and 19; 64 characters left shared as 17 to 19, that is, 47 and 53
+		assertThat(sheet.getColumnWidth(0), equalTo(47 * 256));
+		assertThat(sheet.getColumnWidth(1), equalTo(53 * 256));
 	}
 
 	@Test
-	public void GivenAutoFitWithOutlierCell_WhenExecute_ThenIgnoreItByDefault() throws Exception {
+	public void GivenColumnWithFewLongCells_WhenExecute_ThenAvoidTallNarrowCells() throws Exception {
 		// GIVEN
-		// note column lengths 4, 8, 8, 1, 240; step column lengths 9, 10, 10, 10, 10
-		String table = "|Step text|Note|\n|-|-|\n|aaaaaaaaaa|optional|\n|bbbbbbbbbb|required|\n|cccccccccc|-|\n|dddddddddd|" + "x".repeat(240) + "|\n";
-		String trimmedProperties = "table.auto.fit=true\n";
-		String plainProperties = "table.auto.fit=true\ntable.column.outliers=0\n";
+		// code column is mostly short but two cells hold long sentences
+		String sentence = "this cell holds a rather long explanation that would wrap into a tall and narrow block of text";
+		String table = "|Code|Description|\n|-|-|\n|A1|short description of the item|\n|A2|another short description|\n|A3|yet another short one|\n|"
+				+ sentence + "|x|\n|" + sentence + "|y|\n";
 
 		// WHEN
-		Sheet trimmed = generate(trimmedProperties, table);
-		int[] trimmedWidths = { trimmed.getColumnWidth(0), trimmed.getColumnWidth(1) };
-		workbook.close();
-		Sheet plain = generate(plainProperties, table);
+		Sheet sheet = generate("table.auto.fit=true\n", table);
 
 		// THEN
-		// trimmed means 10 and 6.67, that is, 60 and 40 characters; plain means 9.8 and 52.2, that is, 15.8 and 84.2
-		assertThat(trimmedWidths[0], equalTo(60 * 256));
-		assertThat(trimmedWidths[1], equalTo(40 * 256));
-		assertThat(plain.getColumnWidth(0), equalTo(4045));
-		assertThat(plain.getColumnWidth(1), equalTo(21555));
+		// long cells get most of the 100 characters, description still fits on one line
+		assertThat(sheet.getColumnWidth(0) > 50 * 256, equalTo(true));
+		assertThat(sheet.getColumnWidth(1) >= "short description of the item".length() * 256, equalTo(true));
 	}
 
 	@Test

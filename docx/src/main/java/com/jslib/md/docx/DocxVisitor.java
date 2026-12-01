@@ -64,6 +64,8 @@ public class DocxVisitor extends CustomVisitor {
 	private final DocxImages images;
 	/** Width of the page used for content, i.e. page width minus left and right margins, in twips. */
 	private final int contentPageWidth;
+	/** Average character width of table text, in twips, used by table auto-fit. */
+	private final int tableCharWidth;
 
 	// --------------------------------------------------------------------------------------------
 	// rendering state
@@ -113,6 +115,7 @@ public class DocxVisitor extends CustomVisitor {
 		this.numbering = new DocxNumbering(document);
 		this.images = new DocxImages(document, imagesDir.length == 1 ? imagesDir[0] : new File("."), projectProperties.imageShadow);
 		this.contentPageWidth = contentPageWidth(document);
+		this.tableCharWidth = DocxTables.charWidth(document.styles());
 	}
 
 	private static int contentPageWidth(DocxDocument document) throws IOException {
@@ -303,7 +306,7 @@ public class DocxVisitor extends CustomVisitor {
 	public void visit(TableBlock table) {
 		currentTable = document.appendBlock(DocxTables.create(document.body(), contentPageWidth));
 		visitChildren(table);
-		DocxTables.setColumnsWidth(currentTable, contentPageWidth, projectProperties);
+		DocxTables.setColumnsWidth(currentTable, contentPageWidth, tableCharWidth, projectProperties);
 
 		// empty paragraph without spacing after table
 		Element space = createParagraph();

@@ -28,7 +28,7 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.STTblWidth;
 import com.jslib.md.ProjectProperties;
 
 public class DocxTableTest {
-	// average text lengths 2.5 and 15, that is, 714 and 4286 fiftieths of percent
+	// all cells fit on one line; first column is compact, 4 characters plus 1 slack and cell margins, and second column takes width left
 	private static final String TABLE = "|Name|Description|\n|-|-|\n|a|long long long text|\n";
 
 	private Properties properties;
@@ -50,19 +50,19 @@ public class DocxTableTest {
 		// THEN
 		assertThat(table.getCTTbl().getTblPr().getTblLayout().getType(), equalTo(STTblLayoutType.FIXED));
 		for (XWPFTableRow row : table.getRows()) {
-			assertThat(cellWidths(row), contains("pct:714", "pct:4286"));
+			assertThat(cellWidths(row), contains("pct:425", "pct:4575"));
 			assertThat(row.getCell(0).getCTTc().getTcPr().isSetNoWrap(), equalTo(false));
 		}
 
 		BigInteger contentWidth = contentWidth(table.getBody().getXWPFDocument());
 		List<BigInteger> grid = gridWidths(table);
 		assertThat(grid.size(), equalTo(2));
-		assertThat(grid.get(0), equalTo(contentWidth.multiply(BigInteger.valueOf(714)).divide(BigInteger.valueOf(5000))));
-		assertThat(grid.get(1), equalTo(contentWidth.multiply(BigInteger.valueOf(4286)).divide(BigInteger.valueOf(5000))));
+		assertThat(grid.get(0), equalTo(contentWidth.multiply(BigInteger.valueOf(425)).divide(BigInteger.valueOf(5000))));
+		assertThat(grid.get(1), equalTo(contentWidth.multiply(BigInteger.valueOf(4575)).divide(BigInteger.valueOf(5000))));
 	}
 
 	@Test
-	public void GivenAutoFitWithMinWidth_WhenVisitTable_ThenRaiseNarrowColumn() throws Exception {
+	public void GivenAutoFitWithMinWidth_WhenVisitTable_ThenKeepCompactColumnAtLongestLinePlusSlack() throws Exception {
 		// GIVEN
 		properties.setProperty("table.auto.fit", "true");
 		properties.setProperty("table.column.min.width", "25");
@@ -72,51 +72,29 @@ public class DocxTableTest {
 		XWPFTable table = table(markdown);
 
 		// THEN
-		assertThat(cellWidths(table.getRow(1)), contains("pct:1250", "pct:3750"));
+		// first column longest line is less than 25% of text width so minimal width does not apply
+		assertThat(cellWidths(table.getRow(1)), contains("pct:425", "pct:4575"));
 	}
 
-	// step column lengths 9, 10, 10, 10, 10: trimmed mean 10, plain mean 9.8; note column lengths 4, 8, 8, 1, 240: trimmed mean 6.67, plain mean 52.2
-	private static final String TABLE_WITH_OUTLIER = "|Step text|Note|\n|-|-|\n|aaaaaaaaaa|optional|\n|bbbbbbbbbb|required|\n|cccccccccc|-|\n|dddddddddd|" + "x".repeat(240) + "|\n";
+	private static final String SENTENCE = "this cell holds a rather long explanation that would wrap into a tall and narrow block of text";
+	// code column is mostly short but two cells hold long sentences
+	private static final String TABLE_WITH_LONG_CELLS = "|Code|Description|\n|-|-|\n|A1|short description of the item|\n|A2|another short description|\n|A3|yet another short one|\n|"
+			+ SENTENCE + "|x|\n|" + SENTENCE + "|y|\n";
 
 	@Test
-	public void GivenAutoFitWithDefaultOutliers_WhenVisitTable_ThenIgnoreOutlierCell() throws Exception {
+	public void GivenColumnWithFewLongCells_WhenVisitTable_ThenAvoidTallNarrowCells() throws Exception {
 		// GIVEN
 		properties.setProperty("table.auto.fit", "true");
-		String markdown = TABLE_WITH_OUTLIER;
+		String markdown = TABLE_WITH_LONG_CELLS;
 
 		// WHEN
 		XWPFTable table = table(markdown);
 
 		// THEN
-		// weights 10 and 6.67, that is, 60% and 40%
-		assertThat(cellWidths(table.getRow(1)), contains("pct:3000", "pct:2000"));
-	}
-
-	@Test
-	public void GivenAutoFitWithZeroOutliers_WhenVisitTable_ThenUseAllCells() throws Exception {
-		// GIVEN
-		properties.setProperty("table.auto.fit", "true");
-		properties.setProperty("table.column.outliers", "0");
-		String markdown = TABLE_WITH_OUTLIER;
-
-		// WHEN
-		XWPFTable table = table(markdown);
-
-		// THEN
-		// weights 9.8 and 52.2, that is, 15.81% and 84.19%
-		assertThat(cellWidths(table.getRow(1)), contains("pct:790", "pct:4210"));
-	}
-
-	@Test
-	public void GivenInvalidOutliersPercent_WhenCreateProjectProperties_ThenThrow() {
-		// GIVEN
-		properties.setProperty("table.column.outliers", "60");
-
-		// WHEN
-		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new ProjectProperties(properties));
-
-		// THEN
-		assertThat(exception.getMessage(), notNullValue());
+		// average based fit gave code column about 30% of width; long cells now get most of it
+		List<String> widths = cellWidths(table.getRow(1));
+		int codeWidth = Integer.parseInt(widths.get(0).substring("pct:".length()));
+		assertThat(codeWidth > 2500, equalTo(true));
 	}
 
 	@Test

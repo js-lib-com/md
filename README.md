@@ -80,9 +80,8 @@ Excel workbooks do not infer document properties: without author the workbook cr
 | `source.dir`             | Not set: `document.md`, or all `*.md` files from document directory              |
 | `source.files`           | Not set: files merged in natural file name order, e.g. `2-x.md` before `10-x.md` |
 | `languages`              | None; documents are generated only for translated languages                      |
-| `table.auto.fit`         | `true`: columns width computed from text quantity; set `false` to disable        |
-| `table.column.min.width` | 10, in percent                                                                   |
-| `table.column.outliers`  | 20, percent of cells ignored at each end                                         |
+| `table.auto.fit`         | `true`: columns width computed for minimal table height; set `false` to disable  |
+| `table.column.min.width` | 10, in percent; not applied to columns with shorter text, e.g. indices           |
 | `image.shadow`           | `false`                                                                          |
 | `link.enabled`           | `false`                                                                          |
 | `xlsx.table.width`       | 100 characters                                                                   |

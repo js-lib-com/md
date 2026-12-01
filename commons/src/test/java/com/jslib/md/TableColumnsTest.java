@@ -1,8 +1,9 @@
 package com.jslib.md;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.lessThanOrEqualTo;
 
 import java.util.Arrays;
 import java.util.List;
@@ -11,158 +12,192 @@ import org.junit.Test;
 
 public class TableColumnsTest {
 	@Test
-	public void GivenWeightsAboveThreshold_WhenWidths_ThenProportional() {
+	public void GivenShortWords_WhenLines_ThenGreedyWordWrap() {
 		// GIVEN
-		double[] weights = new double[] { 1, 3 };
+		String text = "aaa bbb ccc dd";
 
 		// WHEN
-		int[] widths = TableColumns.widths(weights, 10);
+		int wide = TableColumns.lines(text, 14);
+		int narrow = TableColumns.lines(text, 7);
+		int tight = TableColumns.lines(text, 6);
 
 		// THEN
-		assertThat(widths, equalTo(new int[] { 1250, 3750 }));
+		assertThat(wide, equalTo(1));
+		// "aaa bbb" and "ccc dd"
+		assertThat(narrow, equalTo(2));
+		// "aaa", "bbb" and "ccc dd"
+		assertThat(tight, equalTo(3));
 	}
 
 	@Test
-	public void GivenNarrowColumn_WhenWidths_ThenRaiseToThresholdAndShrinkOthers() {
+	public void GivenWordLongerThanWidth_WhenLines_ThenBreakWord() {
 		// GIVEN
-		double[] weights = new double[] { 1, 100 };
+		// "a", then 12 characters word on 3 lines of 5 with tail "xx" followed by " b"
+		String text = "a " + "x".repeat(12) + " b";
 
 		// WHEN
-		int[] widths = TableColumns.widths(weights, 10);
+		int lines = TableColumns.lines(text, 5);
 
 		// THEN
-		assertThat(widths, equalTo(new int[] { 500, 4500 }));
+		assertThat(lines, equalTo(4));
 	}
 
 	@Test
-	public void GivenColumnPushedUnderThresholdByPinnedColumn_WhenWidths_ThenPinItToo() {
+	public void GivenLineBreaksAndEmptyText_WhenLines_ThenCountEveryLine() {
 		// GIVEN
-		// 22% initially, but under 20% after first column is raised to 20%
-		double[] weights = new double[] { 5, 22, 73 };
+		String text = "first\n\nthird";
 
 		// WHEN
-		int[] widths = TableColumns.widths(weights, 20);
+		int lines = TableColumns.lines(text, 10);
+		int empty = TableColumns.lines("", 10);
 
 		// THEN
-		assertThat(widths, equalTo(new int[] { 1000, 1000, 3000 }));
+		assertThat(lines, equalTo(3));
+		assertThat(empty, equalTo(1));
 	}
 
 	@Test
-	public void GivenThresholdTooLargeForColumnsCount_WhenWidths_ThenEqualWidths() {
+	public void GivenTextFittingTable_WhenWidths_ThenShareProportionallyWithLongestLine() {
 		// GIVEN
-		double[] weights = new double[] { 1, 50, 100 };
-
-		// WHEN
-		int[] widths = TableColumns.widths(weights, 50);
-
-		// THEN
-		assertThat(Arrays.stream(widths).sum(), equalTo(TableColumns.FULL_WIDTH));
-		for (int width : widths) {
-			assertThat(Math.abs(width - TableColumns.FULL_WIDTH / 3) <= 1, equalTo(true));
-		}
-	}
-
-	@Test
-	public void GivenRoundingError_WhenWidths_ThenSumIsFullWidth() {
-		// GIVEN
-		double[] weights = new double[] { 1, 1, 1, 1, 1, 1, 1 };
-
-		// WHEN
-		int[] widths = TableColumns.widths(weights, 0);
-
-		// THEN
-		assertThat(Arrays.stream(widths).sum(), equalTo(TableColumns.FULL_WIDTH));
-	}
-
-	@Test
-	public void GivenCellTexts_WhenWidths_ThenUseAverageTextLengthPerColumn() {
-		// GIVEN
-		// average lengths 2.5 and 15, that is, 14.29% and 85.71%
+		// longest lines 4 and 19; every cell fits on one line at minimal width plus some
 		List<List<String>> rows = Arrays.asList(Arrays.asList("Name", "Description"), Arrays.asList(" a ", "long long long text"));
 
 		// WHEN
-		int[] widths = TableColumns.widths(rows, 10, 0);
+		int[] widths = TableColumns.widths(rows, 100, 0);
 
 		// THEN
-		assertThat(widths, equalTo(new int[] { 714, 4286 }));
+		assertThat(Arrays.stream(widths).sum(), equalTo(100));
+		assertThat(widths[0] >= 4, equalTo(true));
+		assertThat(widths[1] >= 19, equalTo(true));
+		assertThat(widths[1] > 3 * widths[0], equalTo(true));
 	}
 
 	@Test
-	public void GivenOutlierCell_WhenTrimmedMean_ThenIgnoreShortestAndLongest() {
+	public void GivenColumnWithFewLongCells_WhenWidths_ThenAvoidTallNarrowCells() {
 		// GIVEN
-		// 20% of 5 cells: one cell dropped from each end
-		int[] lengths = new int[] { 240, 8, 12, 9, 10 };
-
-		// WHEN
-		double mean = TableColumns.trimmedMean(lengths, 20);
-
-		// THEN
-		assertThat(mean, closeTo(31.0 / 3, 1e-9));
-	}
-
-	@Test
-	public void GivenTrimPercentTooSmallForCellsCount_WhenTrimmedMean_ThenUseAllCells() {
-		// GIVEN
-		// 10% of 5 cells, rounded down, drops nothing
-		int[] fiveLengths = new int[] { 240, 8, 12, 9, 10 };
-		// 20% of 4 cells, rounded down, drops nothing
-		int[] fourLengths = new int[] { 1, 2, 3, 100 };
-
-		// WHEN
-		double fiveMean = TableColumns.trimmedMean(fiveLengths, 10);
-		double fourMean = TableColumns.trimmedMean(fourLengths, 20);
-
-		// THEN
-		assertThat(fiveMean, closeTo(55.8, 1e-9));
-		assertThat(fourMean, closeTo(26.5, 1e-9));
-	}
-
-	@Test
-	public void GivenZeroOutliersPercent_WhenTrimmedMean_ThenPlainMean() {
-		// GIVEN
-		int[] lengths = new int[] { 240, 8, 12, 9, 10, 0, 0, 0, 0, 0 };
-
-		// WHEN
-		double mean = TableColumns.trimmedMean(lengths, 0);
-
-		// THEN
-		assertThat(mean, closeTo(27.9, 1e-9));
-	}
-
-	@Test
-	public void GivenMaximumOutliersPercent_WhenTrimmedMean_ThenMedian() {
-		// GIVEN
-		int[] oddLengths = new int[] { 240, 8, 12, 9, 10 };
-		int[] evenLengths = new int[] { 1, 2, 3, 100 };
-
-		// WHEN
-		double oddMean = TableColumns.trimmedMean(oddLengths, 50);
-		double evenMean = TableColumns.trimmedMean(evenLengths, 50);
-
-		// THEN
-		assertThat(oddMean, closeTo(10, 1e-9));
-		assertThat(evenMean, closeTo(2.5, 1e-9));
-	}
-
-	@Test
-	public void GivenColumnWithOneLongCell_WhenWidths_ThenOutlierDoesNotWidenColumn() {
-		// GIVEN
-		// header and 4 rows; second column has a single long note
+		// first column is mostly short codes but two cells hold long sentences; old average based fit made it narrow
+		String sentence = "this cell holds a rather long explanation that would wrap into a tall and narrow block of text";
 		List<List<String>> rows = Arrays.asList( //
-				Arrays.asList("Description of the step", "Note"), //
-				Arrays.asList("Open login form from menu", "optional"), //
-				Arrays.asList("Enter user name and password", "required"), //
-				Arrays.asList("Press the login button now", "-"), //
-				Arrays.asList("Wait for the main window", "x".repeat(240)));
+				Arrays.asList("Code", "Description"), //
+				Arrays.asList("A1", "short description of the item"), //
+				Arrays.asList("A2", "another short description"), //
+				Arrays.asList("A3", "yet another short one"), //
+				Arrays.asList(sentence, "x"), //
+				Arrays.asList(sentence, "y"));
 
 		// WHEN
-		int[] plain = TableColumns.widths(rows, 10, 0);
-		int[] trimmed = TableColumns.widths(rows, 10, 20);
+		int[] widths = TableColumns.widths(rows, 80, 10);
 
 		// THEN
-		// mean of note lengths is 52.2, more than description; trimmed mean is 6.7
-		assertThat(plain[1] > plain[0], equalTo(true));
-		assertThat(trimmed[1] < trimmed[0], equalTo(true));
+		// long cells get width enough to stay low, the other column still fits its text on one line
+		assertThat(TableColumns.lines(sentence, widths[0]), lessThanOrEqualTo(2));
+		assertThat(TableColumns.lines("short description of the item", widths[1]), equalTo(1));
+	}
+
+	@Test
+	public void GivenLongWord_WhenWidths_ThenColumnFitsWord() {
+		// GIVEN
+		String identifier = "com.jslib.md.TableColumnsIdentifier";
+		List<List<String>> rows = Arrays.asList( //
+				Arrays.asList("Class", "Description"), //
+				Arrays.asList(identifier, "words words words words words words words words words words words words words words"));
+
+		// WHEN
+		int[] widths = TableColumns.widths(rows, 80, 10);
+
+		// THEN
+		assertThat(widths[0], greaterThanOrEqualTo(identifier.length()));
+	}
+
+	@Test
+	public void GivenMinPercent_WhenWidths_ThenNoWrappingColumnNarrower() {
+		// GIVEN
+		String words = "word ".repeat(40);
+		List<List<String>> rows = Arrays.asList(Arrays.asList("some text longer than minimal width of forty characters", words + words + words));
+
+		// WHEN
+		int[] widths = TableColumns.widths(rows, 100, 40);
+
+		// THEN
+		assertThat(widths, equalTo(new int[] { 40, 60 }));
+	}
+
+	@Test
+	public void GivenIndexColumn_WhenWidths_ThenKeepLongestLinePlusSlack() {
+		// GIVEN
+		// index column longest line is 2, less than minimal width of 10 characters
+		List<List<String>> rows = Arrays.asList( //
+				Arrays.asList("#", "Name", "Description"), //
+				Arrays.asList("1", "first", "short"), //
+				Arrays.asList("12", "second", "short too"));
+
+		// WHEN
+		int[] widths = TableColumns.widths(rows, 100, 10);
+
+		// THEN
+		// all cells fit; index column takes its longest line plus one character slack, width left goes to other columns
+		assertThat(widths[0], equalTo(3));
+		assertThat(Arrays.stream(widths).sum(), equalTo(100));
+	}
+
+	@Test
+	public void GivenMinPercentTooLargeForColumnsCount_WhenWidths_ThenEqualWidths() {
+		// GIVEN
+		String words = "word ".repeat(100);
+		List<List<String>> rows = Arrays.asList(Arrays.asList(words, words, words + words));
+
+		// WHEN
+		int[] widths = TableColumns.widths(rows, 90, 50);
+
+		// THEN
+		assertThat(widths, equalTo(new int[] { 30, 30, 30 }));
+	}
+
+	@Test
+	public void GivenTextLength_WhenSlack_ThenOneCharacterPlusOnePerTen() {
+		assertThat(TableColumns.slack(0), equalTo(1));
+		assertThat(TableColumns.slack(9), equalTo(1));
+		assertThat(TableColumns.slack(10), equalTo(2));
+		assertThat(TableColumns.slack(25), equalTo(3));
+	}
+
+	@Test
+	public void GivenCompactColumnSlackOverMinWidth_WhenWidths_ThenCapAtMinWidth() {
+		// GIVEN
+		// longest line 9 plus slack 1 reaches minimal width of 10
+		String words = "word ".repeat(100);
+		List<List<String>> rows = Arrays.asList(Arrays.asList("123456789", words));
+
+		// WHEN
+		int[] widths = TableColumns.widths(rows, 100, 10);
+
+		// THEN
+		assertThat(widths[0], equalTo(10));
+	}
+
+	@Test
+	public void GivenAllColumnsCompact_WhenWidths_ThenShareProportionallyWithLongestLine() {
+		// GIVEN
+		List<List<String>> rows = Arrays.asList(Arrays.asList("a", "bbb"));
+
+		// WHEN
+		int[] widths = TableColumns.widths(rows, 100, 50);
+
+		// THEN
+		// longest lines plus slack, 2 and 4, then 94 characters left shared as 1 to 3
+		assertThat(widths, equalTo(new int[] { 26, 74 }));
+	}
+
+	@Test
+	public void GivenTableWidthLessThanColumnsCount_WhenWidths_ThenOneCharacterPerColumn() {
+		// GIVEN
+		List<List<String>> rows = Arrays.asList(Arrays.asList("a", "b", "c"));
+
+		// WHEN
+		int[] widths = TableColumns.widths(rows, 1, 10);
+
+		// THEN
+		assertThat(widths, equalTo(new int[] { 1, 1, 1 }));
 	}
 
 	@Test
@@ -171,9 +206,36 @@ public class TableColumnsTest {
 		List<List<String>> rows = List.of(Arrays.asList("", ""));
 
 		// WHEN
-		int[] widths = TableColumns.widths(rows, 10, 20);
+		int[] widths = TableColumns.widths(rows, 100, 10);
 
 		// THEN
-		assertThat(widths, equalTo(new int[] { 2500, 2500 }));
+		assertThat(widths, equalTo(new int[] { 50, 50 }));
+	}
+
+	@Test
+	public void GivenMissingCells_WhenWidths_ThenTreatAsEmpty() {
+		// GIVEN
+		List<List<String>> rows = Arrays.asList(Arrays.asList("Name", "Description"), Arrays.asList("a"));
+
+		// WHEN
+		int[] widths = TableColumns.widths(rows, 50, 10);
+
+		// THEN
+		assertThat(widths.length, equalTo(2));
+		assertThat(Arrays.stream(widths).sum(), equalTo(50));
+	}
+
+	@Test
+	public void GivenWidths_WhenPercents_ThenProportionalSummingToFullWidth() {
+		// GIVEN
+		double[] widths = new double[] { 1, 1, 1, 1, 1, 1, 1 };
+
+		// WHEN
+		int[] percents = TableColumns.percents(widths);
+		int[] quarters = TableColumns.percents(new double[] { 1, 3 });
+
+		// THEN
+		assertThat(Arrays.stream(percents).sum(), equalTo(TableColumns.FULL_WIDTH));
+		assertThat(quarters, equalTo(new int[] { 1250, 3750 }));
 	}
 }

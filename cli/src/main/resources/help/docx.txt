@@ -28,9 +28,8 @@ Project properties, with installation conf/defaults.properties as fallback:
                           translated language; empty to disable installation default
   image.shadow            Add shadow to images; default false
   link.enabled            Style links as hyperlinks; default false
-  table.auto.fit          Compute columns width from text quantity; default true
-  table.column.min.width  Minimal column width, in percent; default 10
-  table.column.outliers   Percent of cells ignored at each end; default 20
+  table.auto.fit          Compute columns width for minimal table height; default true
+  table.column.min.width  Minimal column width, in percent, unless text is shorter; default 10
 
 Options:
   --recursive    Run on every document directory found under working

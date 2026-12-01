@@ -172,8 +172,8 @@ public class XlsxGenerator implements CommandHandler {
 	private static final int MAX_COLUMN_WIDTH = 255;
 
 	/**
-	 * Share table width between columns proportionally with the quantity of text in every column, but not less than
-	 * minimal column width. Uses the same algorithm as DOCX tables; cells text is wrapped by sheet visitor.
+	 * Share table width between columns so that table height is minimal, but no column narrower than minimal column
+	 * width. Uses the same algorithm as DOCX tables; cells text is wrapped by sheet visitor.
 	 */
 	static void autoFit(Sheet sheet, int columnsCount, ProjectProperties projectProperties) {
 		List<List<String>> texts = new ArrayList<>();
@@ -186,11 +186,10 @@ public class XlsxGenerator implements CommandHandler {
 			texts.add(rowTexts);
 		}
 
-		int[] widths = TableColumns.widths(texts, projectProperties.tableColumnMinWidth, projectProperties.tableColumnOutliers);
+		int[] widths = TableColumns.widths(texts, projectProperties.xlsxTableWidth, projectProperties.tableColumnMinWidth);
 		for (int column = 0; column < columnsCount; ++column) {
-			double characters = (double) projectProperties.xlsxTableWidth * widths[column] / TableColumns.FULL_WIDTH;
 			// column width unit is 1/256 of a character width
-			sheet.setColumnWidth(column, (int) Math.round(Math.min(characters, MAX_COLUMN_WIDTH) * 256));
+			sheet.setColumnWidth(column, Math.min(widths[column], MAX_COLUMN_WIDTH) * 256);
 		}
 	}
 

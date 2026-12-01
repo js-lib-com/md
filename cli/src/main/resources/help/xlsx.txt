@@ -18,9 +18,8 @@ Document directory files:
 Project properties, with installation conf/defaults.properties as fallback:
   file.name               Generated file name, without extension; default document
   source.dir              Directory with markdown files; default document directory
-  table.auto.fit          Compute columns width from text quantity; default true
-  table.column.min.width  Minimal column width, in percent; default 10
-  table.column.outliers   Percent of cells ignored at each end; default 20
+  table.auto.fit          Compute columns width for minimal table height; default true
+  table.column.min.width  Minimal column width, in percent, unless text is shorter; default 10
   xlsx.table.width        Total table width, in characters; default 100
 
 Options:
