@@ -8,6 +8,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
@@ -30,14 +31,51 @@ public class DocxGenerator implements CommandHandler {
 	private static final Logger log = LoggerFactory.getLogger(DocxGenerator.class);
 
 	private final Parser parser = Markdown.parser();
+	/** Requested translation languages; if empty, default language and all configured languages. */
+	private final List<String> requestedLanguages;
+
+	/** Generator for default language and all translation languages from project properties. */
+	public DocxGenerator() {
+		this(List.of());
+	}
+
+	/**
+	 * Generator for requested translation languages only, default language excluded; if no language is requested, for
+	 * default language and all translation languages from project properties.
+	 */
+	public DocxGenerator(List<String> requestedLanguages) {
+		this.requestedLanguages = requestedLanguages;
+	}
 
 	@Override
 	public void execute(File documentDir) throws Exception {
 		ProjectProperties projectProperties = ProjectProperties.load(documentDir);
-		generate(documentDir, projectProperties, null);
-		for (String language : projectProperties.languages) {
+		for (String language : languages(projectProperties)) {
 			generate(documentDir, projectProperties, language);
 		}
+	}
+
+	/** Delete documents of the same languages {@link #execute(File)} generates. */
+	@Override
+	public void clean(File documentDir) throws Exception {
+		ProjectProperties projectProperties = ProjectProperties.load(documentDir);
+		for (String language : languages(projectProperties)) {
+			CommandHandler.delete(targetFile(documentDir, projectProperties, language));
+		}
+	}
+
+	/** Document languages, null for default language. */
+	private List<String> languages(ProjectProperties projectProperties) {
+		List<String> languages = new ArrayList<>();
+		if (requestedLanguages.isEmpty()) {
+			languages.add(null);
+		}
+		languages.addAll(projectProperties.languages(requestedLanguages));
+		return languages;
+	}
+
+	private static File targetFile(File documentDir, ProjectProperties projectProperties, String language) {
+		return new File(documentDir, DocumentSources.localize(projectProperties.fileName + ".docx", language));
 	}
 
 	private void generate(File documentDir, ProjectProperties projectProperties, String language) throws IOException {
@@ -62,7 +100,7 @@ public class DocxGenerator implements CommandHandler {
 		}
 		parser.parse(markdown).accept(documentVisitor);
 
-		File targetFile = new File(documentDir, DocumentSources.localize(projectProperties.fileName + ".docx", language));
+		File targetFile = targetFile(documentDir, projectProperties, language);
 		log.info("Generate {}", targetFile);
 		try (OutputStream outputStream = new FileOutputStream(targetFile)) {
 			documentVisitor.getDocument().write(outputStream);

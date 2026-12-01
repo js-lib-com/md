@@ -73,6 +73,28 @@ public final class ProjectProperties {
 		this.xlsxTableWidth = integer(properties, "xlsx.table.width", 100, 10, 2000);
 	}
 
+	/**
+	 * Translation languages a command works on: all configured languages if none is requested, otherwise requested
+	 * languages, in requested order. A requested language must be configured since configured languages are needed to
+	 * tell translations apart from default language sources, e.g. <code>01-intro_ro.md</code> from
+	 * <code>01-intro.md</code>.
+	 *
+	 * @param requested requested languages, e.g. from command line, empty for all configured languages.
+	 * @throws IllegalArgumentException if a requested language is not configured.
+	 */
+	public List<String> languages(List<String> requested) {
+		if (requested.isEmpty()) {
+			return languages;
+		}
+		for (String language : requested) {
+			if (!languages.contains(language)) {
+				throw new IllegalArgumentException(String.format("Language %s is not in languages project property%s.", language,
+						languages.isEmpty() ? "" : ": " + String.join(", ", languages)));
+			}
+		}
+		return requested;
+	}
+
 	private static List<String> list(String value) {
 		if (value == null || value.isBlank()) {
 			return List.of();

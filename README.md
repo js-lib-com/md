@@ -45,6 +45,16 @@ siblings. The scanned directory itself is never a document, only a container of 
 `README.md` or `CLAUDE.md`, are ignored; run without `--recursive` to process it. Hidden directories and symbolic links
 are skipped. A failed document does not stop the others; exit code is 1 if any document failed.
 
+With `--clean`, e.g. `mdt docx --clean` or `mdt docx --recursive --clean docs`, a command deletes the files it would
+generate instead of generating them: `docx` deletes `<file.name>.docx` and `<file.name>_<lang>.docx`, `xlsx` deletes
+`<file.name>.xlsx` and `translate` deletes translations, e.g. `document_ro.md`, `revisions_ro.md` and
+`document_ro.properties`. Translations are generated, not meant to be edited manually. Other files, including English
+sources, are never deleted.
+
+With `--language`, e.g. `mdt translate --language ro` or `mdt docx --clean --language ro,de`, `docx` and `translate` work
+only on the listed translation languages; `docx` skips the default language document. Listed languages must be in the
+`languages` project property, since it is needed to tell translations, e.g. `01-intro_ro.md`, apart from chapters.
+
 `commons/src/main/java/com/jslib/md/DocumentSources.java` is the single place that resolves these files. See
 `mdt docx --help`, `mdt xlsx --help` and `mdt translate --help` for the properties every command uses.
 

@@ -11,6 +11,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.jslib.md.CommandHandler;
 import com.jslib.md.DocumentSources;
 import com.jslib.md.cli.Arguments.Command;
 import com.jslib.md.cli.Arguments.UsageException;
@@ -92,7 +93,12 @@ public class Main {
 	/** Execute command on document directory; error messages are prefixed with context, if not null. */
 	private static int execute(PrintStream err, Arguments arguments, File documentDir, File context) {
 		try {
-			arguments.command.handler().execute(documentDir);
+			CommandHandler handler = arguments.command.handler(arguments.languages);
+			if (arguments.clean) {
+				handler.clean(documentDir);
+			} else {
+				handler.execute(documentDir);
+			}
 			return EXIT_SUCCESS;
 		} catch (Exception e) {
 			return error(err, arguments, context, e);

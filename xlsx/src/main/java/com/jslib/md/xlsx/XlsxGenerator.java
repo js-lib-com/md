@@ -107,11 +107,20 @@ public class XlsxGenerator implements CommandHandler {
 			log.warn("No markdown tables found in {}", sourceDir);
 		}
 
-		File targetFile = new File(documentDir, projectProperties.fileName + ".xlsx");
+		File targetFile = targetFile(documentDir, projectProperties);
 		log.info("Generate {}", targetFile);
 		try (OutputStream outputStream = new FileOutputStream(targetFile)) {
 			workbook.write(outputStream);
 		}
+	}
+
+	@Override
+	public void clean(File documentDir) throws Exception {
+		CommandHandler.delete(targetFile(documentDir, ProjectProperties.load(documentDir)));
+	}
+
+	private static File targetFile(File documentDir, ProjectProperties projectProperties) {
+		return new File(documentDir, projectProperties.fileName + ".xlsx");
 	}
 
 	private static void setProperties(Workbook workbook, Properties documentProperties) {

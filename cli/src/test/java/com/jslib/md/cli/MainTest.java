@@ -178,6 +178,122 @@ public class MainTest {
 	}
 
 	@Test
+	public void GivenGeneratedDocuments_WhenRunDocxClean_ThenDeleteGeneratedDocumentsOnly() throws IOException {
+		// GIVEN
+		Files.writeString(new File(dir, "project.properties").toPath(), "file.name=guide\nlanguages=ro,de\n");
+		File source = file("document.md");
+		File document = file("guide.docx");
+		File roDocument = file("guide_ro.docx");
+		File deDocument = file("guide_de.docx");
+		File otherDocument = file("other.docx");
+		File workbook = file("guide.xlsx");
+		String[] args = { "docx", "--clean", dir.getPath(), "-q" };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(document.exists(), equalTo(false));
+		assertThat(roDocument.exists(), equalTo(false));
+		assertThat(deDocument.exists(), equalTo(false));
+		assertThat(source.isFile(), equalTo(true));
+		assertThat(otherDocument.isFile(), equalTo(true));
+		assertThat(workbook.isFile(), equalTo(true));
+	}
+
+	@Test
+	public void GivenDocumentTree_WhenRunXlsxRecursiveClean_ThenDeleteWorkbookPerDocumentDirectory() throws IOException {
+		// GIVEN
+		File first = markdownTable("docs/first");
+		File second = markdownTable("docs/nested/second");
+		assertThat(run("xlsx", "--recursive", dir.getPath(), "-q"), equalTo(Main.EXIT_SUCCESS));
+		String[] args = { "xlsx", "--recursive", "--clean", dir.getPath(), "-q" };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(new File(first, "document.xlsx").exists(), equalTo(false));
+		assertThat(new File(second, "document.xlsx").exists(), equalTo(false));
+		assertThat(new File(first, "table.md").isFile(), equalTo(true));
+	}
+
+	@Test
+	public void GivenNothingGenerated_WhenRunClean_ThenSucceed() {
+		// GIVEN
+		String[] args = { "docx", "--clean", dir.getPath(), "-q" };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(err(), equalTo(""));
+	}
+
+	@Test
+	public void GivenLanguage_WhenRunDocxClean_ThenDeleteOnlyThatLanguageDocument() throws IOException {
+		// GIVEN
+		Files.writeString(new File(dir, "project.properties").toPath(), "languages=ro,de\n");
+		File document = file("document.docx");
+		File roDocument = file("document_ro.docx");
+		File deDocument = file("document_de.docx");
+		String[] args = { "docx", "--clean", "--language", "ro", dir.getPath(), "-q" };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(roDocument.exists(), equalTo(false));
+		assertThat(document.isFile(), equalTo(true));
+		assertThat(deDocument.isFile(), equalTo(true));
+	}
+
+	@Test
+	public void GivenTranslations_WhenRunTranslateClean_ThenDeleteTranslationsOnly() throws IOException {
+		// GIVEN
+		Files.writeString(new File(dir, "project.properties").toPath(), "languages=ro,de\n");
+		File[] sources = { file("01-intro.md"), file("02-usage.md"), file("revisions.md"), file("document.properties") };
+		File[] roTranslations = { file("01-intro_ro.md"), file("02-usage_ro.md"), file("revisions_ro.md"), file("document_ro.properties") };
+		File deTranslation = file("01-intro_de.md");
+		File roDocument = file("document_ro.docx");
+		String[] args = { "translate", "--clean", "--language=ro", dir.getPath(), "-q" };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
+		for (File translation : roTranslations) {
+			assertThat(translation.getName(), translation.exists(), equalTo(false));
+		}
+		for (File source : sources) {
+			assertThat(source.getName(), source.isFile(), equalTo(true));
+		}
+		assertThat(deTranslation.isFile(), equalTo(true));
+		assertThat(roDocument.isFile(), equalTo(true));
+	}
+
+	@Test
+	public void GivenLanguageNotConfigured_WhenRunDocxClean_ThenFailAndKeepFiles() throws IOException {
+		// GIVEN
+		Files.writeString(new File(dir, "project.properties").toPath(), "languages=ro\n");
+		File frDocument = file("document_fr.docx");
+		String[] args = { "docx", "--clean", "--language", "fr", dir.getPath() };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_FAILURE));
+		assertThat(err(), equalTo("mdt: error: Language fr is not in languages project property: ro.\n"));
+		assertThat(frDocument.isFile(), equalTo(true));
+	}
+
+	@Test
 	public void GivenNoSources_WhenRunTranslate_ThenFail() {
 		// GIVEN
 		String[] args = { "translate", dir.getPath() };
@@ -189,6 +305,12 @@ public class MainTest {
 		// fails on missing API key or, if a key is configured, on missing source files
 		assertThat(exitCode, equalTo(Main.EXIT_FAILURE));
 		assertThat(err(), containsString("mdt: error: "));
+	}
+
+	private File file(String name) throws IOException {
+		File file = new File(dir, name);
+		Files.writeString(file.toPath(), "content");
+		return file;
 	}
 
 	private File markdownTable(String path) throws IOException {

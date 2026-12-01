@@ -20,6 +20,31 @@ import org.junit.Test;
 
 public class TranslatorTest {
 	@Test
+	public void GivenRequestedLanguage_WhenExecute_ThenTranslateOnlyToRequestedLanguage() throws Exception {
+		// GIVEN
+		Path documentDir = Files.createTempDirectory("TranslatorTest");
+		Files.writeString(documentDir.resolve("project.properties"), "languages=ro, de\n");
+		Files.writeString(documentDir.resolve("document.md"), "# Intro\n");
+		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
+		Translator translator = new Translator(prompt -> {
+			prompts.add(prompt);
+			return prompt.substring(prompt.indexOf("\n\n") + 2);
+		}, 1, List.of("de"));
+
+		// WHEN
+		translator.execute(documentDir.toFile());
+
+		// THEN
+		assertThat(prompts, hasSize(1));
+		assertThat(prompts.get(0), containsString("markdown text to German"));
+		assertThat(Files.isRegularFile(documentDir.resolve("document_de.md")), equalTo(true));
+		assertThat(Files.exists(documentDir.resolve("document_ro.md")), equalTo(false));
+		try (Stream<Path> paths = Files.walk(documentDir)) {
+			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+		}
+	}
+
+	@Test
 	public void GivenSourceDirAndLanguages_WhenExecute_ThenWriteTranslationPerLanguageBesideSources() throws Exception {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");

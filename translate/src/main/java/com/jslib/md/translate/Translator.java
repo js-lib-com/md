@@ -41,14 +41,30 @@ public class Translator implements CommandHandler {
 	/** Completion client, null until execute if not provided by constructor. */
 	private CompletionClient client;
 	private int parallel;
+	/** Requested translation languages; all configured languages if empty. */
+	private final List<String> requestedLanguages;
 
-	/** Translator with completion client configured from {@link TranslatorSettings} on execute. */
+	/** Translator to all configured languages, with completion client configured from {@link TranslatorSettings} on execute. */
 	public Translator() {
+		this(List.of());
+	}
+
+	/**
+	 * Translator to requested languages, all configured languages if none is requested, with completion client
+	 * configured from {@link TranslatorSettings} on execute.
+	 */
+	public Translator(List<String> requestedLanguages) {
+		this.requestedLanguages = requestedLanguages;
 	}
 
 	Translator(CompletionClient client, int parallel) {
+		this(client, parallel, List.of());
+	}
+
+	Translator(CompletionClient client, int parallel, List<String> requestedLanguages) {
 		this.client = client;
 		this.parallel = parallel;
+		this.requestedLanguages = requestedLanguages;
 	}
 
 	/**
@@ -66,10 +82,7 @@ public class Translator implements CommandHandler {
 		}
 
 		ProjectProperties projectProperties = ProjectProperties.load(documentDir);
-		List<String> languages = projectProperties.languages;
-		if (languages.isEmpty()) {
-			throw new IllegalArgumentException("No languages to translate to. Set languages property, e.g. languages=ro, in project.properties or in installation conf/defaults.properties.");
-		}
+		List<String> languages = languages(projectProperties);
 		List<File> sources = new DocumentSources(documentDir, projectProperties).translationSources();
 
 		int translated = 0;
@@ -100,6 +113,30 @@ public class Translator implements CommandHandler {
 		if (translated == 0) {
 			throw new FileNotFoundException("No source files to translate in " + documentDir);
 		}
+	}
+
+	/**
+	 * Delete translations of document sources, for the same languages {@link #execute(File)} translates to; default
+	 * language sources are never deleted. Translations are generated, so they are not meant to be edited manually.
+	 */
+	@Override
+	public void clean(File documentDir) throws Exception {
+		ProjectProperties projectProperties = ProjectProperties.load(documentDir);
+		List<String> languages = languages(projectProperties);
+		List<File> sources = new DocumentSources(documentDir, projectProperties).translationSources();
+		for (String language : languages) {
+			for (File source : sources) {
+				CommandHandler.delete(DocumentSources.localize(source, language));
+			}
+		}
+	}
+
+	private List<String> languages(ProjectProperties projectProperties) {
+		List<String> languages = projectProperties.languages(requestedLanguages);
+		if (languages.isEmpty()) {
+			throw new IllegalArgumentException("No languages to translate to. Set languages property, e.g. languages=ro, in project.properties or in installation conf/defaults.properties.");
+		}
+		return languages;
 	}
 
 	/**

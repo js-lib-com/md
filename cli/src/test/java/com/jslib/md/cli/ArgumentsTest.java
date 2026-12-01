@@ -1,6 +1,8 @@
 package com.jslib.md.cli;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.Assert.assertThrows;
@@ -100,6 +102,52 @@ public class ArgumentsTest {
 	}
 
 	@Test
+	public void GivenCleanOption_WhenParse_ThenSetClean() throws UsageException {
+		// GIVEN
+		String[] clean = { "docx", "--clean", dir.getPath() };
+		String[] recursiveClean = { "--recursive", "--clean", "xlsx" };
+		String[] translateClean = { "translate", "--clean" };
+		String[] notClean = { "docx", dir.getPath() };
+
+		// WHEN
+		Arguments cleanArguments = Arguments.parse(clean);
+		Arguments recursiveCleanArguments = Arguments.parse(recursiveClean);
+		Arguments translateCleanArguments = Arguments.parse(translateClean);
+		Arguments notCleanArguments = Arguments.parse(notClean);
+
+		// THEN
+		assertThat(cleanArguments.clean, equalTo(true));
+		assertThat(cleanArguments.documentDir, equalTo(dir));
+		assertThat(recursiveCleanArguments.command, equalTo(Command.XLSX));
+		assertThat(recursiveCleanArguments.clean, equalTo(true));
+		assertThat(recursiveCleanArguments.recursive, equalTo(true));
+		assertThat(translateCleanArguments.clean, equalTo(true));
+		assertThat(notCleanArguments.clean, equalTo(false));
+	}
+
+	@Test
+	public void GivenLanguageOption_WhenParse_ThenCollectLanguages() throws UsageException {
+		// GIVEN
+		String[] separateValue = { "docx", "--language", "ro", dir.getPath() };
+		String[] equalSignValue = { "--language=ro,de", "translate" };
+		String[] repeatedOption = { "translate", "--language", "ro, de", "--language", "ro,fr" };
+		String[] noLanguage = { "docx" };
+
+		// WHEN
+		Arguments separateValueArguments = Arguments.parse(separateValue);
+		Arguments equalSignValueArguments = Arguments.parse(equalSignValue);
+		Arguments repeatedOptionArguments = Arguments.parse(repeatedOption);
+		Arguments noLanguageArguments = Arguments.parse(noLanguage);
+
+		// THEN
+		assertThat(separateValueArguments.languages, contains("ro"));
+		assertThat(separateValueArguments.documentDir, equalTo(dir));
+		assertThat(equalSignValueArguments.languages, contains("ro", "de"));
+		assertThat(repeatedOptionArguments.languages, contains("ro", "de", "fr"));
+		assertThat(noLanguageArguments.languages, empty());
+	}
+
+	@Test
 	public void GivenHelpOrVersion_WhenParse_ThenSkipValidation() throws UsageException {
 		// GIVEN
 		String[] longHelp = { "--help" };
@@ -134,6 +182,9 @@ public class ArgumentsTest {
 		String[] twoCommands = { "--docx", "--xlsx" };
 		String[] verboseAndQuiet = { "docx", "-v", "-q" };
 		String[] missingDirectory = { "docx", "missing-directory" };
+		String[] xlsxLanguage = { "xlsx", "--language", "ro" };
+		String[] missingLanguage = { "docx", "--language" };
+		String[] emptyLanguage = { "docx", "--language=ro,,de" };
 
 		// WHEN
 		String noArgumentsMessage = usageMessage(noArguments);
@@ -144,6 +195,9 @@ public class ArgumentsTest {
 		String twoCommandsMessage = usageMessage(twoCommands);
 		String verboseAndQuietMessage = usageMessage(verboseAndQuiet);
 		String missingDirectoryMessage = usageMessage(missingDirectory);
+		String xlsxLanguageMessage = usageMessage(xlsxLanguage);
+		String missingLanguageMessage = usageMessage(missingLanguage);
+		String emptyLanguageMessage = usageMessage(emptyLanguage);
 
 		// THEN
 		assertThat(noArgumentsMessage, equalTo("missing command"));
@@ -154,6 +208,9 @@ public class ArgumentsTest {
 		assertThat(twoCommandsMessage, equalTo("only one command is allowed"));
 		assertThat(verboseAndQuietMessage, equalTo("options --verbose and --quiet cannot be used together"));
 		assertThat(missingDirectoryMessage, equalTo("working directory not found 'missing-directory'"));
+		assertThat(xlsxLanguageMessage, equalTo("option --language is not supported by xlsx command"));
+		assertThat(missingLanguageMessage, equalTo("option --language requires a value, e.g. --language ro"));
+		assertThat(emptyLanguageMessage, equalTo("invalid language list 'ro,,de'"));
 	}
 
 	private static String usageMessage(String... args) {
