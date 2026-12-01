@@ -27,15 +27,11 @@ import com.jslib.md.DocumentSources;
 import com.jslib.md.ProjectProperties;
 
 /**
- * Translate document sources from English to every language from <code>languages</code> project property, Romanian if
- * not set, using an OpenAI compatible chat completions API; see {@link TranslatorSettings} for service settings.
+ * Translate document sources from English to every language from <code>languages</code> project property, using an OpenAI compatible chat completions API; see {@link TranslatorSettings} for service settings.
  * Translated files are written beside sources, with language suffix, e.g. <code>document_ro.md</code>.
  */
 public class Translator implements CommandHandler {
 	private static final Logger log = LoggerFactory.getLogger(Translator.class);
-
-	/** Target language if project properties have no languages. */
-	static final String DEFAULT_LANGUAGE = "ro";
 
 	/** Attempts to get a translation with the same Markdown structure as the source chunk. */
 	static final int STRUCTURE_ATTEMPTS = 3;
@@ -70,7 +66,10 @@ public class Translator implements CommandHandler {
 		}
 
 		ProjectProperties projectProperties = ProjectProperties.load(documentDir);
-		List<String> languages = projectProperties.languages.isEmpty() ? List.of(DEFAULT_LANGUAGE) : projectProperties.languages;
+		List<String> languages = projectProperties.languages;
+		if (languages.isEmpty()) {
+			throw new IllegalArgumentException("No languages to translate to. Set languages property, e.g. languages=ro, in project.properties or in installation conf/defaults.properties.");
+		}
 		List<File> sources = new DocumentSources(documentDir, projectProperties).translationSources();
 
 		int translated = 0;

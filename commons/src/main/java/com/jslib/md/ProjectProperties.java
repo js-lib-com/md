@@ -6,16 +6,26 @@ import java.util.List;
 import java.util.Properties;
 
 /**
- * Project properties, loaded from optional <code>project.properties</code> file from document directory. Properties are
- * shared by all commands; a command ignores properties it does not use. Missing properties have default values while
- * invalid values are rejected with {@link IllegalArgumentException}.
+ * Project properties, loaded from optional <code>project.properties</code> file from document directory, on top of
+ * {@link InstallationDefaults}. Properties are shared by all commands; a command ignores properties it does not use.
+ * Properties set neither by project nor by installation have built-in default values, while invalid values are
+ * rejected with {@link IllegalArgumentException}. A project property set to an empty value overrides installation
+ * default, e.g. <code>languages=</code> disables translations.
  */
 public final class ProjectProperties {
 	public static final String FILE_NAME = "project.properties";
 
-	/** Load project properties from document directory; defaults apply if project properties file is missing. */
+	/** Load project properties from document directory, on top of installation defaults. */
 	public static ProjectProperties load(File documentDir) throws IOException {
-		return new ProjectProperties(PropertiesFile.loadOptional(new File(documentDir, FILE_NAME)));
+		return load(documentDir, InstallationDefaults.get());
+	}
+
+	/** Load project properties from document directory, on top of given defaults. */
+	public static ProjectProperties load(File documentDir, Properties defaults) throws IOException {
+		Properties properties = new Properties();
+		properties.putAll(defaults);
+		properties.putAll(PropertiesFile.loadOptional(new File(documentDir, FILE_NAME)));
+		return new ProjectProperties(properties);
 	}
 
 	public static ProjectProperties empty() {
@@ -30,7 +40,10 @@ public final class ProjectProperties {
 	 * resolved by language suffix.
 	 */
 	public final List<String> sourceFiles;
-	/** Translation languages, e.g. ro; empty if document is not translated. Used by docx and translate. */
+	/**
+	 * Translation languages, e.g. ro, de; empty if not set, in which case document is not translated. Used by docx and
+	 * translate.
+	 */
 	public final List<String> languages;
 	/** Generated file name, without extension. */
 	public final String fileName;

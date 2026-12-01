@@ -42,6 +42,11 @@ public class DocxGenerator implements CommandHandler {
 
 	private void generate(File documentDir, ProjectProperties projectProperties, String language) throws IOException {
 		DocumentSources sources = new DocumentSources(documentDir, projectProperties, language);
+		// languages may come from installation defaults, so a document is generated for a language only if translated
+		if (language != null && sources.markdownSources().stream().noneMatch(File::isFile)) {
+			log.info("Skip {} document, no translated markdown sources.", language);
+			return;
+		}
 
 		Properties documentProperties = DocumentDefaults.load(documentDir, sources);
 		for (File unlisted : sources.unlistedSources()) {

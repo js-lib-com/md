@@ -17,14 +17,15 @@ Inferred template variables, if not set:
   document.date           Date of last revisions row, otherwise today
 Other template variables without value are left empty.
 
-Project properties:
+Project properties, with installation conf/defaults.properties as fallback:
   file.name               Generated file name, without extension; default document
   source.dir              Directory with chapter sources, merged in natural file
                           name order, e.g. 2-install.md before 10-usage.md
   source.files            Comma separated chapter sources, merged in listed order,
                           relative to source.dir or document directory; overrides
                           file name order; use \ at line end to continue the list
-  languages               Comma separated languages, e.g. ro; one document per language
+  languages               Comma separated languages, e.g. ro; one document per
+                          translated language; empty to disable installation default
   image.shadow            Add shadow to images; default false
   link.enabled            Style links as hyperlinks; default false
   table.auto.fit          Compute columns width from text quantity; default true

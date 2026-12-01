@@ -77,6 +77,37 @@ public class DocxGeneratorTest {
 	}
 
 	@Test
+	public void GivenLanguageAndTranslationWithoutSourceDir_WhenExecute_ThenGenerateTranslatedDocumentToo() throws Exception {
+		// GIVEN
+		write("project.properties", "languages=ro\n");
+		write("01-intro.md", "# Intro");
+		write("01-intro_ro.md", "# Introducere");
+
+		// WHEN
+		new DocxGenerator().execute(documentDir);
+
+		// THEN
+		String text = text("document.docx");
+		assertThat(text, containsString("Intro"));
+		assertThat(text, not(containsString("Introducere")));
+		assertThat(text("document_ro.docx"), containsString("Introducere"));
+	}
+
+	@Test
+	public void GivenLanguageWithoutTranslation_WhenExecute_ThenSkipTranslationDocument() throws Exception {
+		// GIVEN
+		write("project.properties", "languages=ro\n");
+		write("01-intro.md", "# Intro");
+
+		// WHEN
+		new DocxGenerator().execute(documentDir);
+
+		// THEN
+		assertThat(new File(documentDir, "document.docx").isFile(), equalTo(true));
+		assertThat(new File(documentDir, "document_ro.docx").exists(), equalTo(false));
+	}
+
+	@Test
 	public void GivenNoMarkdownFiles_WhenExecute_ThenThrowMissingDocument() {
 		// WHEN
 		FileNotFoundException exception = assertThrows(FileNotFoundException.class, () -> new DocxGenerator().execute(documentDir));

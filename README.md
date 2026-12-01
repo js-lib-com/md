@@ -62,13 +62,30 @@ Excel workbooks do not infer document properties: without author the workbook cr
 | `file.name`              | `document`                                                                       |
 | `source.dir`             | Not set: `document.md`, or all `*.md` files from document directory              |
 | `source.files`           | Not set: files merged in natural file name order, e.g. `2-x.md` before `10-x.md` |
-| `languages`              | None, only the default language document is generated                            |
+| `languages`              | None; documents are generated only for translated languages                      |
 | `table.auto.fit`         | `true`: columns width computed from text quantity; set `false` to disable        |
 | `table.column.min.width` | 10, in percent                                                                   |
 | `table.column.outliers`  | 20, percent of cells ignored at each end                                         |
 | `image.shadow`           | `false`                                                                          |
 | `link.enabled`           | `false`                                                                          |
 | `xlsx.table.width`       | 100 characters                                                                   |
+
+## Installation defaults
+
+`conf/defaults.properties` from command line distribution holds installation defaults, applied when not set by
+`project.properties` or, for translation settings, by environment variables. The distributed file, from
+`cli/src/dist/conf`, has only commented out samples; uncomment and edit them for an installation, e.g.:
+
+```properties
+languages=ro
+OPENAI_BASE_URL=http://llm-server.example/v1
+```
+
+Keys are project property names and translation settings environment variable names: `OPENAI_BASE_URL`,
+`OPENAI_API_KEY`, `OPENAI_MODEL`, `TRANSLATE_PARALLEL`. A project property set to empty value overrides its default,
+e.g. `languages=` disables translations. Built-in defaults, used without installation defaults, are neutral: no
+translation languages and `http://localhost:8080/v1`, llama.cpp server on its default port. Keep installation specific
+values out of `cli/src/dist/conf`; note that `mvn install` rebuilds `build/conf`, overwriting local edits there.
 
 ## Build
 

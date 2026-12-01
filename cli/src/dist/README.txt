@@ -5,7 +5,9 @@ Generate Word documents and Excel workbooks from Markdown sources.
 
 Layout
   bin\mdt.bat   command line launcher
-  conf\         configuration on class path, e.g. logging
+  conf\         configuration on class path: logging and defaults.properties,
+                installation defaults for project properties and translation
+                settings, e.g. languages and OPENAI_BASE_URL
   lib\          application and library jars
 
 Setup

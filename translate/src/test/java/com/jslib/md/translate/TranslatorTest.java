@@ -52,6 +52,66 @@ public class TranslatorTest {
 	}
 
 	@Test
+	public void GivenLanguageWithoutSourceDirAndExistingTranslation_WhenExecute_ThenTranslateOnlyEnglishSources() throws Exception {
+		// GIVEN
+		Path documentDir = Files.createTempDirectory("TranslatorTest");
+		Files.writeString(documentDir.resolve("project.properties"), "languages=ro\n");
+		Files.writeString(documentDir.resolve("01-intro.md"), "# Intro\n");
+		Files.writeString(documentDir.resolve("01-intro_ro.md"), "# Old\n");
+		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
+		Translator translator = new Translator(prompt -> {
+			prompts.add(prompt);
+			return prompt.substring(prompt.indexOf("\n\n") + 2);
+		}, 1);
+
+		// WHEN
+		translator.execute(documentDir.toFile());
+
+		// THEN
+		assertThat(prompts, hasSize(1));
+		assertThat(prompts.get(0), containsString("markdown text to Romanian"));
+		assertThat(Files.readString(documentDir.resolve("01-intro_ro.md")), equalTo("# Intro\n"));
+		assertThat(Files.exists(documentDir.resolve("01-intro_ro_ro.md")), equalTo(false));
+		try (Stream<Path> paths = Files.walk(documentDir)) {
+			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+		}
+	}
+
+	@Test
+	public void GivenNoLanguages_WhenExecute_ThenThrow() throws Exception {
+		// GIVEN
+		Path documentDir = Files.createTempDirectory("TranslatorTest");
+		Files.writeString(documentDir.resolve("01-intro.md"), "# Intro\n");
+		Translator translator = new Translator(prompt -> prompt, 1);
+
+		// WHEN
+		IllegalArgumentException exception = org.junit.Assert.assertThrows(IllegalArgumentException.class, () -> translator.execute(documentDir.toFile()));
+
+		// THEN
+		assertThat(exception.getMessage(), containsString("defaults.properties"));
+		try (Stream<Path> paths = Files.walk(documentDir)) {
+			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+		}
+	}
+
+	@Test
+	public void GivenEmptyLanguages_WhenExecute_ThenThrow() throws Exception {
+		// GIVEN
+		Path documentDir = Files.createTempDirectory("TranslatorTest");
+		Files.writeString(documentDir.resolve("project.properties"), "languages=\n");
+		Translator translator = new Translator(prompt -> prompt, 1);
+
+		// WHEN
+		IllegalArgumentException exception = org.junit.Assert.assertThrows(IllegalArgumentException.class, () -> translator.execute(documentDir.toFile()));
+
+		// THEN
+		assertThat(exception.getMessage(), containsString("languages"));
+		try (Stream<Path> paths = Files.walk(documentDir)) {
+			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+		}
+	}
+
+	@Test
 	public void GivenLanguageTags_WhenLanguageName_ThenReturnEnglishName() {
 		assertThat(Translator.languageName("ro"), equalTo("Romanian"));
 		assertThat(Translator.languageName("de"), equalTo("German"));

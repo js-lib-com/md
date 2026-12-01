@@ -15,7 +15,7 @@ Document directory files:
                          date-time, e.g. 2026-11-26 or 2026-11-26T10:15:30
   project.properties     Optional project properties, see below
 
-Project properties:
+Project properties, with installation conf/defaults.properties as fallback:
   file.name               Generated file name, without extension; default document
   source.dir              Directory with markdown files; default document directory
   table.auto.fit          Compute columns width from text quantity; default true

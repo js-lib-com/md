@@ -1,9 +1,15 @@
 package com.jslib.md.translate;
 
+import java.util.Properties;
+
+import com.jslib.md.InstallationDefaults;
+
 /**
- * Translation service settings, read from environment variables, with system properties of the same name as fallback:
+ * Translation service settings, read from environment variables, with system properties and then
+ * {@link InstallationDefaults} of the same name as fallback:
  * <ul>
- * <li><code>OPENAI_BASE_URL</code> - API base URL, default {@value #DEFAULT_BASE_URL}, the llama.cpp server default,
+ * <li><code>OPENAI_BASE_URL</code> - API base URL, default {@value #DEFAULT_BASE_URL}, llama.cpp server on its default
+ * port,
  * <li><code>OPENAI_API_KEY</code> - API key, with <code>OPENAI_KEY</code> as fallback; optional, since a local server
  * does not require it,
  * <li><code>OPENAI_MODEL</code> - model name; if missing, server uses its loaded model,
@@ -53,7 +59,12 @@ final class TranslatorSettings {
 	}
 
 	private static String setting(String name) {
-		return firstNonBlank(System.getenv(name), System.getProperty(name));
+		return setting(name, System.getenv(name), InstallationDefaults.get());
+	}
+
+	/** Setting from environment value, system property or installation defaults, in this order; null if none is set. */
+	static String setting(String name, String environmentValue, Properties defaults) {
+		return firstNonBlank(environmentValue, System.getProperty(name), defaults.getProperty(name));
 	}
 
 	private static String firstNonBlank(String... values) {
