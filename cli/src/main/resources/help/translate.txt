@@ -1,4 +1,4 @@
-Usage: mdt translate [options] [document-dir]
+Usage: mdt translate [options] [working-dir]
 
 Translate document sources from English to every language from the languages
 project property, e.g. languages=ro, using an OpenAI compatible chat
@@ -17,6 +17,8 @@ Environment, with installation conf/defaults.properties as fallback:
                    chunks translated concurrently; default 4
 
 Options:
+  --recursive    Run on every document directory found under working
+                 directory; files of working directory itself are ignored
   -h, --help     Show this help
   -v, --verbose  Show debug messages and error stack traces
   -q, --quiet    Show errors only

@@ -1,4 +1,4 @@
-Usage: mdt xlsx [options] [document-dir]
+Usage: mdt xlsx [options] [working-dir]
 
 Generate an Excel workbook (.xlsx) from markdown tables, one sheet per markdown
 file, in natural file name order. Files without tables are skipped.
@@ -24,6 +24,8 @@ Project properties, with installation conf/defaults.properties as fallback:
   xlsx.table.width        Total table width, in characters; default 100
 
 Options:
+  --recursive    Run on every document directory found under working
+                 directory; files of working directory itself are ignored
   -h, --help     Show this help
   -v, --verbose  Show debug messages and error stack traces
   -q, --quiet    Show errors only

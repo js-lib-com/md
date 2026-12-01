@@ -1,4 +1,4 @@
-Usage: mdt docx [options] [document-dir]
+Usage: mdt docx [options] [working-dir]
 
 Generate Word documents (.docx) from Markdown sources, one per language.
 
@@ -33,6 +33,8 @@ Project properties, with installation conf/defaults.properties as fallback:
   table.column.outliers   Percent of cells ignored at each end; default 20
 
 Options:
+  --recursive    Run on every document directory found under working
+                 directory; files of working directory itself are ignored
   -h, --help     Show this help
   -v, --verbose  Show debug messages and error stack traces
   -q, --quiet    Show errors only

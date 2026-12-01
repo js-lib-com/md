@@ -2,17 +2,24 @@ package com.jslib.md.cli;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.jslib.md.DocumentSources;
 import com.jslib.md.cli.Arguments.Command;
 import com.jslib.md.cli.Arguments.UsageException;
 
 /**
  * Markdown tools command line entry point. See <code>help/mdt.txt</code> resource for usage.
  * <p>
- * Logging is configured before any command handler class is loaded, so this class does not use a logger.
+ * Logging is configured before any command handler class is loaded, so this class has no static logger; a logger is
+ * created only after log level is set from command line options.
  */
 public class Main {
 	static final String PROGRAM = "mdt";
@@ -55,16 +62,53 @@ public class Main {
 			System.setProperty(LOG_LEVEL_PROPERTY, "error");
 		}
 
+		if (!arguments.recursive) {
+			return execute(err, arguments, arguments.documentDir, null);
+		}
+
+		List<File> documentDirs;
 		try {
-			arguments.command.handler().execute(arguments.documentDir);
-			return EXIT_SUCCESS;
-		} catch (Exception e) {
-			err.printf("%s: error: %s%n", PROGRAM, message(e));
-			if (arguments.verbose) {
-				e.printStackTrace(err);
-			}
+			documentDirs = DocumentSources.documentDirs(arguments.documentDir);
+		} catch (IOException e) {
+			return error(err, arguments, null, e);
+		}
+		if (documentDirs.isEmpty()) {
+			err.printf("%s: error: no document directory found in '%s'%n", PROGRAM, arguments.documentDir);
 			return EXIT_FAILURE;
 		}
+		// logger is created after log level is configured above, never as a static field
+		Logger log = LoggerFactory.getLogger(Main.class);
+		// keep going on failure so that one broken document does not block the others
+		int exitCode = EXIT_SUCCESS;
+		for (File documentDir : documentDirs) {
+			log.info("Process document directory {}", documentDir);
+			if (execute(err, arguments, documentDir, documentDir) != EXIT_SUCCESS) {
+				exitCode = EXIT_FAILURE;
+			}
+		}
+		return exitCode;
+	}
+
+	/** Execute command on document directory; error messages are prefixed with context, if not null. */
+	private static int execute(PrintStream err, Arguments arguments, File documentDir, File context) {
+		try {
+			arguments.command.handler().execute(documentDir);
+			return EXIT_SUCCESS;
+		} catch (Exception e) {
+			return error(err, arguments, context, e);
+		}
+	}
+
+	private static int error(PrintStream err, Arguments arguments, File context, Exception e) {
+		if (context != null) {
+			err.printf("%s: error: %s: %s%n", PROGRAM, context, message(e));
+		} else {
+			err.printf("%s: error: %s%n", PROGRAM, message(e));
+		}
+		if (arguments.verbose) {
+			e.printStackTrace(err);
+		}
+		return EXIT_FAILURE;
 	}
 
 	static String help(Command command) {

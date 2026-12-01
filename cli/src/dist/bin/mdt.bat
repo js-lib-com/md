@@ -1,5 +1,5 @@
 @echo off
-rem Markdown tools launcher: mdt <command> [options] [document-dir]
+rem Markdown tools launcher: mdt <command> [options] [working-dir]
 rem Run 'mdt --help' for usage. Requires Java 17 or newer, from JAVA_HOME or PATH.
 rem Extra JVM options can be set with MDT_JAVA_OPTS environment variable.
 rem No parenthesized blocks are used since paths like 'C:\Program Files (x86)' would break them.

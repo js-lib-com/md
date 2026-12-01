@@ -2,6 +2,7 @@ package com.jslib.md;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -156,6 +157,57 @@ public final class DocumentSources {
 	/** Localized file, beside given file, e.g. <code>dir/document.md</code> to <code>dir/document_ro.md</code>. */
 	public static File localize(File file, String language) {
 		return new File(file.getParentFile(), localize(file.getName(), language));
+	}
+
+	/**
+	 * Document directories found by scanning the directory tree from root, depth first, in natural name order. A
+	 * directory that is a document directory, see {@link #isDocumentDir(File)}, is collected and not scanned further,
+	 * since its subdirectories are its own, e.g. <code>source.dir</code> or images; scan continues with its siblings.
+	 * Root itself is never a document directory, only a container of documents, so that its own files, e.g.
+	 * <code>README.md</code> or <code>CLAUDE.md</code>, are ignored and scan starts with its subdirectories. Hidden
+	 * directories, i.e. names starting with dot, and symbolic links are skipped.
+	 */
+	public static List<File> documentDirs(File root) throws IOException {
+		List<File> dirs = new ArrayList<>();
+		for (File subdir : subdirs(root)) {
+			collectDocumentDirs(subdir, dirs);
+		}
+		return dirs;
+	}
+
+	/**
+	 * A directory is a document directory if it has project properties or at least one markdown file; project properties
+	 * alone covers documents with sources in <code>source.dir</code>.
+	 */
+	public static boolean isDocumentDir(File dir) throws IOException {
+		if (new File(dir, ProjectProperties.FILE_NAME).isFile()) {
+			return true;
+		}
+		File[] markdownFiles = dir.listFiles(file -> file.isFile() && file.getName().endsWith(".md"));
+		if (markdownFiles == null) {
+			throw new IOException("Fail to list directory " + dir);
+		}
+		return markdownFiles.length > 0;
+	}
+
+	private static void collectDocumentDirs(File dir, List<File> dirs) throws IOException {
+		if (isDocumentDir(dir)) {
+			dirs.add(dir);
+			return;
+		}
+		for (File subdir : subdirs(dir)) {
+			collectDocumentDirs(subdir, dirs);
+		}
+	}
+
+	/** Subdirectories to scan, in natural name order; hidden directories and symbolic links are excluded. */
+	private static File[] subdirs(File dir) throws IOException {
+		File[] subdirs = dir.listFiles(file -> file.isDirectory() && !file.getName().startsWith(".") && !Files.isSymbolicLink(file.toPath()));
+		if (subdirs == null) {
+			throw new IOException("Fail to list directory " + dir);
+		}
+		Arrays.sort(subdirs, NaturalOrder.FILES);
+		return subdirs;
 	}
 
 	private static Path normalize(File file) {

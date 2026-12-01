@@ -78,6 +78,28 @@ public class ArgumentsTest {
 	}
 
 	@Test
+	public void GivenRecursiveOption_WhenParse_ThenSetRecursive() throws UsageException {
+		// GIVEN
+		String[] recursive = { "docx", "--recursive", dir.getPath() };
+		String[] recursiveBeforeCommand = { "--recursive", "--verbose", "docx", dir.getPath() };
+		String[] notRecursive = { "docx", dir.getPath() };
+
+		// WHEN
+		Arguments recursiveArguments = Arguments.parse(recursive);
+		Arguments recursiveBeforeCommandArguments = Arguments.parse(recursiveBeforeCommand);
+		Arguments notRecursiveArguments = Arguments.parse(notRecursive);
+
+		// THEN
+		assertThat(recursiveArguments.recursive, equalTo(true));
+		assertThat(recursiveArguments.documentDir, equalTo(dir));
+		assertThat(recursiveBeforeCommandArguments.command, equalTo(Command.DOCX));
+		assertThat(recursiveBeforeCommandArguments.recursive, equalTo(true));
+		assertThat(recursiveBeforeCommandArguments.verbose, equalTo(true));
+		assertThat(recursiveBeforeCommandArguments.documentDir, equalTo(dir));
+		assertThat(notRecursiveArguments.recursive, equalTo(false));
+	}
+
+	@Test
 	public void GivenHelpOrVersion_WhenParse_ThenSkipValidation() throws UsageException {
 		// GIVEN
 		String[] longHelp = { "--help" };
@@ -131,7 +153,7 @@ public class ArgumentsTest {
 		assertThat(extraArgumentMessage, equalTo("unexpected argument 'extra'"));
 		assertThat(twoCommandsMessage, equalTo("only one command is allowed"));
 		assertThat(verboseAndQuietMessage, equalTo("options --verbose and --quiet cannot be used together"));
-		assertThat(missingDirectoryMessage, equalTo("document directory not found 'missing-directory'"));
+		assertThat(missingDirectoryMessage, equalTo("working directory not found 'missing-directory'"));
 	}
 
 	private static String usageMessage(String... args) {

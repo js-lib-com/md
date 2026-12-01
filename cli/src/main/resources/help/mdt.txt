@@ -1,4 +1,4 @@
-Usage: mdt <command> [options] [document-dir]
+Usage: mdt <command> [options] [working-dir]
 
 Generate documents from Markdown sources.
 
@@ -8,10 +8,15 @@ Commands:
   translate   Translate document sources from English using an OpenAI compatible API
 
 Arguments:
-  document-dir  Document directory, with project.properties and sources;
-                default is the current directory
+  working-dir   Working directory, default is the current directory: the
+                document directory, with project.properties and sources, or,
+                with --recursive, the directory to scan for documents
 
 Options:
+  --recursive    Scan working directory subdirectories and run command on every
+                 document directory found: a directory with project.properties
+                 or *.md files; its subdirectories are not scanned further;
+                 files of working directory itself, e.g. README.md, are ignored
   -h, --help     Show this help; use 'mdt <command> --help' for command help
   -V, --version  Show version
   -v, --verbose  Show debug messages and error stack traces

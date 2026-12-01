@@ -15,9 +15,11 @@ Setup
   Add the bin directory to PATH to run mdt from any directory.
 
 Usage
-  mdt docx [document-dir]        generate Word documents
-  mdt xlsx [document-dir]        generate Excel workbook
-  mdt translate [document-dir]   translate sources using an OpenAI compatible API
+  mdt docx [working-dir]         generate Word documents
+  mdt xlsx [working-dir]         generate Excel workbook
+  mdt translate [working-dir]    translate sources using an OpenAI compatible API
+  mdt docx --recursive [working-dir]
+                                 run on every document directory under working-dir
   mdt --help                     general help
   mdt <command> --help           command help, including project properties
 

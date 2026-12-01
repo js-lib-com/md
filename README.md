@@ -4,9 +4,9 @@ Command line tools, `mdt`, that generate Word documents and Excel workbooks from
 document sources using an OpenAI compatible chat completions API.
 
 ```
-mdt docx [document-dir]        generate Word documents, one per language
-mdt xlsx [document-dir]        generate an Excel workbook from Markdown tables
-mdt translate [document-dir]   translate document sources
+mdt docx [working-dir]         generate Word documents, one per language
+mdt xlsx [working-dir]         generate an Excel workbook from Markdown tables
+mdt translate [working-dir]    translate document sources
 mdt <command> --help           command help, including project properties
 ```
 
@@ -37,6 +37,13 @@ document-dir/
 ```
 
 All files are optional: `mdt docx` run in a directory with only Markdown files merges them into one document.
+
+With `--recursive`, e.g. `mdt docx --recursive docs`, the command scans the subdirectories tree and runs on every document
+directory found: a directory with `project.properties` or at least one `*.md` file. Subdirectories of a document
+directory are not scanned further, since they belong to it, e.g. `source.dir` or images; the scan continues with its
+siblings. The scanned directory itself is never a document, only a container of documents, so its own files, e.g.
+`README.md` or `CLAUDE.md`, are ignored; run without `--recursive` to process it. Hidden directories and symbolic links
+are skipped. A failed document does not stop the others; exit code is 1 if any document failed.
 
 `commons/src/main/java/com/jslib/md/DocumentSources.java` is the single place that resolves these files. See
 `mdt docx --help`, `mdt xlsx --help` and `mdt translate --help` for the properties every command uses.

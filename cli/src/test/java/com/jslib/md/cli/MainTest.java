@@ -11,7 +11,10 @@ import java.io.File;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Files;
-import java.util.Objects;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.After;
 import org.junit.Before;
@@ -32,12 +35,12 @@ public class MainTest {
 	}
 
 	@After
-	@SuppressWarnings("ResultOfMethodCallIgnored")
-	public void afterTest() {
-		for (File file : Objects.requireNonNull(dir.listFiles())) {
-			file.delete();
+	public void afterTest() throws IOException {
+		try (Stream<Path> paths = Files.walk(dir.toPath())) {
+			for (Path path : paths.sorted(Comparator.reverseOrder()).collect(Collectors.toList())) {
+				Files.delete(path);
+			}
 		}
-		dir.delete();
 	}
 
 	@Test
@@ -50,7 +53,7 @@ public class MainTest {
 
 		// THEN
 		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
-		assertThat(out(), startsWith("Usage: mdt <command> [options] [document-dir]"));
+		assertThat(out(), startsWith("Usage: mdt <command> [options] [working-dir]"));
 	}
 
 	@Test
@@ -70,7 +73,7 @@ public class MainTest {
 		// THEN
 		for (int i = 0; i < commands.length; ++i) {
 			assertThat(exitCodes[i], equalTo(Main.EXIT_SUCCESS));
-			assertThat(outputs[i], startsWith("Usage: mdt " + commands[i].name + " [options] [document-dir]"));
+			assertThat(outputs[i], startsWith("Usage: mdt " + commands[i].name + " [options] [working-dir]"));
 		}
 	}
 
@@ -128,6 +131,53 @@ public class MainTest {
 	}
 
 	@Test
+	public void GivenDocumentTree_WhenRunXlsxRecursive_ThenGenerateWorkbookPerDocumentDirectory() throws IOException {
+		// GIVEN
+		File first = markdownTable("docs/first");
+		File second = markdownTable("docs/nested/second");
+		String[] args = { "xlsx", "--recursive", dir.getPath(), "-q" };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(new File(first, "document.xlsx").isFile(), equalTo(true));
+		assertThat(new File(second, "document.xlsx").isFile(), equalTo(true));
+	}
+
+	@Test
+	public void GivenOneBrokenDocument_WhenRunRecursive_ThenProcessOthersAndFail() throws IOException {
+		// GIVEN
+		File broken = new File(dir, "a-broken");
+		Files.createDirectories(broken.toPath());
+		Files.writeString(new File(broken, "project.properties").toPath(), "table.column.min.width=1000\n");
+		File valid = markdownTable("b-valid");
+		String[] args = { "xlsx", "--recursive", dir.getPath(), "-q" };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_FAILURE));
+		assertThat(err(), startsWith("mdt: error: " + broken + ": "));
+		assertThat(new File(valid, "document.xlsx").isFile(), equalTo(true));
+	}
+
+	@Test
+	public void GivenNoDocumentDirectory_WhenRunRecursive_ThenFail() {
+		// GIVEN
+		String[] args = { "docx", "--recursive", dir.getPath() };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_FAILURE));
+		assertThat(err(), equalTo("mdt: error: no document directory found in '" + dir + "'\n"));
+	}
+
+	@Test
 	public void GivenNoSources_WhenRunTranslate_ThenFail() {
 		// GIVEN
 		String[] args = { "translate", dir.getPath() };
@@ -139,6 +189,13 @@ public class MainTest {
 		// fails on missing API key or, if a key is configured, on missing source files
 		assertThat(exitCode, equalTo(Main.EXIT_FAILURE));
 		assertThat(err(), containsString("mdt: error: "));
+	}
+
+	private File markdownTable(String path) throws IOException {
+		File documentDir = new File(dir, path);
+		Files.createDirectories(documentDir.toPath());
+		Files.writeString(new File(documentDir, "table.md").toPath(), "|a|b|\n|-|-|\n|1|2|\n");
+		return documentDir;
 	}
 
 	private int run(String... args) {
