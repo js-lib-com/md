@@ -163,6 +163,20 @@ public class TranslatorTest {
 	}
 
 	@Test
+	public void GivenTableLongerThanChunk_WhenTranslate_ThenJoinTableChunksWithLineSeparator() throws Exception {
+		// GIVEN
+		String row = "| " + "x".repeat(Chunks.CHUNK_LENGTH / 2) + " |";
+		String table = row + "\r\n" + row + "\r\n" + row;
+		Translator translator = new Translator(prompt -> prompt.substring(prompt.lastIndexOf("\n\n") + 2).replace('x', 'y'), 1);
+
+		// WHEN
+		String translation = translator.translate(table + "\r\n", "markdown", "ro");
+
+		// THEN
+		assertThat(translation, equalTo(table.replace('x', 'y') + "\r\n"));
+	}
+
+	@Test
 	public void GivenTranslationWithLfAndArtifacts_WhenTranslate_ThenRepairAndUseSourceLineSeparator() throws Exception {
 		// GIVEN
 		Translator translator = new Translator(prompt -> "| a |\n\\\\| b |\n/ - c\n", 1);

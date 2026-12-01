@@ -141,8 +141,9 @@ public class Translator implements CommandHandler {
 
 	/**
 	 * Translate text split into chunks of paragraphs, up to configured number of chunks concurrently. Translated chunks
-	 * are joined in source order with a blank line, using source text line separator, and the result ends with a line
-	 * separator. On first chunk failure pending chunks are canceled and the failure is rethrown.
+	 * are joined in source order with a blank line, or a single line break for chunks continuing a too long paragraph,
+	 * using source text line separator, and the result ends with a line separator. On first chunk failure pending chunks
+	 * are canceled and the failure is rethrown.
 	 *
 	 * @param text source text, in English,
 	 * @param format source format, used by prompt, e.g. markdown,
@@ -153,13 +154,13 @@ public class Translator implements CommandHandler {
 		String paragraphsSeparator = lineSeparator + lineSeparator;
 		String languageName = languageName(language);
 
-		List<String> chunks = Chunks.split(text, paragraphsSeparator, Chunks.CHUNK_LENGTH);
+		List<Chunks.Chunk> chunks = Chunks.split(text, paragraphsSeparator, Chunks.CHUNK_LENGTH);
 		ExecutorService executor = Executors.newFixedThreadPool(Math.max(1, Math.min(parallel, chunks.size())), daemonThreads());
 		try {
 			CompletionService<String> completion = new ExecutorCompletionService<>(executor);
 			List<Future<String>> futures = new ArrayList<>();
 			for (int i = 0; i < chunks.size(); ++i) {
-				String chunk = chunks.get(i);
+				String chunk = chunks.get(i).text();
 				String prompt = String.format("Translate this English %s text to %s:\n\n%s", format, languageName, chunk);
 				int index = i + 1;
 				futures.add(completion.submit(() -> translateChunk(index, chunk, prompt, lineSeparator)));
@@ -175,11 +176,14 @@ public class Translator implements CommandHandler {
 				log.debug("Translated {} of {} chunks", i + 1, futures.size());
 			}
 
-			List<String> translations = new ArrayList<>();
-			for (Future<String> future : futures) {
-				translations.add(future.get());
+			StringBuilder translation = new StringBuilder();
+			for (int i = 0; i < futures.size(); ++i) {
+				if (i > 0) {
+					translation.append(chunks.get(i).continuation() ? lineSeparator : paragraphsSeparator);
+				}
+				translation.append(futures.get(i).get());
 			}
-			return String.join(paragraphsSeparator, translations) + lineSeparator;
+			return translation.append(lineSeparator).toString();
 		} catch (ExecutionException e) {
 			// not reachable since all futures are already completed successfully
 			throw new IllegalStateException(e);
