@@ -22,7 +22,8 @@ Usage
                                  run on every document directory under working-dir
   mdt docx --clean [working-dir] delete generated Word documents; also for
                                  xlsx and translate, that deletes translations
-  mdt translate --language ro    translate to listed languages only; also for docx
+  mdt translate --language ro    translate to listed languages only; also for
+                                 docx and xlsx
   mdt --help                     general help
   mdt <command> --help           command help, including project properties
 

@@ -210,6 +210,99 @@ public class XlsxGeneratorFilesTest {
 		assertThat(freeText.getCreated().toInstant().isBefore(before), equalTo(false));
 	}
 
+	@Test
+	public void GivenTranslatedFiles_WhenExecute_ThenGenerateWorkbookPerLanguageWithSameSheetNames() throws Exception {
+		// GIVEN
+		write("project.properties", "languages=ro,de\n");
+		write("document.properties", "document.title=Tables\n");
+		write("document_ro.properties", "document.title=Tabele\n");
+		write("a.md", "|Name|\n|-|\n|apple|\n");
+		write("b.md", TABLE);
+		write("a_ro.md", "|Nume|\n|-|\n|măr|\n");
+		write("b_ro.md", TABLE);
+
+		// WHEN
+		Workbook workbook = execute();
+		Workbook roWorkbook = workbook("document_ro.xlsx");
+
+		// THEN
+		// default workbook excludes translations, language workbook has translations only
+		assertThat(sheetNames(workbook), contains("a", "b"));
+		assertThat(sheetNames(roWorkbook), contains("a", "b"));
+		assertThat(workbook.getSheet("a").getRow(1).getCell(0).getStringCellValue(), equalTo("apple"));
+		assertThat(roWorkbook.getSheet("a").getRow(1).getCell(0).getStringCellValue(), equalTo("măr"));
+		assertThat(coreProperties(workbook).getTitle(), equalTo("Tables"));
+		assertThat(coreProperties(roWorkbook).getTitle(), equalTo("Tabele"));
+		// configured language without translated files gets no workbook
+		assertThat(new File(documentDir, "document_de.xlsx").exists(), equalTo(false));
+	}
+
+	@Test
+	public void GivenUntranslatedDocumentProperties_WhenExecute_ThenLanguageWorkbookUsesDefaultProperties() throws Exception {
+		// GIVEN
+		write("project.properties", "languages=ro\n");
+		write("document.properties", "document.author=Team\n");
+		write("table.md", TABLE);
+		write("table_ro.md", TABLE);
+
+		// WHEN
+		execute();
+		POIXMLProperties.CoreProperties properties = coreProperties(workbook("document_ro.xlsx"));
+
+		// THEN
+		assertThat(properties.getCreator(), equalTo("Team"));
+	}
+
+	@Test
+	public void GivenRequestedLanguage_WhenExecute_ThenGenerateOnlyThatLanguageWorkbook() throws Exception {
+		// GIVEN
+		write("project.properties", "languages=ro,de\n");
+		write("table.md", TABLE);
+		write("table_ro.md", TABLE);
+		write("table_de.md", TABLE);
+
+		// WHEN
+		new XlsxGenerator(List.of("ro")).execute(documentDir);
+
+		// THEN
+		assertThat(new File(documentDir, "document_ro.xlsx").isFile(), equalTo(true));
+		assertThat(new File(documentDir, "document.xlsx").exists(), equalTo(false));
+		assertThat(new File(documentDir, "document_de.xlsx").exists(), equalTo(false));
+	}
+
+	@Test
+	public void GivenNotConfiguredRequestedLanguage_WhenExecute_ThenThrow() throws Exception {
+		// GIVEN
+		write("project.properties", "languages=ro\n");
+		write("table.md", TABLE);
+
+		// WHEN
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new XlsxGenerator(List.of("de")).execute(documentDir));
+
+		// THEN
+		assertThat(exception.getMessage(), equalTo("Language de is not in languages project property: ro."));
+	}
+
+	@Test
+	public void GivenLanguageWorkbooks_WhenClean_ThenDeleteRequestedLanguagesOnly() throws Exception {
+		// GIVEN
+		write("project.properties", "file.name=tables\nlanguages=ro,de\n");
+		write("tables.xlsx", "");
+		write("tables_ro.xlsx", "");
+		write("tables_de.xlsx", "");
+
+		// WHEN
+		new XlsxGenerator(List.of("ro")).clean(documentDir);
+		boolean roDeletedAlone = !new File(documentDir, "tables_ro.xlsx").exists() && new File(documentDir, "tables.xlsx").isFile()
+				&& new File(documentDir, "tables_de.xlsx").isFile();
+		new XlsxGenerator().clean(documentDir);
+
+		// THEN
+		assertThat(roDeletedAlone, equalTo(true));
+		assertThat(new File(documentDir, "tables.xlsx").exists(), equalTo(false));
+		assertThat(new File(documentDir, "tables_de.xlsx").exists(), equalTo(false));
+	}
+
 	private static POIXMLProperties.CoreProperties coreProperties(Workbook workbook) {
 		return ((XSSFWorkbook) workbook).getProperties().getCoreProperties();
 	}
@@ -220,7 +313,11 @@ public class XlsxGeneratorFilesTest {
 
 	private Workbook execute() throws Exception {
 		new XlsxGenerator().execute(documentDir);
-		try (FileInputStream stream = new FileInputStream(new File(documentDir, "document.xlsx"))) {
+		return workbook("document.xlsx");
+	}
+
+	private Workbook workbook(String fileName) throws IOException {
+		try (FileInputStream stream = new FileInputStream(new File(documentDir, fileName))) {
 			return new XSSFWorkbook(stream);
 		}
 	}

@@ -128,16 +128,41 @@ public final class DocumentSources {
 			if (!name.endsWith(".md") || name.startsWith("revisions")) {
 				return false;
 			}
-			if (language != null) {
-				return name.endsWith('_' + language + ".md");
-			}
-			return languages.stream().noneMatch(translation -> name.endsWith('_' + translation + ".md"));
+			return isLanguageFile(name, language, languages);
 		});
 		if (files == null) {
 			throw new IOException("Fail to list source directory " + sourceDir);
 		}
 		Arrays.sort(files, NaturalOrder.FILES);
 		return List.of(files);
+	}
+
+	/**
+	 * True if file name is for requested language: for a translation language, name has its suffix before extension,
+	 * e.g. <code>01-intro_ro.md</code>; for default language, i.e. null language argument, name has no suffix of any
+	 * configured language.
+	 */
+	public static boolean isLanguageFile(String fileName, String language, List<String> languages) {
+		String baseName = baseName(fileName);
+		if (language != null) {
+			return baseName.endsWith('_' + language);
+		}
+		return languages.stream().noneMatch(translation -> baseName.endsWith('_' + translation));
+	}
+
+	/**
+	 * File base name, without extension and without language suffix, e.g. <code>01-intro_ro.md</code> to
+	 * <code>01-intro</code> for <code>ro</code> language; only extension is removed for null language.
+	 */
+	public static String delocalize(String fileName, String language) {
+		String baseName = baseName(fileName);
+		String suffix = '_' + language;
+		return language != null && baseName.endsWith(suffix) ? baseName.substring(0, baseName.length() - suffix.length()) : baseName;
+	}
+
+	private static String baseName(String fileName) {
+		int extensionPosition = fileName.lastIndexOf('.');
+		return extensionPosition > 0 ? fileName.substring(0, extensionPosition) : fileName;
 	}
 
 	/**

@@ -41,8 +41,8 @@ public final class ProjectProperties {
 	 */
 	public final List<String> sourceFiles;
 	/**
-	 * Translation languages, e.g. ro, de; empty if not set, in which case document is not translated. Used by docx and
-	 * translate.
+	 * Translation languages, e.g. ro, de; empty if not set, in which case document is not translated. Used by docx, xlsx
+	 * and translate.
 	 */
 	public final List<String> languages;
 	/** Generated file name, without extension. */

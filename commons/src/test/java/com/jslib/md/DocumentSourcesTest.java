@@ -46,6 +46,33 @@ public class DocumentSourcesTest {
 	}
 
 	@Test
+	public void GivenFileNames_WhenIsLanguageFileAndDelocalize_ThenMatchLanguageSuffix() {
+		// GIVEN
+		String translated = "01-intro_ro.md";
+		String original = "01-intro.md";
+
+		// WHEN
+		boolean translatedIsRo = DocumentSources.isLanguageFile(translated, "ro", LANGUAGES);
+		boolean translatedIsDe = DocumentSources.isLanguageFile(translated, "de", LANGUAGES);
+		boolean translatedIsDefault = DocumentSources.isLanguageFile(translated, null, LANGUAGES);
+		boolean originalIsDefault = DocumentSources.isLanguageFile(original, null, LANGUAGES);
+		boolean originalIsRo = DocumentSources.isLanguageFile(original, "ro", LANGUAGES);
+		// suffix of a not configured language is part of default language name
+		boolean unconfiguredIsDefault = DocumentSources.isLanguageFile("table_fr.md", null, LANGUAGES);
+
+		// THEN
+		assertThat(translatedIsRo, equalTo(true));
+		assertThat(translatedIsDe, equalTo(false));
+		assertThat(translatedIsDefault, equalTo(false));
+		assertThat(originalIsDefault, equalTo(true));
+		assertThat(originalIsRo, equalTo(false));
+		assertThat(unconfiguredIsDefault, equalTo(true));
+		assertThat(DocumentSources.delocalize(translated, "ro"), equalTo("01-intro"));
+		assertThat(DocumentSources.delocalize(original, null), equalTo("01-intro"));
+		assertThat(DocumentSources.delocalize("a_ro_ro.md", "ro"), equalTo("a_ro"));
+	}
+
+	@Test
 	public void GivenDefaultLanguage_WhenChapters_ThenExcludeTranslationsAndSortByName() throws IOException {
 		// GIVEN
 		String defaultLanguage = null;

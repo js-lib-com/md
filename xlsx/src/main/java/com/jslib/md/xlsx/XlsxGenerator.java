@@ -38,7 +38,10 @@ import com.jslib.md.xlsx.xml.Sheet;
 import com.jslib.md.xlsx.xml.Workbook;
 
 /**
- * Generate an Excel workbook from document directory, one sheet per markdown file with tables, in file name order.
+ * Generate Excel workbooks from document directory, one sheet per markdown file with tables, in file name order. A
+ * workbook is generated for default language and one for every translation language from project properties, e.g.
+ * <code>document.xlsx</code> from <code>table.md</code> and <code>document_ro.xlsx</code> from <code>table_ro.md</code>;
+ * sheet names are the same in all languages, without language suffix.
  */
 public class XlsxGenerator implements CommandHandler {
 	private static final Logger log = LoggerFactory.getLogger(XlsxGenerator.class);
@@ -64,28 +67,75 @@ public class XlsxGenerator implements CommandHandler {
 	}
 
 	private final Parser parser = Markdown.parser();
+	/** Requested translation languages; if empty, default language and all configured languages. */
+	private final List<String> requestedLanguages;
+
+	/** Generator for default language and all translation languages from project properties. */
+	public XlsxGenerator() {
+		this(List.of());
+	}
+
+	/**
+	 * Generator for requested translation languages only, default language excluded; if no language is requested, for
+	 * default language and all translation languages from project properties.
+	 */
+	public XlsxGenerator(List<String> requestedLanguages) {
+		this.requestedLanguages = requestedLanguages;
+	}
 
 	@Override
 	public void execute(File documentDir) throws Exception {
 		ProjectProperties projectProperties = ProjectProperties.load(documentDir);
-		DocumentSources sources = new DocumentSources(documentDir, projectProperties);
+		for (String language : languages(projectProperties)) {
+			generate(documentDir, projectProperties, language);
+		}
+	}
+
+	/** Delete workbooks of the same languages {@link #execute(File)} generates. */
+	@Override
+	public void clean(File documentDir) throws Exception {
+		ProjectProperties projectProperties = ProjectProperties.load(documentDir);
+		for (String language : languages(projectProperties)) {
+			CommandHandler.delete(targetFile(documentDir, projectProperties, language));
+		}
+	}
+
+	/** Workbook languages, null for default language. */
+	private List<String> languages(ProjectProperties projectProperties) {
+		List<String> languages = new ArrayList<>();
+		if (requestedLanguages.isEmpty()) {
+			languages.add(null);
+		}
+		languages.addAll(projectProperties.languages(requestedLanguages));
+		return languages;
+	}
+
+	private void generate(File documentDir, ProjectProperties projectProperties, String language) throws IOException {
+		DocumentSources sources = new DocumentSources(documentDir, projectProperties, language);
 		File sourceDir = sources.sourceDir();
+
+		File[] markdownFiles = sourceDir.listFiles(file -> {
+			String name = file.getName();
+			return name.endsWith(".md") && DocumentSources.isLanguageFile(name, language, projectProperties.languages);
+		});
+		if (markdownFiles == null) {
+			throw new IOException("Fail to list source directory " + sourceDir);
+		}
+		// languages may come from installation defaults, so a workbook is generated for a language only if translated
+		if (language != null && markdownFiles.length == 0) {
+			log.info("Skip {} workbook, no translated markdown files.", language);
+			return;
+		}
+		// sheets order follows file names natural order
+		Arrays.sort(markdownFiles, NaturalOrder.FILES);
 
 		Workbook workbook = new Workbook();
 		// document properties is optional; without author, workbook creator and last modified by is the application name
 		setProperties(workbook, PropertiesFile.loadOptional(sources.documentProperties()));
 
-		File[] markdownFiles = sourceDir.listFiles(file -> file.getName().endsWith(".md"));
-		if (markdownFiles == null) {
-			throw new IOException("Fail to list source directory " + sourceDir);
-		}
-		// sheets order follows file names natural order
-		Arrays.sort(markdownFiles, NaturalOrder.FILES);
-
 		for (File markdownFile : markdownFiles) {
 			log.debug("Process markdown file {}", markdownFile);
-			String fileName = markdownFile.getName();
-			Sheet sheet = workbook.createSheet(sheetName(workbook, fileName.substring(0, fileName.length() - 3)));
+			Sheet sheet = workbook.createSheet(sheetName(workbook, DocumentSources.delocalize(markdownFile.getName(), language)));
 			parser.parse(Files.readString(markdownFile.toPath(), UTF_8)).accept(new XlsxVisitor(sheet, projectProperties.tableAutoFit));
 
 			Row headerRow = sheet.getRow(0);
@@ -107,20 +157,15 @@ public class XlsxGenerator implements CommandHandler {
 			log.warn("No markdown tables found in {}", sourceDir);
 		}
 
-		File targetFile = targetFile(documentDir, projectProperties);
+		File targetFile = targetFile(documentDir, projectProperties, language);
 		log.info("Generate {}", targetFile);
 		try (OutputStream outputStream = new FileOutputStream(targetFile)) {
 			workbook.write(outputStream);
 		}
 	}
 
-	@Override
-	public void clean(File documentDir) throws Exception {
-		CommandHandler.delete(targetFile(documentDir, ProjectProperties.load(documentDir)));
-	}
-
-	private static File targetFile(File documentDir, ProjectProperties projectProperties) {
-		return new File(documentDir, projectProperties.fileName + ".xlsx");
+	private static File targetFile(File documentDir, ProjectProperties projectProperties, String language) {
+		return new File(documentDir, DocumentSources.localize(projectProperties.fileName + ".xlsx", language));
 	}
 
 	private static void setProperties(Workbook workbook, Properties documentProperties) {

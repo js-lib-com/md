@@ -21,7 +21,7 @@ final class Arguments {
 	enum Command {
 		// lambdas, not constructor references, so that handler classes are not resolved before logging is configured
 		DOCX("docx", true, languages -> new DocxGenerator(languages)), //
-		XLSX("xlsx", false, languages -> new XlsxGenerator()), //
+		XLSX("xlsx", true, languages -> new XlsxGenerator(languages)), //
 		TRANSLATE("translate", true, languages -> new Translator(languages));
 
 		final String name;

@@ -5,7 +5,7 @@ document sources using an OpenAI compatible chat completions API.
 
 ```
 mdt docx [working-dir]         generate Word documents, one per language
-mdt xlsx [working-dir]         generate an Excel workbook from Markdown tables
+mdt xlsx [working-dir]         generate Excel workbooks from Markdown tables, one per language
 mdt translate [working-dir]    translate document sources
 mdt <command> --help           command help, including project properties
 ```
@@ -47,12 +47,12 @@ are skipped. A failed document does not stop the others; exit code is 1 if any d
 
 With `--clean`, e.g. `mdt docx --clean` or `mdt docx --recursive --clean docs`, a command deletes the files it would
 generate instead of generating them: `docx` deletes `<file.name>.docx` and `<file.name>_<lang>.docx`, `xlsx` deletes
-`<file.name>.xlsx` and `translate` deletes translations, e.g. `document_ro.md`, `revisions_ro.md` and
+`<file.name>.xlsx` and `<file.name>_<lang>.xlsx` and `translate` deletes translations, e.g. `document_ro.md`, `revisions_ro.md` and
 `document_ro.properties`. Translations are generated, not meant to be edited manually. Other files, including English
 sources, are never deleted.
 
-With `--language`, e.g. `mdt translate --language ro` or `mdt docx --clean --language ro,de`, `docx` and `translate` work
-only on the listed translation languages; `docx` skips the default language document. Listed languages must be in the
+With `--language`, e.g. `mdt translate --language ro` or `mdt docx --clean --language ro,de`, `docx`, `xlsx` and
+`translate` work only on the listed translation languages; `docx` and `xlsx` skip the default language document. Listed languages must be in the
 `languages` project property, since it is needed to tell translations, e.g. `01-intro_ro.md`, apart from chapters.
 
 `commons/src/main/java/com/jslib/md/DocumentSources.java` is the single place that resolves these files. See
@@ -79,7 +79,7 @@ Excel workbooks do not infer document properties: without author the workbook cr
 | `file.name`              | `document`                                                                       |
 | `source.dir`             | Not set: `document.md`, or all `*.md` files from document directory              |
 | `source.files`           | Not set: files merged in natural file name order, e.g. `2-x.md` before `10-x.md` |
-| `languages`              | None; documents are generated only for translated languages                      |
+| `languages`              | None; documents and workbooks are generated only for translated languages        |
 | `table.auto.fit`         | `true`: columns width computed for minimal table height; set `false` to disable  |
 | `table.column.min.width` | 10, in percent; not applied to columns with shorter text, e.g. indices           |
 | `image.shadow`           | `false`                                                                          |

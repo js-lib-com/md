@@ -182,7 +182,6 @@ public class ArgumentsTest {
 		String[] twoCommands = { "--docx", "--xlsx" };
 		String[] verboseAndQuiet = { "docx", "-v", "-q" };
 		String[] missingDirectory = { "docx", "missing-directory" };
-		String[] xlsxLanguage = { "xlsx", "--language", "ro" };
 		String[] missingLanguage = { "docx", "--language" };
 		String[] emptyLanguage = { "docx", "--language=ro,,de" };
 
@@ -195,7 +194,6 @@ public class ArgumentsTest {
 		String twoCommandsMessage = usageMessage(twoCommands);
 		String verboseAndQuietMessage = usageMessage(verboseAndQuiet);
 		String missingDirectoryMessage = usageMessage(missingDirectory);
-		String xlsxLanguageMessage = usageMessage(xlsxLanguage);
 		String missingLanguageMessage = usageMessage(missingLanguage);
 		String emptyLanguageMessage = usageMessage(emptyLanguage);
 
@@ -208,7 +206,6 @@ public class ArgumentsTest {
 		assertThat(twoCommandsMessage, equalTo("only one command is allowed"));
 		assertThat(verboseAndQuietMessage, equalTo("options --verbose and --quiet cannot be used together"));
 		assertThat(missingDirectoryMessage, equalTo("working directory not found 'missing-directory'"));
-		assertThat(xlsxLanguageMessage, equalTo("option --language is not supported by xlsx command"));
 		assertThat(missingLanguageMessage, equalTo("option --language requires a value, e.g. --language ro"));
 		assertThat(emptyLanguageMessage, equalTo("invalid language list 'ro,,de'"));
 	}
