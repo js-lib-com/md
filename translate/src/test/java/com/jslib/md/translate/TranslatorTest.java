@@ -27,7 +27,7 @@ public class TranslatorTest {
 		Files.writeString(documentDir.resolve("project.properties"), "languages=ro, de\n");
 		Files.writeString(documentDir.resolve("document.md"), "# Intro\n");
 		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
-		Translator translator = new Translator(prompt -> {
+		Translator translator = new Translator((prompt, temperature) -> {
 			prompts.add(prompt);
 			return prompt.substring(prompt.indexOf("\n\n") + 2);
 		}, 1, List.of("de"));
@@ -55,7 +55,7 @@ public class TranslatorTest {
 		Files.writeString(documentDir.resolve("chapters/01-intro_ro.md"), "# Old\n");
 		Files.writeString(documentDir.resolve("document.properties"), "document.title=Manual\n");
 		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
-		Translator translator = new Translator(prompt -> {
+		Translator translator = new Translator((prompt, temperature) -> {
 			prompts.add(prompt);
 			return prompt.substring(prompt.indexOf("\n\n") + 2);
 		}, 1);
@@ -85,7 +85,7 @@ public class TranslatorTest {
 		Files.writeString(documentDir.resolve("01-intro.md"), "# Intro\n");
 		Files.writeString(documentDir.resolve("01-intro_ro.md"), "# Old\n");
 		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
-		Translator translator = new Translator(prompt -> {
+		Translator translator = new Translator((prompt, temperature) -> {
 			prompts.add(prompt);
 			return prompt.substring(prompt.indexOf("\n\n") + 2);
 		}, 1);
@@ -108,7 +108,7 @@ public class TranslatorTest {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
 		Files.writeString(documentDir.resolve("01-intro.md"), "# Intro\n");
-		Translator translator = new Translator(prompt -> prompt, 1);
+		Translator translator = new Translator((prompt, temperature) -> prompt, 1);
 
 		// WHEN
 		IllegalArgumentException exception = org.junit.Assert.assertThrows(IllegalArgumentException.class, () -> translator.execute(documentDir.toFile()));
@@ -125,7 +125,7 @@ public class TranslatorTest {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
 		Files.writeString(documentDir.resolve("project.properties"), "languages=\n");
-		Translator translator = new Translator(prompt -> prompt, 1);
+		Translator translator = new Translator((prompt, temperature) -> prompt, 1);
 
 		// WHEN
 		IllegalArgumentException exception = org.junit.Assert.assertThrows(IllegalArgumentException.class, () -> translator.execute(documentDir.toFile()));
@@ -149,7 +149,7 @@ public class TranslatorTest {
 		// GIVEN
 		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
 		String paragraph = "x".repeat(Chunks.CHUNK_LENGTH);
-		Translator translator = new Translator(prompt -> {
+		Translator translator = new Translator((prompt, temperature) -> {
 			prompts.add(prompt);
 			return "  translated " + (prompt.endsWith("short") ? "short" : "long") + "\n";
 		}, 4);
@@ -168,7 +168,7 @@ public class TranslatorTest {
 		// GIVEN
 		String row = "| " + "x".repeat(Chunks.CHUNK_LENGTH / 2) + " |";
 		String table = row + "\r\n" + row + "\r\n" + row;
-		Translator translator = new Translator(prompt -> prompt.substring(prompt.lastIndexOf("\n\n") + 2).replace('x', 'y'), 1);
+		Translator translator = new Translator((prompt, temperature) -> prompt.substring(prompt.lastIndexOf("\n\n") + 2).replace('x', 'y'), 1);
 
 		// WHEN
 		String translation = translator.translate(table + "\r\n", "markdown", "ro");
@@ -180,7 +180,7 @@ public class TranslatorTest {
 	@Test
 	public void GivenTranslationWithLfAndArtifacts_WhenTranslate_ThenRepairAndUseSourceLineSeparator() throws Exception {
 		// GIVEN
-		Translator translator = new Translator(prompt -> "| a |\n\\\\| b |\n/ - c\n", 1);
+		Translator translator = new Translator((prompt, temperature) -> "| a |\n\\\\| b |\n/ - c\n", 1);
 
 		// WHEN
 		String translation = translator.translate("| A |\r\n| B |\r\n- C\r\n", "markdown", "ro");
@@ -194,7 +194,7 @@ public class TranslatorTest {
 		// GIVEN
 		// first translation drops a row
 		AtomicInteger calls = new AtomicInteger();
-		Translator translator = new Translator(prompt -> calls.incrementAndGet() == 1 ? "| a |" : "| a |\n| b |", 1);
+		Translator translator = new Translator((prompt, temperature) -> calls.incrementAndGet() == 1 ? "| a |" : "| a |\n| b |", 1);
 
 		// WHEN
 		String translation = translator.translate("| A |\n| B |", "markdown", "ro");
@@ -209,7 +209,7 @@ public class TranslatorTest {
 		// GIVEN
 		// first translation alters an identifier beyond letter case, as Gemma 4 does sometimes
 		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
-		Translator translator = new Translator(prompt -> {
+		Translator translator = new Translator((prompt, temperature) -> {
 			prompts.add(prompt);
 			return prompts.size() == 1 ? "| nou | Q-rel-1 | ADR-0011 |" : prompts.size() == 2 ? "| nou | Q-RET-1 | ADR-0 |" : "| nou | Q-ret-1 | ADR-0011 |";
 		}, 1);
@@ -227,16 +227,19 @@ public class TranslatorTest {
 	}
 
 	@Test
-	public void GivenTranslationAlwaysDifferent_WhenTranslate_ThenUseLastAttempt() throws Exception {
+	public void GivenTranslationAlwaysDifferent_WhenTranslate_ThenRetryWithHigherTemperatureAndUseLastAttempt() throws Exception {
 		// GIVEN
-		AtomicInteger calls = new AtomicInteger();
-		Translator translator = new Translator(prompt -> "attempt " + calls.incrementAndGet(), 1);
+		List<Float> temperatures = Collections.synchronizedList(new ArrayList<>());
+		Translator translator = new Translator((prompt, temperature) -> {
+			temperatures.add(temperature);
+			return "attempt " + temperatures.size();
+		}, 1);
 
 		// WHEN
 		String translation = translator.translate("# Title", "markdown", "ro");
 
 		// THEN
-		assertThat(calls.get(), equalTo(Translator.STRUCTURE_ATTEMPTS));
+		assertThat(temperatures, contains(0.2F, 0.5F, 0.8F));
 		assertThat(translation, equalTo("attempt 3\n"));
 	}
 
@@ -250,7 +253,7 @@ public class TranslatorTest {
 		}
 		AtomicInteger running = new AtomicInteger();
 		AtomicInteger maxRunning = new AtomicInteger();
-		Translator translator = new Translator(prompt -> {
+		Translator translator = new Translator((prompt, temperature) -> {
 			maxRunning.accumulateAndGet(running.incrementAndGet(), Math::max);
 			int index = prompt.charAt(prompt.indexOf("\n\n") + 2) - '0';
 			Thread.sleep(10L * (8 - index));
@@ -270,7 +273,7 @@ public class TranslatorTest {
 	public void GivenFailingChunk_WhenTranslate_ThenThrowChunkFailure() {
 		// GIVEN
 		String text = "a".repeat(Chunks.CHUNK_LENGTH) + "\n\n" + "b".repeat(Chunks.CHUNK_LENGTH);
-		Translator translator = new Translator(prompt -> {
+		Translator translator = new Translator((prompt, temperature) -> {
 			if (prompt.endsWith("b")) {
 				throw new IOException("Translation service not reachable");
 			}

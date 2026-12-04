@@ -60,12 +60,12 @@ final class OpenAiClient implements CompletionClient {
 
 	/** Retry on server errors since local model output occasionally fails server side parsing. */
 	@Override
-	public String complete(String prompt) throws IOException, InterruptedException {
+	public String complete(String prompt, float temperature) throws IOException, InterruptedException {
 		HttpRequest.Builder request = HttpRequest.newBuilder() //
 				.uri(uri) //
 				.timeout(REQUEST_TIMEOUT) //
 				.header("Content-Type", "application/json") //
-				.POST(HttpRequest.BodyPublishers.ofString(requestBody(json, model, llamaCpp, prompt), UTF_8));
+				.POST(HttpRequest.BodyPublishers.ofString(requestBody(json, model, llamaCpp, prompt, temperature), UTF_8));
 		if (apiKey != null) {
 			request.header("Authorization", "Bearer " + apiKey);
 		}
@@ -93,8 +93,8 @@ final class OpenAiClient implements CompletionClient {
 		return URI.create(base + "/chat/completions");
 	}
 
-	static String requestBody(Gson json, String model, boolean llamaCpp, String prompt) {
-		return json.toJson(new Request(model, llamaCpp, prompt));
+	static String requestBody(Gson json, String model, boolean llamaCpp, String prompt, float temperature) {
+		return json.toJson(new Request(model, llamaCpp, prompt, temperature));
 	}
 
 	/** Extract completion content from response or throw exception if request failed or response is truncated. */
@@ -151,14 +151,14 @@ final class OpenAiClient implements CompletionClient {
 		 */
 		final TemplateArguments chat_template_kwargs;
 
-		Request(String model, boolean llamaCpp, String prompt) {
+		Request(String model, boolean llamaCpp, String prompt, float temperature) {
 			this.messages = new Message[] { //
 					new Message("system", SYSTEM_PROMPT), //
 					new Message("user", prompt) //
 			};
 			this.max_tokens = 2400;
 			this.n = 1;
-			this.temperature = 0.2F;
+			this.temperature = temperature;
 			this.model = model;
 			this.chat_template_kwargs = llamaCpp ? new TemplateArguments(false) : null;
 		}

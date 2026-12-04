@@ -62,7 +62,7 @@ public class OpenAiClientTest {
 		String prompt = "Translate \"ăâ\"\nnow";
 
 		// WHEN
-		String body = OpenAiClient.requestBody(json, model, false, prompt);
+		String body = OpenAiClient.requestBody(json, model, false, prompt, 0.2F);
 
 		// THEN
 		assertThat(body, equalTo("{\"messages\":[" //
@@ -78,7 +78,7 @@ public class OpenAiClientTest {
 		String prompt = "text";
 
 		// WHEN
-		String body = OpenAiClient.requestBody(json, model, false, prompt);
+		String body = OpenAiClient.requestBody(json, model, false, prompt, 0.2F);
 
 		// THEN
 		assertThat(body, not(containsString("model")));
@@ -91,7 +91,7 @@ public class OpenAiClientTest {
 		String prompt = "text";
 
 		// WHEN
-		String body = OpenAiClient.requestBody(json, null, llamaCpp, prompt);
+		String body = OpenAiClient.requestBody(json, null, llamaCpp, prompt, 0.2F);
 
 		// THEN
 		assertThat(body, containsString("\"chat_template_kwargs\":{\"enable_thinking\":false}"));

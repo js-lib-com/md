@@ -36,8 +36,14 @@ import com.jslib.md.ProjectProperties;
 public class Translator implements CommandHandler {
 	private static final Logger log = LoggerFactory.getLogger(Translator.class);
 
+	/**
+	 * Sampling temperature for every attempt to get a translation with the same Markdown structure as the source chunk.
+	 * First attempt is close to deterministic, for a faithful translation; retries use higher temperature since, with
+	 * the same temperature, model tends to repeat the same mistake.
+	 */
+	static final float[] ATTEMPT_TEMPERATURES = { 0.2F, 0.5F, 0.8F };
 	/** Attempts to get a translation with the same Markdown structure as the source chunk. */
-	static final int STRUCTURE_ATTEMPTS = 3;
+	static final int STRUCTURE_ATTEMPTS = ATTEMPT_TEMPERATURES.length;
 
 	private static final Pattern LINE_SEPARATOR = Pattern.compile("\\R");
 
@@ -217,15 +223,15 @@ public class Translator implements CommandHandler {
 
 	/**
 	 * Translate chunk, repair known model artifacts and use source line separator. Translation is retried if structure
-	 * differs from source, with a hint for identifiers missing from any previous attempt, and, if still different after
-	 * all attempts, the last translation is used with a warning.
+	 * differs from source, with higher temperature and a hint for identifiers missing from any previous attempt, and, if
+	 * still different after all attempts, the last translation is used with a warning.
 	 */
 	private String translateChunk(int index, String chunk, String format, String languageName, String lineSeparator) throws IOException, InterruptedException {
 		String translation = null;
 		// accumulated over attempts since model may alter a different identifier on retry
 		Set<String> missingIdentifiers = new LinkedHashSet<>();
 		for (int attempt = 1; attempt <= STRUCTURE_ATTEMPTS; ++attempt) {
-			translation = StructureCheck.repair(chunk, client.complete(prompt(format, languageName, chunk, missingIdentifiers)).strip());
+			translation = StructureCheck.repair(chunk, client.complete(prompt(format, languageName, chunk, missingIdentifiers), ATTEMPT_TEMPERATURES[attempt - 1]).strip());
 			String difference = StructureCheck.difference(chunk, translation);
 			if (difference == null) {
 				break;
