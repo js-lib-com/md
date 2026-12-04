@@ -38,17 +38,32 @@ public class TranslatorIT {
 	 */
 	private static final Pattern GARBAGE = Pattern.compile("[\\x{FFFD}\\p{Cc}&&[^\\r\\n]]");
 
+	/** Model alters identifiers, e.g. inserts garbage characters, changes letter case or drops them. */
 	@Test
-	public void GivenDataRetentionChapter_WhenTranslateToRomanian_ThenKeepMarkdownStructure() throws Exception {
+	public void GivenAlteredIdentifiersChapter_WhenTranslateToRomanian_ThenKeepMarkdownStructure() throws Exception {
+		assertTranslation("altered-identifiers");
+	}
+
+	/**
+	 * Model degenerates on a chunk, repeating white spaces up to tokens limit whatever temperature, and alters link
+	 * targets.
+	 */
+	@Test
+	public void GivenWhitespaceRunawayChapter_WhenTranslateToRomanian_ThenKeepMarkdownStructure() throws Exception {
+		assertTranslation("whitespace-runaway");
+	}
+
+	/** Translate integration resource to Romanian, save it for review and check nothing but prose changed. */
+	private static void assertTranslation(String name) throws Exception {
 		// GIVEN
-		String source = resource("integration/data-retention.md");
+		String source = resource("integration/" + name + ".md");
 		Translator translator = new Translator(client(), PARALLEL);
 
 		// WHEN
 		String translation = translator.translate(source, "markdown", "ro");
 
 		// THEN
-		save("data-retention_ro.md", translation);
+		save(name + "_ro.md", translation);
 		List<String> problems = new ArrayList<>();
 		String difference = StructureCheck.difference(source, translation);
 		if (difference != null) {

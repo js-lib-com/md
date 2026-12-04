@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.instanceOf;
 
 import java.io.File;
 import java.io.IOException;
@@ -366,6 +367,48 @@ public class TranslatorTest {
 
 		// THEN
 		assertThat(exception.getMessage(), equalTo("Translation service not reachable"));
+	}
+
+	@Test
+	public void GivenTruncatedChunk_WhenTranslate_ThenTranslateChunkHalves() throws Exception {
+		// GIVEN
+		String text = "# Tools\n\n| a |\n| b |\n\nend";
+		List<String> chunks = Collections.synchronizedList(new ArrayList<>());
+		Translator translator = new Translator((prompt, temperature) -> {
+			String chunk = prompt.substring(prompt.indexOf("\n\n") + 2);
+			chunks.add(chunk);
+			if (chunk.contains("| a |") && chunk.contains("end")) {
+				throw new TruncatedResponseException();
+			}
+			return chunk.toUpperCase();
+		}, 1);
+
+		// WHEN
+		String translation = translator.translate(text, "markdown", "ro");
+
+		// THEN
+		assertThat(translation, equalTo("# TOOLS\n\n| A |\n| B |\n\nEND\n"));
+		assertThat(chunks, contains(text, "# Tools", "| a |\n| b |", "end"));
+	}
+
+	@Test
+	public void GivenTruncatedSingleLine_WhenTranslate_ThenThrowTruncated() {
+		// GIVEN
+		Translator translator = new Translator((prompt, temperature) -> {
+			throw new TruncatedResponseException();
+		}, 1);
+
+		// WHEN
+		IOException exception = assertThrows(() -> {
+			try {
+				translator.translate("# Tools", "markdown", "ro");
+			} catch (InterruptedException e) {
+				throw new AssertionError(e);
+			}
+		});
+
+		// THEN
+		assertThat(exception, instanceOf(TruncatedResponseException.class));
 	}
 
 	private interface Action {

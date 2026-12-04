@@ -114,7 +114,7 @@ final class OpenAiClient implements CompletionClient {
 		}
 		Choice choice = response.choices[0];
 		if ("length".equals(choice.finish_reason)) {
-			throw new IOException("Translation response is truncated by tokens limit. Please reduce chunk length.");
+			throw new TruncatedResponseException();
 		}
 		if (choice.message.content == null) {
 			throw new IOException("Translation response has no content: " + body);

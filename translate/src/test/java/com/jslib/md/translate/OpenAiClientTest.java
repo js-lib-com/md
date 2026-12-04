@@ -3,6 +3,7 @@ package com.jslib.md.translate;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.not;
 
 import java.io.IOException;
@@ -133,6 +134,7 @@ public class OpenAiClientTest {
 		IOException exception = assertThrows(() -> OpenAiClient.content(json, 200, body));
 
 		// THEN
+		assertThat(exception, instanceOf(TruncatedResponseException.class));
 		assertThat(exception.getMessage(), containsString("truncated"));
 	}
 

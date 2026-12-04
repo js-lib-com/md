@@ -88,6 +88,28 @@ public class StructureCheckTest {
 	}
 
 	@Test
+	public void GivenAlteredLinkTargets_WhenRepair_ThenRestoreSourceTargets() {
+		// GIVEN
+		String source = "See [A](../03-q/10-maintainability.md) and [B](../06-arch/07-deployment.md#runtime).\n\n| [C](c.md) |";
+		String altered = "Vezi [A](../03-q/10-maintainally.md) și [B](../0exe/06-arch/07-deployment.md#runtime).\n\n| [C](c.md) |";
+		String reordered = "Vezi [B](../06-arch/07-deployment.md#runtime) și [A](../03-q/10-maintainally.md).\n\n| [C](c.md) |";
+		String droppedLink = "Vezi A și [B](../0exe/06-arch/07-deployment.md#runtime).\n\n| [C](c.md) |";
+
+		// WHEN
+		String restored = StructureCheck.repair(source, altered);
+		String restoredReordered = StructureCheck.repair(source, reordered);
+		String keptDroppedLink = StructureCheck.repair(source, droppedLink);
+
+		// THEN
+		assertThat(restored, equalTo("Vezi [A](../03-q/10-maintainability.md) și [B](../06-arch/07-deployment.md#runtime).\n\n| [C](c.md) |"));
+		// reordered target is kept, altered target takes the source target line lacks
+		assertThat(restoredReordered, equalTo("Vezi [B](../06-arch/07-deployment.md#runtime) și [A](../03-q/10-maintainability.md).\n\n| [C](c.md) |"));
+		// line with a different links count is not repaired; reported by difference instead
+		assertThat(keptDroppedLink, equalTo(droppedLink));
+		assertThat(StructureCheck.difference(source, keptDroppedLink), equalTo("altered link targets ../0exe/06-arch/07-deployment.md#runtime"));
+	}
+
+	@Test
 	public void GivenSameAndDifferentStructure_WhenStructureDifference_ThenDescribeDifference() {
 		// GIVEN
 		String source = "# T\n\n| a |\n|---|\n\n- x\n  - y\n1. z";

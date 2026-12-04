@@ -210,7 +210,7 @@ public class Translator implements CommandHandler {
 			for (int i = 0; i < chunks.size(); ++i) {
 				String chunk = chunks.get(i).text();
 				int index = i + 1;
-				futures.add(completion.submit(() -> translateChunk(index, chunk, format, languageName, lineSeparator)));
+				futures.add(completion.submit(() -> translateChunk(String.valueOf(index), chunk, format, languageName, lineSeparator)));
 			}
 
 			// wait in completion order to fail fast on first failed chunk
@@ -261,11 +261,40 @@ public class Translator implements CommandHandler {
 	}
 
 	/**
+	 * Translate chunk; if response is truncated, split chunk in halves at paragraph, or else line, boundaries and
+	 * translate them one after another, recursively, joined like {@link #translate(String, String, String)} joins
+	 * chunks. Besides a too long chunk, a local model may degenerate on some chunk, repeating white spaces up to tokens
+	 * limit whatever temperature, while translating its parts. Truncation is rethrown if chunk is a single line.
+	 *
+	 * @param index chunk index for logging, with sub-chunk index after a dot for split chunks, e.g. 2.1.
+	 */
+	private String translateChunk(String index, String chunk, String format, String languageName, String lineSeparator) throws IOException, InterruptedException {
+		try {
+			return translateWholeChunk(index, chunk, format, languageName, lineSeparator);
+		} catch (TruncatedResponseException e) {
+			String paragraphsSeparator = lineSeparator + lineSeparator;
+			List<Chunks.Chunk> halves = Chunks.split(chunk, paragraphsSeparator, (chunk.length() + 1) / 2);
+			if (halves.size() < 2) {
+				throw e;
+			}
+			log.debug("Chunk {} translation is truncated; split in {} chunks.", index, halves.size());
+			StringBuilder translation = new StringBuilder();
+			for (int i = 0; i < halves.size(); ++i) {
+				if (i > 0) {
+					translation.append(halves.get(i).continuation() ? lineSeparator : paragraphsSeparator);
+				}
+				translation.append(translateChunk(index + "." + (i + 1), halves.get(i).text(), format, languageName, lineSeparator));
+			}
+			return translation.toString();
+		}
+	}
+
+	/**
 	 * Translate chunk, repair known model artifacts and use source line separator. Translation is retried if structure
 	 * differs from source, with higher temperature and a hint for identifiers missing from any previous attempt, and, if
 	 * still different after all attempts, the last translation is used with a warning.
 	 */
-	private String translateChunk(int index, String chunk, String format, String languageName, String lineSeparator) throws IOException, InterruptedException {
+	private String translateWholeChunk(String index, String chunk, String format, String languageName, String lineSeparator) throws IOException, InterruptedException {
 		String translation = null;
 		// accumulated over attempts since model may alter a different identifier on retry
 		Set<String> missingIdentifiers = new LinkedHashSet<>();

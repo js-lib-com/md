@@ -1,9 +1,11 @@
 package com.jslib.md.translate;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -47,17 +49,23 @@ final class StructureCheck {
 	 */
 	private static final Pattern IDENTIFIER = Pattern.compile("(?<![\\w-])(?=[A-Z0-9-]*\\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]+(?:-[A-Z0-9]+)+(?![\\w-])");
 
+	/** Inline link target, e.g. <code>../dir/file.md#anchor</code> from <code>[text](../dir/file.md#anchor)</code>. */
+	private static final Pattern LINK_TARGET = Pattern.compile("\\]\\(([^)]*)\\)");
+	private static final Pattern NON_BLANK_LINE_TEXT = Pattern.compile("(?m)^.*\\S.*$");
+
 	/**
 	 * Remove known model artifacts from translation: inserted characters that are not in source, identifiers with
-	 * changed letter case and line artifacts, unless source has lines that look like line artifacts.
+	 * changed letter case, line artifacts, unless source has lines that look like line artifacts, and altered link
+	 * targets.
 	 */
 	static String repair(String source, String translation) {
 		String repaired = restoreIdentifiers(source, removeCharacterArtifacts(source, translation));
-		if (SOURCE_LINE_PREFIX.matcher(source).find()) {
-			return repaired;
+		if (!SOURCE_LINE_PREFIX.matcher(source).find()) {
+			repaired = LINE_ARTIFACT.matcher(repaired).replaceAll("");
+			repaired = LINE_PREFIX_ARTIFACT.matcher(repaired).replaceAll("$1");
 		}
-		repaired = LINE_ARTIFACT.matcher(repaired).replaceAll("");
-		return LINE_PREFIX_ARTIFACT.matcher(repaired).replaceAll("$1");
+		// after line artifacts removal, since link targets are restored by line
+		return restoreLinkTargets(source, repaired);
 	}
 
 	/**
@@ -86,6 +94,43 @@ final class StructureCheck {
 	}
 
 	/**
+	 * Restore source link targets that translation altered, since link targets are paths, not text, e.g.
+	 * <code>10-maintainally.md</code> or <code>../0exe/06-architecture</code>. Lines are paired in order, so only if
+	 * translation has as many non-blank lines as source; on a line with as many link targets as source line, targets
+	 * that are not source line targets are replaced, in order, by source line targets translation line lacks. Targets
+	 * reordered by translation are kept.
+	 */
+	private static String restoreLinkTargets(String source, String translation) {
+		List<String> sourceLines = NON_BLANK_LINE_TEXT.matcher(source).results().map(MatchResult::group).toList();
+		if (sourceLines.size() != NON_BLANK_LINE_TEXT.matcher(translation).results().count()) {
+			return translation;
+		}
+		int[] lineIndex = { 0 };
+		return NON_BLANK_LINE_TEXT.matcher(translation).replaceAll(line -> {
+			List<String> sourceTargets = linkTargets(sourceLines.get(lineIndex[0]++));
+			String translationLine = line.group();
+			List<String> translationTargets = linkTargets(translationLine);
+			if (sourceTargets.isEmpty() || sourceTargets.size() != translationTargets.size()) {
+				return Matcher.quoteReplacement(translationLine);
+			}
+			// source targets translation line does not have, in source order, for altered targets in translation order
+			List<String> unusedTargets = new ArrayList<>(sourceTargets);
+			translationTargets.forEach(unusedTargets::remove);
+			Iterator<String> unused = unusedTargets.iterator();
+			List<String> keptTargets = new ArrayList<>(sourceTargets);
+			String restored = LINK_TARGET.matcher(translationLine).replaceAll(link -> {
+				String target = keptTargets.remove(link.group(1)) ? link.group(1) : unused.next();
+				return Matcher.quoteReplacement("](" + target + ")");
+			});
+			return Matcher.quoteReplacement(restored);
+		});
+	}
+
+	private static List<String> linkTargets(String text) {
+		return LINK_TARGET.matcher(text).results().map(match -> match.group(1)).toList();
+	}
+
+	/**
 	 * Describe Markdown structure difference between source and translation, including source identifiers missing from
 	 * translation, or null if same structure. Translation is expected to be already repaired, see
 	 * {@link #repair(String, String)}, so that identifiers with changed letter case are not reported.
@@ -99,6 +144,12 @@ final class StructureCheck {
 		List<String> missing = missingIdentifiers(source, translation);
 		if (!missing.isEmpty()) {
 			differences.add("missing identifiers " + String.join(", ", missing));
+		}
+		List<String> sourceTargets = new ArrayList<>(linkTargets(source));
+		List<String> alteredTargets = new ArrayList<>(linkTargets(translation));
+		alteredTargets.removeIf(sourceTargets::remove);
+		if (!alteredTargets.isEmpty()) {
+			differences.add("altered link targets " + String.join(", ", alteredTargets));
 		}
 		return differences.isEmpty() ? null : String.join(", ", differences);
 	}
