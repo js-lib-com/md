@@ -10,7 +10,8 @@ Commands:
 Arguments:
   working-dir   Working directory, default is the current directory: the
                 document directory, with project.properties and sources, or,
-                with --recursive, the directory to scan for documents
+                with --recursive, the directory to scan for documents;
+                translate also accepts a single source file to translate
 
 Options:
   --recursive    Scan working directory subdirectories and run command on every

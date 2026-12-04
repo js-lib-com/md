@@ -73,7 +73,7 @@ public class MainTest {
 		// THEN
 		for (int i = 0; i < commands.length; ++i) {
 			assertThat(exitCodes[i], equalTo(Main.EXIT_SUCCESS));
-			assertThat(outputs[i], startsWith("Usage: mdt " + commands[i].name + " [options] [working-dir]"));
+			assertThat(outputs[i], startsWith("Usage: mdt " + commands[i].name + " [options] [working-dir"));
 		}
 	}
 
@@ -275,6 +275,25 @@ public class MainTest {
 		}
 		assertThat(deTranslation.isFile(), equalTo(true));
 		assertThat(roDocument.isFile(), equalTo(true));
+	}
+
+	@Test
+	public void GivenSourceFile_WhenRunTranslateClean_ThenDeleteOnlyThatFileTranslations() throws IOException {
+		// GIVEN
+		Files.writeString(new File(dir, "project.properties").toPath(), "languages=ro\n");
+		File source = file("01-intro.md");
+		File translation = file("01-intro_ro.md");
+		File otherTranslation = file("02-usage_ro.md");
+		String[] args = { "translate", "--clean", source.getPath(), "-q" };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(translation.exists(), equalTo(false));
+		assertThat(source.isFile(), equalTo(true));
+		assertThat(otherTranslation.isFile(), equalTo(true));
 	}
 
 	@Test

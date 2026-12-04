@@ -46,6 +46,81 @@ public class TranslatorTest {
 	}
 
 	@Test
+	public void GivenSourceFile_WhenExecute_ThenTranslateOnlyThatFile() throws Exception {
+		// GIVEN
+		Path documentDir = Files.createTempDirectory("TranslatorTest");
+		Files.createDirectory(documentDir.resolve("chapters"));
+		Files.writeString(documentDir.resolve("project.properties"), "source.dir=chapters\nlanguages=ro\n");
+		Files.writeString(documentDir.resolve("chapters/01-intro.md"), "# Intro\n");
+		Files.writeString(documentDir.resolve("chapters/02-usage.md"), "# Usage\n");
+		Files.writeString(documentDir.resolve("document.properties"), "document.title=Manual\n");
+		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
+		Translator translator = new Translator((prompt, temperature) -> {
+			prompts.add(prompt);
+			return prompt.substring(prompt.indexOf("\n\n") + 2);
+		}, 1, List.of(), documentDir.resolve("chapters/02-usage.md").toFile());
+
+		// WHEN
+		translator.execute(documentDir.toFile());
+
+		// THEN
+		assertThat(prompts, hasSize(1));
+		assertThat(prompts.get(0), containsString("# Usage"));
+		assertThat(Files.isRegularFile(documentDir.resolve("chapters/02-usage_ro.md")), equalTo(true));
+		assertThat(Files.exists(documentDir.resolve("chapters/01-intro_ro.md")), equalTo(false));
+		assertThat(Files.exists(documentDir.resolve("document_ro.properties")), equalTo(false));
+		try (Stream<Path> paths = Files.walk(documentDir)) {
+			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+		}
+	}
+
+	@Test
+	public void GivenSourceFile_WhenClean_ThenDeleteOnlyThatFileTranslations() throws Exception {
+		// GIVEN
+		Path documentDir = Files.createTempDirectory("TranslatorTest");
+		Files.writeString(documentDir.resolve("project.properties"), "languages=ro, de\n");
+		for (String file : new String[] { "01-intro.md", "01-intro_ro.md", "01-intro_de.md", "02-usage.md", "02-usage_ro.md" }) {
+			Files.writeString(documentDir.resolve(file), "content");
+		}
+		Translator translator = new Translator(List.of(), documentDir.resolve("01-intro.md").toFile());
+
+		// WHEN
+		translator.clean(documentDir.toFile());
+
+		// THEN
+		assertThat(Files.exists(documentDir.resolve("01-intro_ro.md")), equalTo(false));
+		assertThat(Files.exists(documentDir.resolve("01-intro_de.md")), equalTo(false));
+		assertThat(Files.isRegularFile(documentDir.resolve("01-intro.md")), equalTo(true));
+		assertThat(Files.isRegularFile(documentDir.resolve("02-usage_ro.md")), equalTo(true));
+		try (Stream<Path> paths = Files.walk(documentDir)) {
+			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+		}
+	}
+
+	@Test
+	public void GivenTranslationOrUnsupportedSourceFile_WhenExecute_ThenThrow() throws Exception {
+		// GIVEN
+		Path documentDir = Files.createTempDirectory("TranslatorTest");
+		Files.writeString(documentDir.resolve("project.properties"), "languages=ro\n");
+		Files.writeString(documentDir.resolve("01-intro_ro.md"), "# Intro\n");
+		Files.writeString(documentDir.resolve("image.png"), "png");
+		CompletionClient client = (prompt, temperature) -> prompt;
+
+		// WHEN
+		String translationMessage = org.junit.Assert.assertThrows(IllegalArgumentException.class,
+				() -> new Translator(client, 1, List.of(), documentDir.resolve("01-intro_ro.md").toFile()).execute(documentDir.toFile())).getMessage();
+		String unsupportedMessage = org.junit.Assert.assertThrows(IllegalArgumentException.class,
+				() -> new Translator(client, 1, List.of(), documentDir.resolve("image.png").toFile()).execute(documentDir.toFile())).getMessage();
+
+		// THEN
+		assertThat(translationMessage, containsString("Source file is a translation"));
+		assertThat(unsupportedMessage, containsString("Source file is not Markdown or properties"));
+		try (Stream<Path> paths = Files.walk(documentDir)) {
+			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+		}
+	}
+
+	@Test
 	public void GivenSourceDirAndLanguages_WhenExecute_ThenWriteTranslationPerLanguageBesideSources() throws Exception {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");

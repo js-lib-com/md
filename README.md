@@ -7,6 +7,7 @@ document sources using an OpenAI compatible chat completions API.
 mdt docx [working-dir]         generate Word documents, one per language
 mdt xlsx [working-dir]         generate Excel workbooks from Markdown tables, one per language
 mdt translate [working-dir]    translate document sources
+mdt translate <file>           translate a single source file, e.g. chapters/01-intro.md
 mdt <command> --help           command help, including project properties
 ```
 

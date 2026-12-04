@@ -31,7 +31,8 @@ import com.jslib.md.ProjectProperties;
 
 /**
  * Translate document sources from English to every language from <code>languages</code> project property, using an OpenAI compatible chat completions API; see {@link TranslatorSettings} for service settings.
- * Translated files are written beside sources, with language suffix, e.g. <code>document_ro.md</code>.
+ * Translated files are written beside sources, with language suffix, e.g. <code>document_ro.md</code>. If a source file
+ * is given, only that file is translated, to the languages of its document directory.
  */
 public class Translator implements CommandHandler {
 	private static final Logger log = LoggerFactory.getLogger(Translator.class);
@@ -52,6 +53,8 @@ public class Translator implements CommandHandler {
 	private int parallel;
 	/** Requested translation languages; all configured languages if empty. */
 	private final List<String> requestedLanguages;
+	/** Single source file to translate, null for all document sources. */
+	private final File sourceFile;
 
 	/** Translator to all configured languages, with completion client configured from {@link TranslatorSettings} on execute. */
 	public Translator() {
@@ -63,7 +66,17 @@ public class Translator implements CommandHandler {
 	 * configured from {@link TranslatorSettings} on execute.
 	 */
 	public Translator(List<String> requestedLanguages) {
+		this(requestedLanguages, null);
+	}
+
+	/**
+	 * Translator of a single source file, all document sources if null, to requested languages, all configured languages
+	 * if none is requested. Source file must be in the document directory given to execute, or in a subdirectory, e.g.
+	 * <code>source.dir</code>, since languages are configured by document directory project properties.
+	 */
+	public Translator(List<String> requestedLanguages, File sourceFile) {
 		this.requestedLanguages = requestedLanguages;
+		this.sourceFile = sourceFile;
 	}
 
 	Translator(CompletionClient client, int parallel) {
@@ -71,9 +84,14 @@ public class Translator implements CommandHandler {
 	}
 
 	Translator(CompletionClient client, int parallel, List<String> requestedLanguages) {
+		this(client, parallel, requestedLanguages, null);
+	}
+
+	Translator(CompletionClient client, int parallel, List<String> requestedLanguages, File sourceFile) {
 		this.client = client;
 		this.parallel = parallel;
 		this.requestedLanguages = requestedLanguages;
+		this.sourceFile = sourceFile;
 	}
 
 	/**
@@ -92,7 +110,7 @@ public class Translator implements CommandHandler {
 
 		ProjectProperties projectProperties = ProjectProperties.load(documentDir);
 		List<String> languages = languages(projectProperties);
-		List<File> sources = new DocumentSources(documentDir, projectProperties).translationSources();
+		List<File> sources = sources(documentDir, projectProperties);
 
 		int translated = 0;
 		int failed = 0;
@@ -132,12 +150,33 @@ public class Translator implements CommandHandler {
 	public void clean(File documentDir) throws Exception {
 		ProjectProperties projectProperties = ProjectProperties.load(documentDir);
 		List<String> languages = languages(projectProperties);
-		List<File> sources = new DocumentSources(documentDir, projectProperties).translationSources();
+		List<File> sources = sources(documentDir, projectProperties);
 		for (String language : languages) {
 			for (File source : sources) {
 				CommandHandler.delete(DocumentSources.localize(source, language));
 			}
 		}
+	}
+
+	/**
+	 * Default language files to translate: the source file, if given, otherwise all document translation sources. A
+	 * given source file must be a Markdown or properties file in default language, i.e. not a translation.
+	 */
+	private List<File> sources(File documentDir, ProjectProperties projectProperties) throws IOException {
+		if (sourceFile == null) {
+			return new DocumentSources(documentDir, projectProperties).translationSources();
+		}
+		String name = sourceFile.getName();
+		if (!sourceFile.isFile()) {
+			throw new FileNotFoundException("Source file not found " + sourceFile);
+		}
+		if (!name.endsWith(".md") && !name.endsWith(".properties")) {
+			throw new IllegalArgumentException("Source file is not Markdown or properties " + sourceFile);
+		}
+		if (!DocumentSources.isLanguageFile(name, null, projectProperties.languages)) {
+			throw new IllegalArgumentException("Source file is a translation, not an English source " + sourceFile);
+		}
+		return List.of(sourceFile);
 	}
 
 	private List<String> languages(ProjectProperties projectProperties) {

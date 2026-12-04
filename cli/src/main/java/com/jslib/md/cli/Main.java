@@ -93,7 +93,7 @@ public class Main {
 	/** Execute command on document directory; error messages are prefixed with context, if not null. */
 	private static int execute(PrintStream err, Arguments arguments, File documentDir, File context) {
 		try {
-			CommandHandler handler = arguments.command.handler(arguments.languages);
+			CommandHandler handler = arguments.command.handler(arguments.languages, arguments.file);
 			if (arguments.clean) {
 				handler.clean(documentDir);
 			} else {

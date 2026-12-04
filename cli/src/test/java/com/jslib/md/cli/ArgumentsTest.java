@@ -10,6 +10,9 @@ import static org.junit.Assert.assertThrows;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.stream.Stream;
 
 import org.junit.After;
 import org.junit.Before;
@@ -27,9 +30,68 @@ public class ArgumentsTest {
 	}
 
 	@After
-	@SuppressWarnings("ResultOfMethodCallIgnored")
-	public void afterTest() {
-		dir.delete();
+	public void afterTest() throws IOException {
+		try (Stream<Path> paths = Files.walk(dir.toPath())) {
+			for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
+				Files.delete(path);
+			}
+		}
+	}
+
+	@Test
+	public void GivenTranslateFile_WhenParse_ThenSetFileAndNearestProjectDirectory() throws IOException, UsageException {
+		// GIVEN
+		File chapters = new File(dir, "chapters");
+		Files.createDirectories(chapters.toPath());
+		Files.writeString(new File(dir, "project.properties").toPath(), "source.dir=chapters\n");
+		File chapter = new File(chapters, "01-intro.md");
+		Files.writeString(chapter.toPath(), "# Intro\n");
+		File document = new File(dir, "document.md");
+		Files.writeString(document.toPath(), "# Document\n");
+
+		// WHEN
+		Arguments chapterArguments = Arguments.parse("translate", chapter.getPath());
+		Arguments documentArguments = Arguments.parse("translate", "--clean", document.getPath());
+		Arguments directoryArguments = Arguments.parse("translate", dir.getPath());
+
+		// THEN
+		assertThat(chapterArguments.file, equalTo(chapter));
+		assertThat(chapterArguments.documentDir, equalTo(dir.getAbsoluteFile()));
+		assertThat(documentArguments.file, equalTo(document));
+		assertThat(documentArguments.documentDir, equalTo(dir.getAbsoluteFile()));
+		assertThat(documentArguments.clean, equalTo(true));
+		assertThat(directoryArguments.file, nullValue());
+	}
+
+	@Test
+	public void GivenFileWithoutProjectProperties_WhenFileDocumentDir_ThenReturnFileDirectory() throws IOException {
+		// GIVEN
+		File chapters = new File(dir, "chapters");
+		Files.createDirectories(chapters.toPath());
+		File chapter = new File(chapters, "01-intro.md");
+		Files.writeString(chapter.toPath(), "# Intro\n");
+
+		// WHEN
+		File documentDir = Arguments.fileDocumentDir(chapter);
+
+		// THEN
+		// temporary directory ancestors are not expected to have project properties
+		assertThat(documentDir, equalTo(chapters.getAbsoluteFile()));
+	}
+
+	@Test
+	public void GivenFileWithOtherCommandOrRecursive_WhenParse_ThenThrow() throws IOException {
+		// GIVEN
+		File document = new File(dir, "document.md");
+		Files.writeString(document.toPath(), "# Document\n");
+
+		// WHEN
+		String docxMessage = usageMessage("docx", document.getPath());
+		String recursiveMessage = usageMessage("translate", "--recursive", document.getPath());
+
+		// THEN
+		assertThat(docxMessage, equalTo("file argument is not supported by docx command, use a working directory"));
+		assertThat(recursiveMessage, equalTo("option --recursive cannot be used with a file argument"));
 	}
 
 	@Test
