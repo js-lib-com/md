@@ -1,6 +1,7 @@
 package com.jslib.md.translate;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
@@ -201,6 +202,28 @@ public class TranslatorTest {
 		// THEN
 		assertThat(calls.get(), equalTo(2));
 		assertThat(translation, equalTo("| a |\n| b |\n"));
+	}
+
+	@Test
+	public void GivenTranslationWithAlteredIdentifier_WhenTranslate_ThenRetry() throws Exception {
+		// GIVEN
+		// first translation alters an identifier beyond letter case, as Gemma 4 does sometimes
+		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
+		Translator translator = new Translator(prompt -> {
+			prompts.add(prompt);
+			return prompts.size() == 1 ? "| nou | Q-rel-1 | ADR-0011 |" : prompts.size() == 2 ? "| nou | Q-RET-1 | ADR-0 |" : "| nou | Q-ret-1 | ADR-0011 |";
+		}, 1);
+
+		// WHEN
+		String translation = translator.translate("| new | Q-RET-1 | ADR-0011 |", "markdown", "ro");
+
+		// THEN
+		// retries list identifiers missing from any previous attempt; last translation has identifier case restored by repair
+		assertThat(prompts, contains( //
+				"Translate this English markdown text to Romanian:\n\n| new | Q-RET-1 | ADR-0011 |", //
+				"Translate this English markdown text to Romanian. Keep these identifiers exactly as written: Q-RET-1.\n\n| new | Q-RET-1 | ADR-0011 |", //
+				"Translate this English markdown text to Romanian. Keep these identifiers exactly as written: Q-RET-1, ADR-0011.\n\n| new | Q-RET-1 | ADR-0011 |"));
+		assertThat(translation, equalTo("| nou | Q-RET-1 | ADR-0011 |\n"));
 	}
 
 	@Test

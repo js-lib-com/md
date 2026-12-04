@@ -27,6 +27,67 @@ public class StructureCheckTest {
 	}
 
 	@Test
+	public void GivenInsertedReplacementOrControlCharacters_WhenRepair_ThenRemoveCharactersNotInSource() {
+		// GIVEN
+		// characters model inserts inside identifiers, seen with Gemma 4 on Romanian translation
+		String source = "| REQ-RET-03 | Finished work. | carried over | | ADR-0011 |\r\n| REQ-RET-04 | x | | | ADR-0012 |";
+		String translation = "| REQ-RET-03 | Munca finalizată. | reportat | | ADR-0�011 |\r\n| REQ-RET-04 | x | | | ADR-0\t01\u0000\u001B2 |";
+		String tabSource = "-\titem\twith tab";
+		String tabTranslation = "-\telement\tcu tab�";
+		String backslashSource = "\\| escaped";
+		String backslashTranslation = "\\| escaped� ro";
+
+		// WHEN
+		String repaired = StructureCheck.repair(source, translation);
+		String tabRepaired = StructureCheck.repair(tabSource, tabTranslation);
+		String backslashRepaired = StructureCheck.repair(backslashSource, backslashTranslation);
+
+		// THEN
+		// line breaks and non ASCII letters are kept
+		assertThat(repaired, equalTo("| REQ-RET-03 | Munca finalizată. | reportat | | ADR-0011 |\r\n| REQ-RET-04 | x | | | ADR-0012 |"));
+		// tab is kept when source has tabs
+		assertThat(tabRepaired, equalTo("-\telement\tcu tab"));
+		// characters are removed even if source line prefixes disable line artifacts repair
+		assertThat(backslashRepaired, equalTo("\\| escaped ro"));
+	}
+
+	@Test
+	public void GivenIdentifiersWithChangedCase_WhenRepair_ThenRestoreSourceIdentifiers() {
+		// GIVEN
+		// seen with Gemma 4 on Romanian translation of REQ-RET-07 row
+		String source = "| REQ-RET-07 | Counts and reports. | new | Q-RET-1, ADR-0011 |";
+		String translation = "| req-ret-07 | Numărări și rapoarte. | nou | Q-ret-1, adr-0011 |";
+		String longerSource = "See Q-RET-1, SAP IS-U and the e-mail.";
+		String longerTranslation = "Vezi q-ret-10, x-q-ret-1, SAP is-u și e-MAIL.";
+
+		// WHEN
+		String repaired = StructureCheck.repair(source, translation);
+		String longerRepaired = StructureCheck.repair(longerSource, longerTranslation);
+
+		// THEN
+		assertThat(repaired, equalTo("| REQ-RET-07 | Numărări și rapoarte. | nou | Q-RET-1, ADR-0011 |"));
+		// longer identifiers, words containing an identifier and words without digits are not identifiers
+		assertThat(longerRepaired, equalTo("Vezi q-ret-10, x-q-ret-1, SAP is-u și e-MAIL."));
+	}
+
+	@Test
+	public void GivenAlteredOrDroppedIdentifiers_WhenStructureDifference_ThenDescribeMissingIdentifiers() {
+		// GIVEN
+		String source = "| REQ-RET-07 | Q-RET-1 | Q-RET-1, ADR-0011, 2023-09-29 |";
+		String sameIdentifiers = "| REQ-RET-07 | Q-RET-1 | Q-RET-1, ADR-0011, Q-RET-9, 29.09.2023 |";
+		String alteredIdentifiers = "| REQ-RET-07 | Q-rel-1 | Q-RET-1, ADR-0, 2023-09-29 |";
+
+		// WHEN
+		String sameDifference = StructureCheck.difference(source, sameIdentifiers);
+		String alteredDifference = StructureCheck.difference(source, alteredIdentifiers);
+
+		// THEN
+		// identifiers added by translation are not reported, dates are not identifiers and repeated identifiers are counted
+		assertThat(sameDifference, equalTo(null));
+		assertThat(alteredDifference, equalTo("missing identifiers Q-RET-1, ADR-0011"));
+	}
+
+	@Test
 	public void GivenSameAndDifferentStructure_WhenStructureDifference_ThenDescribeDifference() {
 		// GIVEN
 		String source = "# T\n\n| a |\n|---|\n\n- x\n  - y\n1. z";

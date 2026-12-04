@@ -19,4 +19,28 @@
 			<artifactId>gson</artifactId>
 		</dependency>
 	</dependencies>
+
+	<profiles>
+		<!-- integration tests, *IT classes, translate with a real model: mvn verify -Pintegration -pl translate -am -->
+		<profile>
+			<id>integration</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-failsafe-plugin</artifactId>
+						<version>3.2.5</version>
+						<executions>
+							<execution>
+								<goals>
+									<goal>integration-test</goal>
+									<goal>verify</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 </project>

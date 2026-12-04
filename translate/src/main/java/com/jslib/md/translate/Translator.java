@@ -7,8 +7,11 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.CompletionService;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorCompletionService;
@@ -146,7 +149,7 @@ public class Translator implements CommandHandler {
 	 * are canceled and the failure is rethrown.
 	 *
 	 * @param text source text, in English,
-	 * @param format source format, used by prompt, e.g. markdown,
+	 * @param format source format, used by prompt, e.g. Markdown,
 	 * @param language target language tag, e.g. ro.
 	 */
 	String translate(String text, String format, String language) throws IOException, InterruptedException {
@@ -161,9 +164,8 @@ public class Translator implements CommandHandler {
 			List<Future<String>> futures = new ArrayList<>();
 			for (int i = 0; i < chunks.size(); ++i) {
 				String chunk = chunks.get(i).text();
-				String prompt = String.format("Translate this English %s text to %s:\n\n%s", format, languageName, chunk);
 				int index = i + 1;
-				futures.add(completion.submit(() -> translateChunk(index, chunk, prompt, lineSeparator)));
+				futures.add(completion.submit(() -> translateChunk(index, chunk, format, languageName, lineSeparator)));
 			}
 
 			// wait in completion order to fail fast on first failed chunk
@@ -202,17 +204,33 @@ public class Translator implements CommandHandler {
 	}
 
 	/**
-	 * Translate chunk, repair known model artifacts and use source line separator. Translation is retried if structure
-	 * differs from source and, if still different after all attempts, the last translation is used with a warning.
+	 * Translation prompt for chunk. Identifiers model altered or dropped on previous attempts, if any, are listed on the
+	 * instruction line so that model keeps them; chunk always follows the first blank line.
 	 */
-	private String translateChunk(int index, String chunk, String prompt, String lineSeparator) throws IOException, InterruptedException {
+	static String prompt(String format, String languageName, String chunk, Collection<String> keepIdentifiers) {
+		if (keepIdentifiers.isEmpty()) {
+			return String.format("Translate this English %s text to %s:\n\n%s", format, languageName, chunk);
+		}
+		return String.format("Translate this English %s text to %s. Keep these identifiers exactly as written: %s.\n\n%s", format, languageName,
+				String.join(", ", keepIdentifiers), chunk);
+	}
+
+	/**
+	 * Translate chunk, repair known model artifacts and use source line separator. Translation is retried if structure
+	 * differs from source, with a hint for identifiers missing from any previous attempt, and, if still different after
+	 * all attempts, the last translation is used with a warning.
+	 */
+	private String translateChunk(int index, String chunk, String format, String languageName, String lineSeparator) throws IOException, InterruptedException {
 		String translation = null;
+		// accumulated over attempts since model may alter a different identifier on retry
+		Set<String> missingIdentifiers = new LinkedHashSet<>();
 		for (int attempt = 1; attempt <= STRUCTURE_ATTEMPTS; ++attempt) {
-			translation = StructureCheck.repair(chunk, client.complete(prompt).strip());
+			translation = StructureCheck.repair(chunk, client.complete(prompt(format, languageName, chunk, missingIdentifiers)).strip());
 			String difference = StructureCheck.difference(chunk, translation);
 			if (difference == null) {
 				break;
 			}
+			missingIdentifiers.addAll(StructureCheck.missingIdentifiers(chunk, translation));
 			if (attempt < STRUCTURE_ATTEMPTS) {
 				log.debug("Chunk {} translation differs from source: {}; retry {} of {}.", index, difference, attempt, STRUCTURE_ATTEMPTS - 1);
 			} else {
