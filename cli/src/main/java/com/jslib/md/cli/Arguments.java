@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.BiFunction;
 
 import com.jslib.md.CommandHandler;
-import com.jslib.md.ProjectProperties;
+import com.jslib.md.DocumentSources;
 import com.jslib.md.docx.DocxGenerator;
 import com.jslib.md.translate.Translator;
 import com.jslib.md.xlsx.XlsxGenerator;
@@ -215,13 +215,13 @@ final class Arguments {
 	}
 
 	/**
-	 * Document directory of a file: nearest ancestor directory with project properties, e.g. for a chapter from
+	 * Document directory of a file: nearest ancestor directory with document properties, e.g. for a chapter from
 	 * <code>source.dir</code>, otherwise file directory.
 	 */
 	static File fileDocumentDir(File file) {
 		File parent = file.getAbsoluteFile().getParentFile();
 		for (File dir = parent; dir != null; dir = dir.getParentFile()) {
-			if (new File(dir, ProjectProperties.FILE_NAME).isFile()) {
+			if (new File(dir, DocumentSources.DOCUMENT_PROPERTIES).isFile()) {
 				return dir;
 			}
 		}

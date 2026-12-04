@@ -12,7 +12,7 @@ import java.util.Properties;
 /**
  * Installation defaults, loaded from optional <code>defaults.properties</code> class path resource, that is, from
  * <code>conf</code> directory of command line distribution. Defaults are site specific values, e.g. translation
- * languages or translation server URL, that apply when not set by project properties or environment variables. Keys
+ * languages or translation server URL, that apply when not set by document properties or environment variables. Keys
  * are project property names, e.g. <code>languages</code>, and translation settings environment variable names, e.g.
  * <code>OPENAI_BASE_URL</code>.
  */

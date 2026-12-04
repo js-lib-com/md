@@ -53,9 +53,9 @@ public class DocumentDirsTest {
 	}
 
 	@Test
-	public void GivenProjectPropertiesWithSourceDir_WhenDocumentDirs_ThenProjectDirectoryIsDocument() throws IOException {
+	public void GivenDocumentPropertiesWithSourceDir_WhenDocumentDirs_ThenDirectoryIsDocument() throws IOException {
 		// GIVEN
-		file("book/project.properties");
+		file("book/document.properties");
 		file("book/chapters/01-intro.md");
 
 		// WHEN
@@ -70,7 +70,7 @@ public class DocumentDirsTest {
 		// GIVEN
 		file("README.md");
 		file("CLAUDE.md");
-		file("project.properties");
+		file("document.properties");
 		file("guide/document.md");
 		file("specs/api/document.md");
 

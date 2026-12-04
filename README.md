@@ -27,8 +27,8 @@ Generators write OOXML directly; Apache POI is used only by tests, to read back 
 
 ```
 document-dir/
-  project.properties     optional project properties, e.g. file.name, source.dir, source.files, languages
-  document.properties    optional document properties, e.g. document.title, document.author
+  document.properties    optional document properties, e.g. document.title, document.author, and project
+                         properties, e.g. file.name, source.dir, source.files, languages
   revisions.md           optional revisions table
   document.md            document source, if neither source.dir nor source.files is set;
                          if missing, all *.md files are merged in natural file name order
@@ -40,7 +40,7 @@ document-dir/
 All files are optional: `mdt docx` run in a directory with only Markdown files merges them into one document.
 
 With `--recursive`, e.g. `mdt docx --recursive docs`, the command scans the subdirectories tree and runs on every document
-directory found: a directory with `project.properties` or at least one `*.md` file. Subdirectories of a document
+directory found: a directory with `document.properties` or at least one `*.md` file. Subdirectories of a document
 directory are not scanned further, since they belong to it, e.g. `source.dir` or images; the scan continues with its
 siblings. The scanned directory itself is never a document, only a container of documents, so its own files, e.g.
 `README.md` or `CLAUDE.md`, are ignored; run without `--recursive` to process it. Hidden directories and symbolic links
@@ -87,10 +87,14 @@ Excel workbooks do not infer document properties: without author the workbook cr
 | `link.enabled`           | `false`                                                                          |
 | `xlsx.table.width`       | 100 characters                                                                   |
 
+Project properties are set in `document.properties`, beside document properties. They are read only from the default
+language file and are left out of translations, so `document_<lang>.properties` holds only translated document
+properties.
+
 ## Installation defaults
 
 `conf/defaults.properties` from command line distribution holds installation defaults, applied when not set by
-`project.properties` or, for translation settings, by environment variables. The distributed file, from
+`document.properties` or, for translation settings, by environment variables. The distributed file, from
 `cli/src/dist/conf`, has only commented out samples; uncomment and edit them for an installation, e.g.:
 
 ```properties

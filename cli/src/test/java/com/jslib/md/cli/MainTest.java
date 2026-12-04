@@ -151,7 +151,7 @@ public class MainTest {
 		// GIVEN
 		File broken = new File(dir, "a-broken");
 		Files.createDirectories(broken.toPath());
-		Files.writeString(new File(broken, "project.properties").toPath(), "table.column.min.width=1000\n");
+		Files.writeString(new File(broken, "document.properties").toPath(), "table.column.min.width=1000\n");
 		File valid = markdownTable("b-valid");
 		String[] args = { "xlsx", "--recursive", dir.getPath(), "-q" };
 
@@ -180,7 +180,7 @@ public class MainTest {
 	@Test
 	public void GivenGeneratedDocuments_WhenRunDocxClean_ThenDeleteGeneratedDocumentsOnly() throws IOException {
 		// GIVEN
-		Files.writeString(new File(dir, "project.properties").toPath(), "file.name=guide\nlanguages=ro,de\n");
+		Files.writeString(new File(dir, "document.properties").toPath(), "file.name=guide\nlanguages=ro,de\n");
 		File source = file("document.md");
 		File document = file("guide.docx");
 		File roDocument = file("guide_ro.docx");
@@ -236,7 +236,7 @@ public class MainTest {
 	@Test
 	public void GivenLanguage_WhenRunDocxClean_ThenDeleteOnlyThatLanguageDocument() throws IOException {
 		// GIVEN
-		Files.writeString(new File(dir, "project.properties").toPath(), "languages=ro,de\n");
+		Files.writeString(new File(dir, "document.properties").toPath(), "languages=ro,de\n");
 		File document = file("document.docx");
 		File roDocument = file("document_ro.docx");
 		File deDocument = file("document_de.docx");
@@ -255,8 +255,8 @@ public class MainTest {
 	@Test
 	public void GivenTranslations_WhenRunTranslateClean_ThenDeleteTranslationsOnly() throws IOException {
 		// GIVEN
-		Files.writeString(new File(dir, "project.properties").toPath(), "languages=ro,de\n");
-		File[] sources = { file("01-intro.md"), file("02-usage.md"), file("revisions.md"), file("document.properties") };
+		Files.writeString(new File(dir, "document.properties").toPath(), "languages=ro,de\n");
+		File[] sources = { file("01-intro.md"), file("02-usage.md"), file("revisions.md"), new File(dir, "document.properties") };
 		File[] roTranslations = { file("01-intro_ro.md"), file("02-usage_ro.md"), file("revisions_ro.md"), file("document_ro.properties") };
 		File deTranslation = file("01-intro_de.md");
 		File roDocument = file("document_ro.docx");
@@ -280,7 +280,7 @@ public class MainTest {
 	@Test
 	public void GivenSourceFile_WhenRunTranslateClean_ThenDeleteOnlyThatFileTranslations() throws IOException {
 		// GIVEN
-		Files.writeString(new File(dir, "project.properties").toPath(), "languages=ro\n");
+		Files.writeString(new File(dir, "document.properties").toPath(), "languages=ro\n");
 		File source = file("01-intro.md");
 		File translation = file("01-intro_ro.md");
 		File otherTranslation = file("02-usage_ro.md");
@@ -299,7 +299,7 @@ public class MainTest {
 	@Test
 	public void GivenLanguageNotConfigured_WhenRunDocxClean_ThenFailAndKeepFiles() throws IOException {
 		// GIVEN
-		Files.writeString(new File(dir, "project.properties").toPath(), "languages=ro\n");
+		Files.writeString(new File(dir, "document.properties").toPath(), "languages=ro\n");
 		File frDocument = file("document_fr.docx");
 		String[] args = { "docx", "--clean", "--language", "fr", dir.getPath() };
 

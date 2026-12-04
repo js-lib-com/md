@@ -43,7 +43,7 @@ public class ArgumentsTest {
 		// GIVEN
 		File chapters = new File(dir, "chapters");
 		Files.createDirectories(chapters.toPath());
-		Files.writeString(new File(dir, "project.properties").toPath(), "source.dir=chapters\n");
+		Files.writeString(new File(dir, "document.properties").toPath(), "source.dir=chapters\n");
 		File chapter = new File(chapters, "01-intro.md");
 		Files.writeString(chapter.toPath(), "# Intro\n");
 		File document = new File(dir, "document.md");
@@ -75,7 +75,7 @@ public class ArgumentsTest {
 		File documentDir = Arguments.fileDocumentDir(chapter);
 
 		// THEN
-		// temporary directory ancestors are not expected to have project properties
+		// temporary directory ancestors are not expected to have document properties
 		assertThat(documentDir, equalTo(chapters.getAbsoluteFile()));
 	}
 

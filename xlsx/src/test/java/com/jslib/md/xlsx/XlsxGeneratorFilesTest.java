@@ -213,8 +213,7 @@ public class XlsxGeneratorFilesTest {
 	@Test
 	public void GivenTranslatedFiles_WhenExecute_ThenGenerateWorkbookPerLanguageWithSameSheetNames() throws Exception {
 		// GIVEN
-		write("project.properties", "languages=ro,de\n");
-		write("document.properties", "document.title=Tables\n");
+		write("document.properties", "languages=ro,de\ndocument.title=Tables\n");
 		write("document_ro.properties", "document.title=Tabele\n");
 		write("a.md", "|Name|\n|-|\n|apple|\n");
 		write("b.md", TABLE);
@@ -240,8 +239,7 @@ public class XlsxGeneratorFilesTest {
 	@Test
 	public void GivenUntranslatedDocumentProperties_WhenExecute_ThenLanguageWorkbookUsesDefaultProperties() throws Exception {
 		// GIVEN
-		write("project.properties", "languages=ro\n");
-		write("document.properties", "document.author=Team\n");
+		write("document.properties", "languages=ro\ndocument.author=Team\n");
 		write("table.md", TABLE);
 		write("table_ro.md", TABLE);
 
@@ -256,7 +254,7 @@ public class XlsxGeneratorFilesTest {
 	@Test
 	public void GivenRequestedLanguage_WhenExecute_ThenGenerateOnlyThatLanguageWorkbook() throws Exception {
 		// GIVEN
-		write("project.properties", "languages=ro,de\n");
+		write("document.properties", "languages=ro,de\n");
 		write("table.md", TABLE);
 		write("table_ro.md", TABLE);
 		write("table_de.md", TABLE);
@@ -273,7 +271,7 @@ public class XlsxGeneratorFilesTest {
 	@Test
 	public void GivenNotConfiguredRequestedLanguage_WhenExecute_ThenThrow() throws Exception {
 		// GIVEN
-		write("project.properties", "languages=ro\n");
+		write("document.properties", "languages=ro\n");
 		write("table.md", TABLE);
 
 		// WHEN
@@ -286,7 +284,7 @@ public class XlsxGeneratorFilesTest {
 	@Test
 	public void GivenLanguageWorkbooks_WhenClean_ThenDeleteRequestedLanguagesOnly() throws Exception {
 		// GIVEN
-		write("project.properties", "file.name=tables\nlanguages=ro,de\n");
+		write("document.properties", "file.name=tables\nlanguages=ro,de\n");
 		write("tables.xlsx", "");
 		write("tables_ro.xlsx", "");
 		write("tables_de.xlsx", "");

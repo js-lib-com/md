@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  * place that knows the document directory layout:
  * <ul>
  * <li><code>document.properties</code> - optional document properties, e.g. title and author, see
- * {@link DocumentDefaults},
+ * {@link DocumentDefaults}, and project properties, e.g. <code>source.dir</code>, see {@link ProjectProperties},
  * <li><code>revisions.md</code> - optional revisions table,
  * <li><code>document.md</code> - document source, if neither <code>source.dir</code> nor <code>source.files</code>
  * project properties are set; if missing, all markdown files from document directory are merged in natural file name
@@ -201,11 +201,11 @@ public final class DocumentSources {
 	}
 
 	/**
-	 * A directory is a document directory if it has project properties or at least one markdown file; project properties
-	 * alone covers documents with sources in <code>source.dir</code>.
+	 * A directory is a document directory if it has document properties or at least one markdown file; document
+	 * properties alone covers documents with sources in <code>source.dir</code>.
 	 */
 	public static boolean isDocumentDir(File dir) throws IOException {
-		if (new File(dir, ProjectProperties.FILE_NAME).isFile()) {
+		if (new File(dir, DOCUMENT_PROPERTIES).isFile()) {
 			return true;
 		}
 		File[] markdownFiles = dir.listFiles(file -> file.isFile() && file.getName().endsWith(".md"));

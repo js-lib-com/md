@@ -14,13 +14,14 @@ Document directory files:
                          document.revision, document.language,
                          document.company, document.manager and
                          document.date, creation time if ISO date or
-                         date-time, e.g. 2026-11-26 or 2026-11-26T10:15:30
-  project.properties     Optional project properties, see below
+                         date-time, e.g. 2026-11-26 or 2026-11-26T10:15:30;
+                         and project properties, see below
   *_<lang>.*             Language variants of the files above, e.g. table_ro.md;
                          document_<lang>.properties falls back to
                          document.properties
 
-Project properties, with installation conf/defaults.properties as fallback:
+Project properties, in document.properties, not translated, with installation
+conf/defaults.properties as fallback:
   file.name               Generated file name, without extension; default document
   source.dir              Directory with markdown files; default document directory
   languages               Comma separated languages, e.g. ro; one workbook per

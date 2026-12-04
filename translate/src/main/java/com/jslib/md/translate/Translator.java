@@ -120,10 +120,22 @@ public class Translator implements CommandHandler {
 					log.warn("Skip missing file {}", source);
 					continue;
 				}
-				String format = source.getName().endsWith(".md") ? "markdown" : "Java properties";
+				boolean markdown = source.getName().endsWith(".md");
+				String format = markdown ? "markdown" : "Java properties";
 				File target = DocumentSources.localize(source, language);
 				try {
-					String text = translate(Files.readString(source.toPath(), UTF_8), format, language);
+					String text = Files.readString(source.toPath(), UTF_8);
+					if (!markdown) {
+						// project properties are settings, read only from default language file
+						text = ProjectProperties.strip(text);
+						if (!hasProperties(text)) {
+							log.debug("Skip {}, without document properties to translate.", source);
+							// translation left from a source that had document properties would be stale
+							CommandHandler.delete(target);
+							continue;
+						}
+					}
+					text = translate(text, format, language);
 					Files.writeString(target.toPath(), text, UTF_8);
 					log.info("Translate {} to {}", source, target);
 					++translated;
@@ -179,10 +191,15 @@ public class Translator implements CommandHandler {
 		return List.of(sourceFile);
 	}
 
+	/** True if properties file text has at least one property, i.e. a line that is neither blank nor comment. */
+	static boolean hasProperties(String text) {
+		return text.lines().map(String::strip).anyMatch(line -> !line.isEmpty() && !line.startsWith("#") && !line.startsWith("!"));
+	}
+
 	private List<String> languages(ProjectProperties projectProperties) {
 		List<String> languages = projectProperties.languages(requestedLanguages);
 		if (languages.isEmpty()) {
-			throw new IllegalArgumentException("No languages to translate to. Set languages property, e.g. languages=ro, in project.properties or in installation conf/defaults.properties.");
+			throw new IllegalArgumentException("No languages to translate to. Set languages property, e.g. languages=ro, in document.properties or in installation conf/defaults.properties.");
 		}
 		return languages;
 	}

@@ -81,7 +81,7 @@ public class InstallationDefaultsTest {
 		Properties defaults = new Properties();
 		defaults.setProperty("languages", "ro");
 		defaults.setProperty("file.name", "manual");
-		Files.writeString(new File(documentDir, "project.properties").toPath(), "languages=de, fr\n");
+		Files.writeString(new File(documentDir, "document.properties").toPath(), "languages=de, fr\n");
 
 		// WHEN
 		ProjectProperties properties = ProjectProperties.load(documentDir, defaults);
@@ -97,7 +97,7 @@ public class InstallationDefaultsTest {
 		// GIVEN
 		Properties defaults = new Properties();
 		defaults.setProperty("languages", "ro");
-		Files.writeString(new File(documentDir, "project.properties").toPath(), "languages=\n");
+		Files.writeString(new File(documentDir, "document.properties").toPath(), "languages=\n");
 
 		// WHEN
 		ProjectProperties properties = ProjectProperties.load(documentDir, defaults);

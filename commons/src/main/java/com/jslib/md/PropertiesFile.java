@@ -9,7 +9,7 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.util.Properties;
 
-/** UTF-8 properties files, as used by document and project properties. */
+/** UTF-8 properties files, as used by document properties. */
 public final class PropertiesFile {
 	private PropertiesFile() {
 	}

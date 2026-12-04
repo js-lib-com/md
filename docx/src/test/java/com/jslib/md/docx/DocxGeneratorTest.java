@@ -41,8 +41,7 @@ public class DocxGeneratorTest {
 	@Test
 	public void GivenSourceDirAndLanguage_WhenExecute_ThenGenerateDocumentPerLanguageFromChapters() throws Exception {
 		// GIVEN
-		write("project.properties", "file.name=manual\nsource.dir=chapters\nlanguages=ro\n");
-		write("document.properties", "document.title=Manual\n");
+		write("document.properties", "file.name=manual\nsource.dir=chapters\nlanguages=ro\ndocument.title=Manual\n");
 		write("revisions.md", "|Author|Date|Description|\n|-|-|-|\n|A|2026-11-26|Create.|\n");
 		write("chapters/02-usage.md", "# Usage");
 		write("chapters/01-intro.md", "# Intro");
@@ -79,7 +78,7 @@ public class DocxGeneratorTest {
 	@Test
 	public void GivenLanguageAndTranslationWithoutSourceDir_WhenExecute_ThenGenerateTranslatedDocumentToo() throws Exception {
 		// GIVEN
-		write("project.properties", "languages=ro\n");
+		write("document.properties", "languages=ro\n");
 		write("01-intro.md", "# Intro");
 		write("01-intro_ro.md", "# Introducere");
 
@@ -96,7 +95,7 @@ public class DocxGeneratorTest {
 	@Test
 	public void GivenLanguageWithoutTranslation_WhenExecute_ThenSkipTranslationDocument() throws Exception {
 		// GIVEN
-		write("project.properties", "languages=ro\n");
+		write("document.properties", "languages=ro\n");
 		write("01-intro.md", "# Intro");
 
 		// WHEN

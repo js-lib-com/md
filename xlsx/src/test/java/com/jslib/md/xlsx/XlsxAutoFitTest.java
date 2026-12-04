@@ -161,7 +161,7 @@ public class XlsxAutoFitTest {
 	}
 
 	private Sheet generate(String projectProperties, String markdown) throws Exception {
-		Files.write(new File(documentDir, "project.properties").toPath(), projectProperties.getBytes(StandardCharsets.UTF_8));
+		Files.write(new File(documentDir, "document.properties").toPath(), projectProperties.getBytes(StandardCharsets.UTF_8));
 		Files.write(new File(documentDir, "table.md").toPath(), markdown.getBytes(StandardCharsets.UTF_8));
 		new XlsxGenerator().execute(documentDir);
 		try (FileInputStream stream = new FileInputStream(new File(documentDir, "document.xlsx"))) {

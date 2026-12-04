@@ -6,10 +6,12 @@ completions API, e.g. a llama.cpp server. Sources are
 document.md, or chapter files from source.files or source.dir, revisions.md
 and document.properties; translations are written beside sources with
 language suffix, e.g. document_ro.md. A file is written only if fully translated.
+Project properties, e.g. source.dir or languages, are left out of
+document.properties translations.
 
 Given a file instead of working directory, e.g. 'mdt translate chapters/01-intro.md',
 only that file is translated; it must be an English Markdown or properties file.
-Languages are taken from project.properties of the nearest directory having one,
+Languages are taken from document.properties of the nearest directory having one,
 e.g. the document directory of a source.dir chapter, otherwise the file directory.
 With --clean, only the file translations are deleted.
 
