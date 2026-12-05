@@ -34,7 +34,7 @@ Options:
   --recursive    Run on every document directory found under working
                  directory; files of working directory itself are ignored
   --clean        Delete generated workbooks instead of generating them
-  --language <lang>[,<lang>...]
+  --language, --languages <lang>[,<lang>...]
                  Only workbooks of these translation languages, e.g. ro;
                  default language workbook is excluded; languages must be
                  in languages project property

@@ -29,7 +29,7 @@ Options:
                  directory; files of working directory itself are ignored
   --clean        Delete translations instead of translating; English sources
                  are never deleted
-  --language <lang>[,<lang>...]
+  --language, --languages <lang>[,<lang>...]
                  Only these languages, e.g. ro; languages must be in
                  languages project property
   -h, --help     Show this help

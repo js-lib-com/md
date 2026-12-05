@@ -36,7 +36,7 @@ Options:
   --recursive    Run on every document directory found under working
                  directory; files of working directory itself are ignored
   --clean        Delete generated documents instead of generating them
-  --language <lang>[,<lang>...]
+  --language, --languages <lang>[,<lang>...]
                  Only documents of these translation languages, e.g. ro;
                  default language document is excluded; languages must be
                  in languages project property

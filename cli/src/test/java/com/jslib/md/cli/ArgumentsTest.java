@@ -210,6 +210,28 @@ public class ArgumentsTest {
 	}
 
 	@Test
+	public void GivenLanguagesAlias_WhenParse_ThenCollectLanguages() throws UsageException {
+		// GIVEN
+		String[] separateValue = { "docx", "--languages", "ro,de", dir.getPath() };
+		String[] equalSignValue = { "--languages=ro", "translate" };
+		String[] mixedOptions = { "xlsx", "--language", "ro", "--languages=de" };
+		String[] missingValue = { "docx", "--languages" };
+
+		// WHEN
+		Arguments separateValueArguments = Arguments.parse(separateValue);
+		Arguments equalSignValueArguments = Arguments.parse(equalSignValue);
+		Arguments mixedOptionsArguments = Arguments.parse(mixedOptions);
+		UsageException missingValueException = assertThrows(UsageException.class, () -> Arguments.parse(missingValue));
+
+		// THEN
+		assertThat(separateValueArguments.languages, contains("ro", "de"));
+		assertThat(separateValueArguments.documentDir, equalTo(dir));
+		assertThat(equalSignValueArguments.languages, contains("ro"));
+		assertThat(mixedOptionsArguments.languages, contains("ro", "de"));
+		assertThat(missingValueException.getMessage(), equalTo("option --languages requires a value, e.g. --languages ro"));
+	}
+
+	@Test
 	public void GivenHelpOrVersion_WhenParse_ThenSkipValidation() throws UsageException {
 		// GIVEN
 		String[] longHelp = { "--help" };

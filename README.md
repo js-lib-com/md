@@ -55,6 +55,7 @@ sources, are never deleted.
 With `--language`, e.g. `mdt translate --language ro` or `mdt docx --clean --language ro,de`, `docx`, `xlsx` and
 `translate` work only on the listed translation languages; `docx` and `xlsx` skip the default language document. Listed languages must be in the
 `languages` project property, since it is needed to tell translations, e.g. `01-intro_ro.md`, apart from chapters.
+`--languages` is accepted as an alias of `--language`.
 
 `commons/src/main/java/com/jslib/md/DocumentSources.java` is the single place that resolves these files. See
 `mdt docx --help`, `mdt xlsx --help` and `mdt translate --help` for the properties every command uses.
