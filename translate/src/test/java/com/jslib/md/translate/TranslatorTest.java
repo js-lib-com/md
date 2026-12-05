@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -155,6 +156,7 @@ public class TranslatorTest {
 		Files.writeString(documentDir.resolve("document.properties"), "source.dir=chapters\nlanguages=ro, de\ndocument.title=Manual\n");
 		Files.writeString(documentDir.resolve("chapters/01-intro.md"), "# Intro\n");
 		Files.writeString(documentDir.resolve("chapters/01-intro_ro.md"), "# Old\n");
+		makeOlder(documentDir.resolve("chapters/01-intro_ro.md"));
 		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
 		Translator translator = new Translator((prompt, temperature) -> {
 			prompts.add(prompt);
@@ -188,6 +190,7 @@ public class TranslatorTest {
 		Files.writeString(documentDir.resolve("document.properties"), "languages=ro\n");
 		Files.writeString(documentDir.resolve("01-intro.md"), "# Intro\n");
 		Files.writeString(documentDir.resolve("01-intro_ro.md"), "# Old\n");
+		makeOlder(documentDir.resolve("01-intro_ro.md"));
 		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
 		Translator translator = new Translator((prompt, temperature) -> {
 			prompts.add(prompt);
@@ -202,6 +205,60 @@ public class TranslatorTest {
 		assertThat(prompts.get(0), containsString("markdown text to Romanian"));
 		assertThat(Files.readString(documentDir.resolve("01-intro_ro.md")), equalTo("# Intro\n"));
 		assertThat(Files.exists(documentDir.resolve("01-intro_ro_ro.md")), equalTo(false));
+		try (Stream<Path> paths = Files.walk(documentDir)) {
+			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+		}
+	}
+
+	@Test
+	public void GivenUpToDateAndStaleTranslations_WhenExecute_ThenTranslateOnlyMissingOrStale() throws Exception {
+		// GIVEN
+		Path documentDir = Files.createTempDirectory("TranslatorTest");
+		Files.writeString(documentDir.resolve("document.properties"), "languages=ro, de\n");
+		Files.writeString(documentDir.resolve("01-intro.md"), "# Intro\n");
+		Files.writeString(documentDir.resolve("02-usage.md"), "# Usage\n");
+		// up to date: written after source
+		Files.writeString(documentDir.resolve("01-intro_ro.md"), "# Introducere\n");
+		// stale: source modified after translation was written
+		Files.writeString(documentDir.resolve("02-usage_ro.md"), "# Vechi\n");
+		makeOlder(documentDir.resolve("02-usage_ro.md"));
+		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
+		Translator translator = new Translator((prompt, temperature) -> {
+			prompts.add(prompt);
+			return prompt.substring(prompt.indexOf("\n\n") + 2);
+		}, 1);
+
+		// WHEN
+		translator.execute(documentDir.toFile());
+
+		// THEN
+		// stale 02-usage to Romanian and missing both to German
+		assertThat(prompts, hasSize(3));
+		assertThat(Files.readString(documentDir.resolve("01-intro_ro.md")), equalTo("# Introducere\n"));
+		assertThat(Files.readString(documentDir.resolve("02-usage_ro.md")), equalTo("# Usage\n"));
+		assertThat(Files.isRegularFile(documentDir.resolve("01-intro_de.md")), equalTo(true));
+		assertThat(Files.isRegularFile(documentDir.resolve("02-usage_de.md")), equalTo(true));
+		try (Stream<Path> paths = Files.walk(documentDir)) {
+			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+		}
+	}
+
+	@Test
+	public void GivenUpToDateSourceFile_WhenExecute_ThenTranslateNothingAndDoNotThrow() throws Exception {
+		// GIVEN
+		Path documentDir = Files.createTempDirectory("TranslatorTest");
+		Files.writeString(documentDir.resolve("document.properties"), "languages=ro\n");
+		Files.writeString(documentDir.resolve("01-intro.md"), "# Intro\n");
+		Files.writeString(documentDir.resolve("01-intro_ro.md"), "# Introducere\n");
+		Translator translator = new Translator((prompt, temperature) -> {
+			throw new AssertionError("Unexpected translation");
+		}, 1, List.of(), documentDir.resolve("01-intro.md").toFile());
+
+		// WHEN
+		translator.execute(documentDir.toFile());
+
+		// THEN
+		assertThat(Files.readString(documentDir.resolve("01-intro_ro.md")), equalTo("# Introducere\n"));
 		try (Stream<Path> paths = Files.walk(documentDir)) {
 			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
 		}
@@ -437,6 +494,11 @@ public class TranslatorTest {
 
 		// THEN
 		assertThat(exception, instanceOf(TruncatedResponseException.class));
+	}
+
+	/** Set file last modified time one minute in the past, i.e. before sources written by test. */
+	private static void makeOlder(Path file) throws IOException {
+		Files.setLastModifiedTime(file, FileTime.fromMillis(System.currentTimeMillis() - 60_000));
 	}
 
 	private interface Action {

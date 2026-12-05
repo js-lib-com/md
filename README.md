@@ -52,6 +52,10 @@ generate instead of generating them: `docx` deletes `<file.name>.docx` and `<fil
 `document_ro.properties`. Translations are generated, not meant to be edited manually. Other files, including English
 sources, are never deleted.
 
+`translate`, with or without `--recursive`, translates a source only if its translation does not exist or the source was
+modified after the translation was written, compared by file last modified time; up to date translations are left
+untouched. Run `translate --clean` first to translate everything again.
+
 With `--language`, e.g. `mdt translate --language ro` or `mdt docx --clean --language ro,de`, `docx`, `xlsx` and
 `translate` work only on the listed translation languages; `docx` and `xlsx` skip the default language document. Listed languages must be in the
 `languages` project property, since it is needed to tell translations, e.g. `01-intro_ro.md`, apart from chapters.

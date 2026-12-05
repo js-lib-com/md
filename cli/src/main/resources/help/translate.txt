@@ -6,6 +6,8 @@ completions API, e.g. a llama.cpp server. Sources are
 document.md, or chapter files from source.files or source.dir, revisions.md
 and document.properties; translations are written beside sources with
 language suffix, e.g. document_ro.md. A file is written only if fully translated.
+A source is translated only if its translation does not exist or the source was
+modified after the translation was written; use --clean first to force translation.
 Project properties, e.g. source.dir or languages, are left out of
 document.properties translations.
 

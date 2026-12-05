@@ -95,9 +95,10 @@ public class Translator implements CommandHandler {
 	}
 
 	/**
-	 * Translate document sources from document directory. A target file is written only if all its chunks are
-	 * translated; translation continues with next file on failure and execution fails at the end if any file was not
-	 * translated.
+	 * Translate document sources from document directory. A source is translated only if its target file does not
+	 * exist or source was modified after target was last written; up to date targets are left untouched. A target file
+	 * is written only if all its chunks are translated; translation continues with next file on failure and execution
+	 * fails at the end if any file was not translated.
 	 */
 	@Override
 	public void execute(File documentDir) throws Exception {
@@ -113,6 +114,7 @@ public class Translator implements CommandHandler {
 		List<File> sources = sources(documentDir, projectProperties);
 
 		int translated = 0;
+		int upToDate = 0;
 		int failed = 0;
 		for (String language : languages) {
 			for (File source : sources) {
@@ -135,6 +137,11 @@ public class Translator implements CommandHandler {
 							continue;
 						}
 					}
+					if (isUpToDate(source, target)) {
+						log.debug("Skip {}, translation {} is up to date.", source, target);
+						++upToDate;
+						continue;
+					}
 					text = translate(text, format, language);
 					Files.writeString(target.toPath(), text, UTF_8);
 					log.info("Translate {} to {}", source, target);
@@ -149,7 +156,7 @@ public class Translator implements CommandHandler {
 		if (failed > 0) {
 			throw new IOException(String.format("Fail to translate %d of %d files.", failed, failed + translated));
 		}
-		if (translated == 0) {
+		if (translated == 0 && upToDate == 0) {
 			throw new FileNotFoundException("No source files to translate in " + documentDir);
 		}
 	}
@@ -189,6 +196,14 @@ public class Translator implements CommandHandler {
 			throw new IllegalArgumentException("Source file is a translation, not an English source " + sourceFile);
 		}
 		return List.of(sourceFile);
+	}
+
+	/**
+	 * True if target translation exists and source was not modified after target was last written. Target last
+	 * modified time is used instead of creation time since an overwritten file keeps its creation time, e.g. on NTFS.
+	 */
+	static boolean isUpToDate(File source, File target) {
+		return target.isFile() && source.lastModified() <= target.lastModified();
 	}
 
 	/** True if properties file text has at least one property, i.e. a line that is neither blank nor comment. */
