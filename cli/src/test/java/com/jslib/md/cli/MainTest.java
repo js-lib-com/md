@@ -13,7 +13,6 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.junit.After;
@@ -37,7 +36,7 @@ public class MainTest {
 	@After
 	public void afterTest() throws IOException {
 		try (Stream<Path> paths = Files.walk(dir.toPath())) {
-			for (Path path : paths.sorted(Comparator.reverseOrder()).collect(Collectors.toList())) {
+			for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
 				Files.delete(path);
 			}
 		}
@@ -218,6 +217,35 @@ public class MainTest {
 		assertThat(new File(first, "document.xlsx").exists(), equalTo(false));
 		assertThat(new File(second, "document.xlsx").exists(), equalTo(false));
 		assertThat(new File(first, "table.md").isFile(), equalTo(true));
+	}
+
+	@Test
+	public void GivenDocumentTree_WhenRunDocxRecursiveClean_ThenDeleteDocumentsPerDocumentDirectory() throws IOException {
+		// GIVEN
+		File first = markdownTable("docs/first");
+		File second = markdownTable("docs/nested/second");
+		Files.writeString(new File(second, "document.properties").toPath(), "file.name=guide\nlanguages=ro\n");
+		File firstDocument = new File(first, "document.docx");
+		File secondDocument = new File(second, "guide.docx");
+		File secondRoDocument = new File(second, "guide_ro.docx");
+		File otherDocument = new File(second, "other.docx");
+		for (File document : new File[] { firstDocument, secondDocument, secondRoDocument, otherDocument }) {
+			Files.writeString(document.toPath(), "content");
+		}
+		// options before command, as typed on command line
+		String[] args = { "--recursive", "--clean", "docx", dir.getPath(), "-q" };
+
+		// WHEN
+		int exitCode = run(args);
+
+		// THEN
+		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(firstDocument.exists(), equalTo(false));
+		assertThat(secondDocument.exists(), equalTo(false));
+		assertThat(secondRoDocument.exists(), equalTo(false));
+		assertThat(otherDocument.isFile(), equalTo(true));
+		assertThat(new File(first, "table.md").isFile(), equalTo(true));
+		assertThat(new File(second, "document.properties").isFile(), equalTo(true));
 	}
 
 	@Test
