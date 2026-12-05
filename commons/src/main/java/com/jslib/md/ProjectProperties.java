@@ -8,6 +8,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.slf4j.LoggerFactory;
+
 /**
  * Project properties, i.e. generation settings, loaded from optional <code>document.properties</code> file from
  * document directory, on top of {@link InstallationDefaults}. Document properties file holds both project properties,
@@ -22,6 +24,8 @@ public final class ProjectProperties {
 	/** Project property names; other document properties are template variables. */
 	public static final Set<String> NAMES = Set.of("source.dir", "source.files", "languages", "file.name", "image.shadow", "link.enabled", "table.auto.fit",
 			"table.column.min.width", "xlsx.table.width");
+	/** Project properties file used before project properties were merged into document properties; no longer read. */
+	static final String LEGACY_PROPERTIES = "project.properties";
 
 	/** Property key at logical line start: leading white spaces and key up to separator, white space or line end. */
 	private static final Pattern KEY = Pattern.compile("^\\s*([^=:\\s]+)");
@@ -38,6 +42,12 @@ public final class ProjectProperties {
 	 * defaults; document properties that are not project properties are ignored.
 	 */
 	public static ProjectProperties load(File documentDir, Properties defaults) throws IOException {
+		File legacyFile = new File(documentDir, LEGACY_PROPERTIES);
+		if (legacyFile.isFile()) {
+			// logger is created on use, not as static field, so that it is not created before command line configures logging
+			LoggerFactory.getLogger(ProjectProperties.class).warn("Legacy {} is ignored; move its properties to {}.", legacyFile,
+					DocumentSources.DOCUMENT_PROPERTIES);
+		}
 		Properties properties = new Properties();
 		properties.putAll(defaults);
 		PropertiesFile.loadOptional(new File(documentDir, DocumentSources.DOCUMENT_PROPERTIES)).forEach((name, value) -> {
