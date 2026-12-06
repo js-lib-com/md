@@ -7,11 +7,6 @@
 	</parent>
 	<artifactId>cli</artifactId>
 
-	<properties>
-		<!-- command line distribution directory, created on package phase and removed on clean -->
-		<dist.dir>${project.basedir}/../build</dist.dir>
-	</properties>
-
 	<dependencies>
 		<dependency>
 			<groupId>com.js-lib.md</groupId>
@@ -38,44 +33,6 @@
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jar-plugin</artifactId>
-				<version>3.4.2</version>
-				<configuration>
-					<archive>
-						<manifest>
-							<mainClass>com.jslib.md.cli.Main</mainClass>
-							<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
-						</manifest>
-					</archive>
-				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-clean-plugin</artifactId>
-				<version>3.3.2</version>
-				<configuration>
-					<filesets>
-						<fileset>
-							<directory>${dist.dir}</directory>
-						</fileset>
-					</filesets>
-				</configuration>
-				<executions>
-					<!-- remove stale libraries before assembling distribution -->
-					<execution>
-						<id>clean-dist</id>
-						<phase>prepare-package</phase>
-						<goals>
-							<goal>clean</goal>
-						</goals>
-						<configuration>
-							<excludeDefaultDirectories>true</excludeDefaultDirectories>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-assembly-plugin</artifactId>
 				<version>3.7.1</version>
 				<configuration>
@@ -84,8 +41,6 @@
 					</descriptors>
 					<appendAssemblyId>false</appendAssemblyId>
 					<attach>false</attach>
-					<!-- dir format assembly is created in output directory / final name, that is, dist.dir -->
-					<outputDirectory>${project.basedir}/..</outputDirectory>
 					<finalName>build</finalName>
 				</configuration>
 				<executions>
@@ -100,4 +55,46 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<profile>
+			<id>mdt-local-install</id>
+			<activation>
+				<property>
+					<name>env.MDT_HOME</name>
+				</property>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-resources-plugin</artifactId>
+						<version>3.3.1</version>
+						<executions>
+							<execution>
+								<id>copy-to-mdt-home</id>
+								<phase>install</phase>
+								<goals>
+									<goal>copy-resources</goal>
+								</goals>
+								<configuration>
+									<outputDirectory>${env.MDT_HOME}</outputDirectory>
+									<overwrite>true</overwrite>
+									<resources>
+										<resource>
+											<directory>target/build</directory>
+											<excludes>
+												<exclude>conf</exclude>
+											</excludes>
+										</resource>
+									</resources>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
 </project>
