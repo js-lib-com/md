@@ -84,7 +84,7 @@
 										<resource>
 											<directory>target/build</directory>
 											<excludes>
-												<exclude>conf</exclude>
+												<exclude>conf/**</exclude>
 											</excludes>
 										</resource>
 									</resources>
