@@ -9,7 +9,12 @@ mdt xlsx [working-dir]         generate Excel workbooks from Markdown tables, on
 mdt translate [working-dir]    translate document sources
 mdt translate <file>           translate a single source file, e.g. chapters/01-intro.md
 mdt <command> --help           command help, including project properties
+mdt update                     translate then generate Word documents, recursively, from current directory
 ```
+
+`mdt update`, with no other arguments, is a launcher shortcut for `mdt --recursive translate` followed by
+`mdt --recursive docx`; docx is not run if translate fails. It is implemented by `bin/mdt.bat`, so it is not listed by
+`mdt --help` and is available on Windows only.
 
 ## Modules
 
@@ -111,7 +116,8 @@ Keys are project property names and translation settings environment variable na
 `OPENAI_API_KEY`, `OPENAI_MODEL`, `TRANSLATE_PARALLEL`. A project property set to empty value overrides its default,
 e.g. `languages=` disables translations. Built-in defaults, used without installation defaults, are neutral: no
 translation languages and `http://localhost:8080/v1`, llama.cpp server on its default port. Keep installation specific
-values out of `cli/src/dist/conf`; note that `mvn install` rebuilds `build/conf`, overwriting local edits there.
+values out of `cli/src/dist/conf` and edit them in the installed `conf/`, which `mvn install` never overwrites; see
+[Build](#build).
 
 ## Build
 
@@ -121,5 +127,10 @@ Requires Java 17 and Maven.
 mvn install
 ```
 
-The command line distribution is assembled into `build/`, with `bin/mdt.bat`, `conf/` and `lib/`. Add `build/bin` to
-`PATH` to run `mdt` from any directory.
+The command line distribution is assembled into `cli/target/build/`, with `bin/mdt.bat`, `conf/` and `lib/`.
+
+To install, set `MDT_HOME` environment variable to the installation directory and add `%MDT_HOME%\bin` to `PATH`.
+When `MDT_HOME` is defined, `mvn install` copies `bin/` and `lib/` there, overwriting existing files, but leaves `conf/`
+untouched so that installation defaults survive updates. On first install copy `cli/target/build/conf` to `MDT_HOME`
+manually. Files are only added or overwritten, never removed, so delete `%MDT_HOME%\lib` before installing a version
+with changed library jars.
