@@ -28,6 +28,8 @@
 		<fileSet>
 			<directory>src/dist/conf</directory>
 			<outputDirectory>conf</outputDirectory>
+			<!-- unix line endings, edited on Linux servers too; Windows editors handle them -->
+			<lineEnding>unix</lineEnding>
 		</fileSet>
 		<fileSet>
 			<directory>src/dist</directory>
