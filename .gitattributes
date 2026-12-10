@@ -1,2 +1,4 @@
 # shell launcher must keep unix line endings, on any checkout
 cli/src/dist/bin/mdt text eol=lf
+# Debian control files must keep unix line endings, dpkg rejects CRLF
+deb/src/deb/control/* text eol=lf
