@@ -10,7 +10,20 @@
 		<fileSet>
 			<directory>src/dist/bin</directory>
 			<outputDirectory>bin</outputDirectory>
+			<excludes>
+				<exclude>mdt</exclude>
+			</excludes>
 			<lineEnding>crlf</lineEnding>
+		</fileSet>
+		<!-- shell launcher needs unix line endings and execute permission -->
+		<fileSet>
+			<directory>src/dist/bin</directory>
+			<outputDirectory>bin</outputDirectory>
+			<includes>
+				<include>mdt</include>
+			</includes>
+			<lineEnding>unix</lineEnding>
+			<fileMode>0755</fileMode>
 		</fileSet>
 		<fileSet>
 			<directory>src/dist/conf</directory>

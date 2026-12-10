@@ -1,0 +1,39 @@
+#!/bin/sh
+# Markdown tools launcher: mdt <command> [options] [working-dir]
+# Run 'mdt --help' for usage. Requires Java 17 or newer, from JAVA_HOME or PATH.
+# Extra JVM options can be set with MDT_JAVA_OPTS environment variable.
+
+# Resolve the real location of this script, following symlinks
+# (e.g. when linked into /usr/local/bin), so MDT_HOME points at the install.
+SCRIPT="$(readlink -f "$0" 2>/dev/null || echo "$0")"
+MDT_HOME="$(cd "$(dirname "$SCRIPT")/.." && pwd)"
+
+if [ -n "${JAVA_HOME:-}" ]; then
+    JAVA_EXE="$JAVA_HOME/bin/java"
+    if [ ! -x "$JAVA_EXE" ]; then
+        echo "mdt: Java not found at \"$JAVA_EXE\"; please check JAVA_HOME." >&2
+        exit 1
+    fi
+else
+    JAVA_EXE="java"
+    if ! command -v java >/dev/null 2>&1; then
+        echo "mdt: Java not found; please install Java 17 or newer, or set JAVA_HOME." >&2
+        exit 1
+    fi
+fi
+
+run() {
+    # MDT_JAVA_OPTS is intentionally unquoted so it splits into separate options.
+    # The classpath wildcard is quoted so the shell passes it to Java unexpanded.
+    # shellcheck disable=SC2086
+    "$JAVA_EXE" ${MDT_JAVA_OPTS:-} -cp "$MDT_HOME/conf:$MDT_HOME/lib/*" com.jslib.md.cli.Main "$@"
+}
+
+# 'update' with no other arguments runs translate then docx, recursively
+if [ "${1:-}" = "update" ] && [ -z "${2:-}" ]; then
+    run --recursive translate || exit $?
+    run --recursive docx || exit $?
+    exit 0
+fi
+
+run "$@"

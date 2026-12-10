@@ -1,0 +1,2 @@
+# shell launcher must keep unix line endings, on any checkout
+cli/src/dist/bin/mdt text eol=lf
