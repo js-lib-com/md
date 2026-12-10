@@ -15,7 +15,7 @@
 			</excludes>
 			<lineEnding>crlf</lineEnding>
 		</fileSet>
-		<!-- shell launcher needs unix line endings and execute permission -->
+		<!-- shell launcher needs unix line endings and execute permission, granted to owner only -->
 		<fileSet>
 			<directory>src/dist/bin</directory>
 			<outputDirectory>bin</outputDirectory>
@@ -23,7 +23,7 @@
 				<include>mdt</include>
 			</includes>
 			<lineEnding>unix</lineEnding>
-			<fileMode>0755</fileMode>
+			<fileMode>0744</fileMode>
 		</fileSet>
 		<fileSet>
 			<directory>src/dist/conf</directory>
