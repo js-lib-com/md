@@ -1,0 +1,12 @@
+Package: mdt
+Version: [[version]]
+Section: text
+Priority: optional
+Architecture: all
+Depends: default-jre-headless (>= 2:1.17) | java17-runtime-headless
+Maintainer: [[deb.maintainer]]
+Homepage: https://github.com/js-lib-com/md
+Description: Markdown tools
+ Command line tools, mdt, that generate Word documents and Excel workbooks from
+ Markdown sources and translate document sources using an OpenAI compatible chat
+ completions API.

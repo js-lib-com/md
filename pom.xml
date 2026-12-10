@@ -11,6 +11,7 @@
 		<module>xlsx</module>
 		<module>translate</module>
 		<module>cli</module>
+		<module>deb</module>
 	</modules>
 
 	<properties>

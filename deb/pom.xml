@@ -1,0 +1,98 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>com.js-lib.md</groupId>
+		<artifactId>project</artifactId>
+		<version>1.0.0</version>
+	</parent>
+	<artifactId>deb</artifactId>
+	<packaging>pom</packaging>
+
+	<properties>
+		<!-- command line distribution assembled by cli module, repackaged here as Debian package -->
+		<dist.dir>${project.basedir}/../cli/target/build</dist.dir>
+		<deb.maintainer>Iulian Rotaru</deb.maintainer>
+	</properties>
+
+	<dependencies>
+		<!-- not used on class path; only ensures cli distribution is built before this module -->
+		<dependency>
+			<groupId>com.js-lib.md</groupId>
+			<artifactId>cli</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.vafer</groupId>
+				<artifactId>jdeb</artifactId>
+				<version>1.15</version>
+				<executions>
+					<execution>
+						<phase>package</phase>
+						<goals>
+							<goal>jdeb</goal>
+						</goals>
+						<configuration>
+							<!-- module has no artifact of its own; Debian package is its only output -->
+							<skipPOMs>false</skipPOMs>
+							<controlDir>${project.basedir}/src/deb/control</controlDir>
+							<deb>${project.build.directory}/mdt_${project.version}_all.deb</deb>
+							<changesOut>${project.build.directory}/mdt_${project.version}_all.changes</changesOut>
+							<dataSet>
+								<!-- application under /opt/mdt -->
+								<data>
+									<src>${dist.dir}/bin/mdt</src>
+									<type>file</type>
+									<mapper>
+										<type>perm</type>
+										<prefix>/opt/mdt/bin</prefix>
+										<filemode>755</filemode>
+									</mapper>
+								</data>
+								<data>
+									<src>${dist.dir}/lib</src>
+									<type>directory</type>
+									<mapper>
+										<type>perm</type>
+										<prefix>/opt/mdt/lib</prefix>
+										<filemode>644</filemode>
+									</mapper>
+								</data>
+
+								<!-- configuration under /etc/mdt, as conffiles, that is, local edits are kept on upgrade -->
+								<data>
+									<src>${dist.dir}/conf</src>
+									<type>directory</type>
+									<conffile>true</conffile>
+									<mapper>
+										<type>perm</type>
+										<prefix>/etc/mdt</prefix>
+										<filemode>644</filemode>
+									</mapper>
+								</data>
+
+								<!-- launcher looks for configuration in its installation directory -->
+								<data>
+									<type>link</type>
+									<linkName>/opt/mdt/conf</linkName>
+									<linkTarget>/etc/mdt</linkTarget>
+									<symlink>true</symlink>
+								</data>
+								<!-- launcher follows symbolic links to find installation directory -->
+								<data>
+									<type>link</type>
+									<linkName>/usr/bin/mdt</linkName>
+									<linkTarget>/opt/mdt/bin/mdt</linkTarget>
+									<symlink>true</symlink>
+								</data>
+							</dataSet>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>
