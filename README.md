@@ -26,7 +26,7 @@ mdt update                     translate then generate Word documents, recursive
 | `docx`      | Word generator: Markdown visitor writing WordprocessingML into a DOCX template.                      |
 | `xlsx`      | Excel generator: Markdown tables written as SpreadsheetML sheets, one per Markdown file.              |
 | `translate` | Translator of document sources, using an OpenAI compatible API, e.g. a local llama.cpp server.       |
-| `man`       | Linux manual page generator: Markdown to groff man macros, optionally gzipped.                       |
+| `man`       | Linux manual page generator: Markdown to groff man macros, optionally gzipped; see `man/FORMAT.md`.  |
 | `cli`       | `mdt` command line entry point and distribution: launcher, Word automation scripts, logging config.  |
 
 Generators write OOXML directly; Apache POI is used only by tests, to read back generated files.
