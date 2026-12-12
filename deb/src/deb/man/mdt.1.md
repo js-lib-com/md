@@ -32,7 +32,7 @@ A command works on a document directory, by default the current directory. With 
 : Translate document sources from English to every language from the **language** project property. Translations are written beside sources with language suffix, e.g. `document_ro.md`. A source is translated only if its translation does not exist or the source was modified after the translation was written. Given a *file* instead of working directory, only that file is translated; languages are taken from `document.properties` of the nearest directory having one.
 
 **man**
-: Generate Linux manual pages (groff) from Markdown sources named *name*.*section*.md, e.g. `mdt.1.md` to `mdt.1`, written beside the source. Given a *file*, only that file is converted; otherwise every manual source from document directory. See **mdt man --help** for Markdown source layout.
+: Generate Linux manual pages (groff) from Markdown sources named *name*.*section*.md, e.g. `mdt.1.md` to `mdt.1`, written beside the source. Given a *file*, only that file is converted; otherwise every manual source from document directory. See **mdt-man-format**(7) for Markdown source layout.
 
 **update**
 : Shortcut for **mdt --recursive translate** followed by **mdt --recursive docx**, run from current directory; docx is not run if translate fails. Accepts no other arguments.
@@ -171,5 +171,7 @@ Translation settings fall back to */etc/mdt/defaults.properties*.
 : Delete Word documents generated under docs.
 
 ## SEE ALSO
+
+**mdt-man-format**(7)
 
 <https://github.com/js-lib-com/md>

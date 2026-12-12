@@ -13,6 +13,8 @@ Markdown source layout:
   line\                        Trailing backslash keeps lines apart, e.g. synopsis
   tables, lists, code blocks   Rendered with man macros; tables with tbl
 
+See 'man mdt-man-format' for the complete Markdown source format.
+
 Options:
   --gzip         Write gzipped manual pages, e.g. mdt.1.gz, as installed under
                  /usr/share/man
