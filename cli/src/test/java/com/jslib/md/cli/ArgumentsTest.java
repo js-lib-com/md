@@ -329,6 +329,33 @@ public class ArgumentsTest {
 	}
 
 	@Test
+	public void GivenShortOptions_WhenParse_ThenSameAsLongOptions() throws UsageException {
+		// GIVEN
+		String[] docx = { "-R", "docx", "-c", "-l", "ro,de", dir.getPath() };
+		String[] man = { "man", "-z", "-s", "1.2.0", dir.getPath() };
+
+		// WHEN
+		Arguments docxArguments = Arguments.parse(docx);
+		Arguments manArguments = Arguments.parse(man);
+
+		// THEN
+		assertThat(docxArguments.command, equalTo(Command.DOCX));
+		assertThat(docxArguments.recursive, equalTo(true));
+		assertThat(docxArguments.clean, equalTo(true));
+		assertThat(docxArguments.languages, contains("ro", "de"));
+		assertThat(docxArguments.documentDir, equalTo(dir));
+		assertThat(manArguments.command, equalTo(Command.MAN));
+		assertThat(manArguments.gzip, equalTo(true));
+		assertThat(manArguments.manualVersion, equalTo("1.2.0"));
+	}
+
+	@Test
+	public void GivenShortOptionWithoutValue_WhenParse_ThenUsageExceptionNamesShortOption() {
+		assertThat(usageMessage("docx", "-l"), equalTo("option -l requires a value, e.g. -l ro"));
+		assertThat(usageMessage("man", "-s"), equalTo("option -s requires a value, e.g. -s 1.0.0"));
+	}
+
+	@Test
 	public void GivenGzipWithOtherCommand_WhenParse_ThenUsageException() {
 		UsageException exception = assertThrows(UsageException.class, () -> Arguments.parse("docx", "--gzip", dir.getPath()));
 		assertThat(exception.getMessage(), equalTo("option --gzip is not supported by docx command"));

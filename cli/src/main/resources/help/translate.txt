@@ -27,11 +27,12 @@ Environment, with installation conf/defaults.properties as fallback:
                    chunks translated concurrently; default 4
 
 Options:
-  --recursive    Run on every document directory found under working
+  -R, --recursive
+                 Run on every document directory found under working
                  directory; files of working directory itself are ignored
-  --clean        Delete translations instead of translating; English sources
+  -c, --clean    Delete translations instead of translating; English sources
                  are never deleted
-  --language <lang>[,<lang>...]
+  -l, --language <lang>[,<lang>...]
                  Only these languages, e.g. ro; languages must be in
                  language project property
   -h, --help     Show this help

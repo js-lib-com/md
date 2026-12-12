@@ -33,10 +33,11 @@ conf/defaults.properties as fallback:
   table.column.min.width  Minimal column width, in percent, unless text is shorter; default 10
 
 Options:
-  --recursive    Run on every document directory found under working
+  -R, --recursive
+                 Run on every document directory found under working
                  directory; files of working directory itself are ignored
-  --clean        Delete generated documents instead of generating them
-  --language <lang>[,<lang>...]
+  -c, --clean    Delete generated documents instead of generating them
+  -l, --language <lang>[,<lang>...]
                  Only documents of these translation languages, e.g. ro;
                  default language document is excluded; languages must be
                  in language project property

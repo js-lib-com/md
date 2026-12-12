@@ -16,15 +16,16 @@ Markdown source layout:
 See 'man mdt-man-format' for the complete Markdown source format.
 
 Options:
-  --gzip         Write gzipped manual pages, e.g. mdt.1.gz, as installed under
+  -z, --gzip     Write gzipped manual pages, e.g. mdt.1.gz, as installed under
                  /usr/share/man
-  --set-version <version>
+  -s, --set-version <version>
                  Append version to page footer, e.g. footer 'mdt' and
                  'mdt man --set-version 1.2.0 mdt.1.md' give 'mdt 1.2.0';
                  without footer paragraph, footer is the version alone
-  --recursive    Run on every document directory found under working
+  -R, --recursive
+                 Run on every document directory found under working
                  directory; files of working directory itself are ignored
-  --clean        Delete generated manual pages, plain and gzipped, instead of
+  -c, --clean    Delete generated manual pages, plain and gzipped, instead of
                  generating them
   -h, --help     Show this help
   -v, --verbose  Show debug messages and error stack traces

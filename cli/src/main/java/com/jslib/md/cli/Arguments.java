@@ -17,6 +17,7 @@ import com.jslib.md.xlsx.XlsxGenerator;
  * Command line arguments: <code>mdt &lt;command&gt; [options] [working-dir]</code>; translate command also accepts a
  * source file instead of working directory, e.g. <code>mdt translate docs/01-intro.md</code>. Options may appear anywhere; option
  * values are given as next argument, e.g. <code>--language ro</code>, or after equal sign, e.g. <code>--language=ro</code>.
+ * Every option has a short form, e.g. <code>-l ro</code> for <code>--language ro</code>; short option value is given as next argument.
  * Manual page command accepts <code>--gzip</code> and <code>--set-version</code> options, e.g.
  * <code>mdt man --gzip --set-version 1.2.0 mdt.1.md</code>.
  * Legacy <code>--docx</code> and <code>--xlsx</code> command options are still accepted.
@@ -140,14 +141,17 @@ final class Arguments {
 				continue;
 			}
 			switch (arg) {
+				case "-R":
 				case "--recursive":
 					recursive = true;
 					continue;
 
+				case "-c":
 				case "--clean":
 					clean = true;
 					continue;
 
+				case "-l":
 				case "--language":
 					if (i + 1 == args.length) {
 						throw new UsageException("option " + arg + " requires a value, e.g. " + arg + " ro");
@@ -155,10 +159,12 @@ final class Arguments {
 					addLanguages(languages, args[++i]);
 					continue;
 
+				case "-z":
 				case "--gzip":
 					gzip = true;
 					continue;
 
+				case "-s":
 				case "--set-version":
 					if (i + 1 == args.length) {
 						throw new UsageException("option " + arg + " requires a value, e.g. " + arg + " 1.0.0");
