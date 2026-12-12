@@ -380,6 +380,20 @@ public class MainTest {
 	}
 
 	@Test
+	public void GivenVersionToken_WhenRunManWithSetVersion_ThenReplaceToken() throws IOException {
+		// GIVEN
+		Files.writeString(new File(dir, "tool.1.md").toPath(), "# TOOL(1) — User Commands\n\ntool @VERSION@\n\n## NAME\n\ntool — a tool\n");
+
+		// WHEN
+		int exitCode = run("man", "--set-version", "1.2.0", dir.getPath());
+
+		// THEN
+		assertThat(err(), equalTo(""));
+		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(Files.readString(new File(dir, "tool.1").toPath()), startsWith(".TH TOOL 1 \"\" \"tool 1.2.0\" \"User Commands\"\n"));
+	}
+
+	@Test
 	public void GivenNoManualSource_WhenRunMan_ThenPrintErrorAndExitWithFailureCode() {
 		int exitCode = run("man", dir.getPath());
 		assertThat(exitCode, equalTo(Main.EXIT_FAILURE));

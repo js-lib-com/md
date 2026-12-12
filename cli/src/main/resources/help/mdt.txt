@@ -26,6 +26,8 @@ Options:
                  docx, xlsx and translate: work on these translation languages
                  only, e.g. 'mdt translate --clean --language ro'
   --gzip         man: write gzipped manual pages, e.g. mdt.1.gz
+  --set-version <version>
+                 man: replace @VERSION@ tokens from sources with version
   -h, --help     Show this help; use 'mdt <command> --help' for command help
   -V, --version  Show version
   -v, --verbose  Show debug messages and error stack traces

@@ -10,7 +10,7 @@ mdt @VERSION@
 
 **mdt** *command* [*options*] [*working-dir*]\
 **mdt translate** [*options*] *file*\
-**mdt man** [**--gzip**] [*working-dir*|*file*]\
+**mdt man** [**--gzip**] [**--set-version** *version*] [*working-dir*|*file*]\
 **mdt update**\
 **mdt** *command* **--help**
 
@@ -50,6 +50,9 @@ A command works on a document directory, by default the current directory. With 
 
 **--gzip**
 : man command only: write gzipped manual pages, e.g. `mdt.1.gz`.
+
+**--set-version** *version*
+: man command only: replace \@VERSION@ tokens from manual sources with *version*, e.g. `1.2.0`; without this option, tokens are left as they are. Write \\\@VERSION@ for a literal token.
 
 **-h**, **--help**
 : Show help; use **mdt** *command* **--help** for command help, including project properties.

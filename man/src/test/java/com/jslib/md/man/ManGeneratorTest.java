@@ -163,6 +163,27 @@ public class ManGeneratorTest {
 	}
 
 	@Test
+	public void GivenVersion_WhenGenerate_ThenReplaceVersionTokens() throws IOException {
+		// GIVEN
+		Path dir = Files.createTempDirectory("ManGeneratorTest");
+		Path source = dir.resolve("test.1.md");
+		Path target = dir.resolve("test.1");
+		Files.writeString(source, "# TEST(1)\n\ntest @VERSION@\n\n## NAME\n\ntest - version @VERSION@ \\@VERSION@\n", UTF_8);
+
+		try {
+			// WHEN
+			ManGenerator.main(source.toString(), target.toString(), "1.2.0");
+
+			// THEN
+			assertThat(Files.readString(target, UTF_8), equalTo(".TH TEST 1 \"\" \"test 1.2.0\" \"\"\n.SH NAME\ntest \\- version 1.2.0 @VERSION@\n"));
+		} finally {
+			Files.deleteIfExists(target);
+			Files.deleteIfExists(source);
+			Files.deleteIfExists(dir);
+		}
+	}
+
+	@Test
 	public void GivenGzipTarget_WhenGenerate_ThenCompressed() throws IOException {
 		// GIVEN
 		Path dir = Files.createTempDirectory("ManGeneratorTest");

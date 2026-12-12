@@ -18,7 +18,8 @@ import com.jslib.md.xlsx.XlsxGenerator;
  * source file instead of working directory, e.g. <code>mdt translate docs/01-intro.md</code>. Options may appear anywhere; option
  * values are given as next argument, e.g. <code>--language ro</code>, or after equal sign, e.g. <code>--language=ro</code>;
  * <code>--languages</code> is an alias of <code>--language</code>.
- * Manual page command accepts <code>--gzip</code> option, e.g. <code>mdt man --gzip mdt.1.md</code>.
+ * Manual page command accepts <code>--gzip</code> and <code>--set-version</code> options, e.g.
+ * <code>mdt man --gzip --set-version 1.2.0 mdt.1.md</code>.
  * Legacy <code>--docx</code> and <code>--xlsx</code> command options are still accepted.
  */
 final class Arguments {
@@ -28,7 +29,7 @@ final class Arguments {
 		DOCX("docx", true, false, arguments -> new DocxGenerator(arguments.languages)), //
 		XLSX("xlsx", true, false, arguments -> new XlsxGenerator(arguments.languages)), //
 		TRANSLATE("translate", true, true, arguments -> new Translator(arguments.languages, arguments.file)), //
-		MAN("man", false, true, arguments -> new ManGenerator(arguments.file, arguments.gzip));
+		MAN("man", false, true, arguments -> new ManGenerator(arguments.file, arguments.gzip, arguments.manualVersion));
 
 		final String name;
 		/** Command works on translation languages, so it accepts --language option. */
@@ -93,12 +94,14 @@ final class Arguments {
 	final List<String> languages;
 	/** Manual page command: write gzipped manual pages, e.g. mdt.1.gz instead of mdt.1. */
 	final boolean gzip;
+	/** Manual page command: value replacing @VERSION@ tokens from manual sources, null to leave them unchanged. */
+	final String manualVersion;
 	final boolean help;
 	final boolean version;
 	final boolean verbose;
 	final boolean quiet;
 
-	private Arguments(Command command, File documentDir, File file, boolean recursive, boolean clean, List<String> languages, boolean gzip,
+	private Arguments(Command command, File documentDir, File file, boolean recursive, boolean clean, List<String> languages, boolean gzip, String manualVersion,
 			boolean help, boolean version, boolean verbose, boolean quiet) {
 		this.command = command;
 		this.documentDir = documentDir;
@@ -107,6 +110,7 @@ final class Arguments {
 		this.clean = clean;
 		this.languages = languages;
 		this.gzip = gzip;
+		this.manualVersion = manualVersion;
 		this.help = help;
 		this.version = version;
 		this.verbose = verbose;
@@ -120,6 +124,7 @@ final class Arguments {
 		boolean clean = false;
 		List<String> languages = new ArrayList<>();
 		boolean gzip = false;
+		String manualVersion = null;
 		boolean help = false;
 		boolean version = false;
 		boolean verbose = false;
@@ -130,6 +135,10 @@ final class Arguments {
 			// --languages is an alias, matching languages project property name
 			if (arg.startsWith("--language=") || arg.startsWith("--languages=")) {
 				addLanguages(languages, arg.substring(arg.indexOf('=') + 1));
+				continue;
+			}
+			if (arg.startsWith("--set-version=")) {
+				manualVersion = manualVersion(arg.substring(arg.indexOf('=') + 1));
 				continue;
 			}
 			switch (arg) {
@@ -151,6 +160,13 @@ final class Arguments {
 
 				case "--gzip":
 					gzip = true;
+					continue;
+
+				case "--set-version":
+					if (i + 1 == args.length) {
+						throw new UsageException("option " + arg + " requires a value, e.g. " + arg + " 1.0.0");
+					}
+					manualVersion = manualVersion(args[++i]);
 					continue;
 
 				case "-h":
@@ -202,7 +218,7 @@ final class Arguments {
 			throw new UsageException("options --verbose and --quiet cannot be used together");
 		}
 		if (help || version) {
-			return new Arguments(command, null, null, recursive, clean, languages, gzip, help, version, verbose, quiet);
+			return new Arguments(command, null, null, recursive, clean, languages, gzip, manualVersion, help, version, verbose, quiet);
 		}
 		if (command == null) {
 			throw new UsageException("missing command");
@@ -212,6 +228,9 @@ final class Arguments {
 		}
 		if (gzip && command != Command.MAN) {
 			throw new UsageException("option --gzip is not supported by " + command.name + " command");
+		}
+		if (manualVersion != null && command != Command.MAN) {
+			throw new UsageException("option --set-version is not supported by " + command.name + " command");
 		}
 
 		File directory = new File(documentDir != null ? documentDir : ".");
@@ -228,7 +247,7 @@ final class Arguments {
 		if (!directory.isDirectory()) {
 			throw new UsageException("working directory not found '" + directory + "'");
 		}
-		return new Arguments(command, directory, file, recursive, clean, List.copyOf(languages), gzip, false, false, verbose, quiet);
+		return new Arguments(command, directory, file, recursive, clean, List.copyOf(languages), gzip, manualVersion, false, false, verbose, quiet);
 	}
 
 	/**
@@ -256,6 +275,13 @@ final class Arguments {
 				languages.add(language);
 			}
 		}
+	}
+
+	private static String manualVersion(String value) throws UsageException {
+		if (value.isBlank()) {
+			throw new UsageException("invalid version '" + value + "'");
+		}
+		return value.strip();
 	}
 
 	private static Command command(Command current, Command command) throws UsageException {

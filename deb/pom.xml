@@ -30,31 +30,8 @@
 
 	<build>
 		<plugins>
-			<!-- manual page source is Markdown, filtered with project version, then converted to gzipped groff -->
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-antrun-plugin</artifactId>
-				<version>3.1.0</version>
-				<executions>
-					<execution>
-						<id>man-page-source</id>
-						<phase>prepare-package</phase>
-						<goals>
-							<goal>run</goal>
-						</goals>
-						<configuration>
-							<target>
-								<copy file="${project.basedir}/src/deb/man/mdt.1.md" todir="${project.build.directory}/man" overwrite="true">
-									<filterset>
-										<filter token="VERSION" value="${project.version}"/>
-									</filterset>
-								</copy>
-							</target>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<!-- Debian manual pages are gzipped and jdeb does not compress; converter gzips since target ends with .gz -->
+			<!-- manual page from Markdown source, with project version; Debian manual pages are gzipped and jdeb does not
+				compress, so converter gzips since target ends with .gz -->
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>exec-maven-plugin</artifactId>
@@ -69,8 +46,9 @@
 						<configuration>
 							<mainClass>com.jslib.md.man.ManGenerator</mainClass>
 							<arguments>
-								<argument>${project.build.directory}/man/mdt.1.md</argument>
+								<argument>${project.basedir}/src/deb/man/mdt.1.md</argument>
 								<argument>${project.build.directory}/man/mdt.1.gz</argument>
+								<argument>${project.version}</argument>
 							</arguments>
 						</configuration>
 					</execution>

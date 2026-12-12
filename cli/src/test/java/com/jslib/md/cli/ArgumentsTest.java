@@ -315,6 +315,27 @@ public class ArgumentsTest {
 	}
 
 	@Test
+	public void GivenManCommandWithSetVersion_WhenParse_ThenManualVersion() throws Exception {
+		// WHEN
+		Arguments separateValue = Arguments.parse("man", "--set-version", "1.2.0", dir.getPath());
+		Arguments equalValue = Arguments.parse("man", "--set-version=1.2.0", dir.getPath());
+		Arguments noOption = Arguments.parse("man", dir.getPath());
+
+		// THEN
+		assertThat(separateValue.manualVersion, equalTo("1.2.0"));
+		assertThat(equalValue.manualVersion, equalTo("1.2.0"));
+		assertThat(noOption.manualVersion, nullValue());
+	}
+
+	@Test
+	public void GivenSetVersionWithOtherCommandOrNoValue_WhenParse_ThenUsageException() {
+		UsageException otherCommand = assertThrows(UsageException.class, () -> Arguments.parse("docx", "--set-version", "1.2.0", dir.getPath()));
+		UsageException noValue = assertThrows(UsageException.class, () -> Arguments.parse("man", "--set-version"));
+		assertThat(otherCommand.getMessage(), equalTo("option --set-version is not supported by docx command"));
+		assertThat(noValue.getMessage(), equalTo("option --set-version requires a value, e.g. --set-version 1.0.0"));
+	}
+
+	@Test
 	public void GivenGzipWithOtherCommand_WhenParse_ThenUsageException() {
 		UsageException exception = assertThrows(UsageException.class, () -> Arguments.parse("docx", "--gzip", dir.getPath()));
 		assertThat(exception.getMessage(), equalTo("option --gzip is not supported by docx command"));
