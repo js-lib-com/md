@@ -1,6 +1,6 @@
 # MDT(1) — User Commands
 
-mdt @VERSION@
+mdt
 
 ## NAME
 
@@ -52,7 +52,7 @@ A command works on a document directory, by default the current directory. With 
 : man command only: write gzipped manual pages, e.g. `mdt.1.gz`.
 
 **--set-version** *version*
-: man command only: replace \@VERSION@ tokens from manual sources with *version*, e.g. `1.2.0`; without this option, tokens are left as they are. Write \\\@VERSION@ for a literal token.
+: man command only: append *version* to page footer, e.g. footer `mdt` and version `1.2.0` give `mdt 1.2.0`; without footer paragraph, footer is the version alone.
 
 **-h**, **--help**
 : Show help; use **mdt** *command* **--help** for command help, including project properties.

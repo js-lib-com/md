@@ -6,7 +6,7 @@ only that file is converted; given a directory, every manual source in it.
 
 Markdown source layout:
   # NAME(SECTION) - Manual     Title, e.g. '# MDT(1) — User Commands'
-  footer paragraph             Optional, after title, e.g. 'mdt @VERSION@'
+  footer paragraph             Optional, after title, e.g. 'mdt'
   ## SECTION                   Section, e.g. '## SYNOPSIS'; ### for subsection
   **term**                     Tagged paragraph, e.g. option and its
   : description                description
@@ -19,10 +19,9 @@ Options:
   --gzip         Write gzipped manual pages, e.g. mdt.1.gz, as installed under
                  /usr/share/man
   --set-version <version>
-                 Replace @VERSION@ tokens from sources with version, e.g.
-                 'mdt man --set-version 1.2.0 mdt.1.md'; without this option,
-                 tokens are left as they are; write \@VERSION@ for a
-                 literal token
+                 Append version to page footer, e.g. footer 'mdt' and
+                 'mdt man --set-version 1.2.0 mdt.1.md' give 'mdt 1.2.0';
+                 without footer paragraph, footer is the version alone
   --recursive    Run on every document directory found under working
                  directory; files of working directory itself are ignored
   --clean        Delete generated manual pages, plain and gzipped, instead of

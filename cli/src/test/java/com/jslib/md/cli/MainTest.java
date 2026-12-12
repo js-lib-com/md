@@ -380,9 +380,9 @@ public class MainTest {
 	}
 
 	@Test
-	public void GivenVersionToken_WhenRunManWithSetVersion_ThenReplaceToken() throws IOException {
+	public void GivenSetVersion_WhenRunMan_ThenAppendVersionToFooter() throws IOException {
 		// GIVEN
-		Files.writeString(new File(dir, "tool.1.md").toPath(), "# TOOL(1) — User Commands\n\ntool @VERSION@\n\n## NAME\n\ntool — a tool\n");
+		Files.writeString(new File(dir, "tool.1.md").toPath(), "# TOOL(1) — User Commands\n\ntool\n\n## NAME\n\ntool — a tool\n");
 
 		// WHEN
 		int exitCode = run("man", "--set-version", "1.2.0", dir.getPath());

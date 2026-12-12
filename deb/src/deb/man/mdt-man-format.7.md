@@ -1,6 +1,6 @@
 # MDT-MAN-FORMAT(7) — Miscellaneous Information Manual
 
-mdt @VERSION@
+mdt
 
 ## NAME
 
@@ -44,7 +44,7 @@ The page starts with exactly one first level heading, `# NAME(SECTION) — Manua
 
 ### Footer
 
-A paragraph placed directly after the title is not page text: it is the footer source, shown in the bottom left corner, usually program name and version, e.g. mdt \@VERSION@. **mdt man --set-version** *version* replaces \@VERSION@ tokens with *version*; without this option, tokens are left as they are. Write \\\@VERSION@ for a token that must never be replaced. Tokens are replaced in code blocks and code spans too, where the backslash escape does not work.
+A paragraph placed directly after the title is not page text: it is the footer source, shown in the bottom left corner, usually the program or package name, e.g. `mdt`. **mdt man --set-version** *version* appends *version* to it, e.g. `mdt 1.2.0`, so that the version is not written in source; without footer paragraph, the footer is the version alone. Without this option, the footer is the paragraph as written.
 
 For no footer, the title must be followed by a heading; any paragraph in that position is taken as footer.
 
@@ -134,7 +134,7 @@ A complete manual page source, `greet.1.md`, for a small command:
 ```
 # GREET(1) — User Commands
 
-greet 1.0.0
+greet
 
 ## NAME
 
@@ -177,8 +177,8 @@ current user if none is given.
 
 Convert, view and check it:
 
-**mdt man greet.1.md**
-: Write `greet.1` beside the source.
+**mdt man --set-version 1.0.0 greet.1.md**
+: Write `greet.1` beside the source, with footer `greet 1.0.0`.
 
 **man ./greet.1**
 : View the generated page.

@@ -181,24 +181,31 @@ public class ManGeneratorTest {
 	}
 
 	@Test
-	public void GivenVersion_WhenGenerate_ThenReplaceVersionTokens() throws IOException {
+	public void GivenVersion_WhenGenerate_ThenAppendVersionToFooter() throws IOException {
 		// GIVEN
 		Path dir = Files.createTempDirectory("ManGeneratorTest");
 		Path source = dir.resolve("test.1.md");
 		Path target = dir.resolve("test.1");
-		Files.writeString(source, "# TEST(1)\n\ntest @VERSION@\n\n## NAME\n\ntest - version @VERSION@ \\@VERSION@\n", UTF_8);
+		// text looking like a version token is not special
+		Files.writeString(source, "# TEST(1)\n\ntest\n\n## NAME\n\ntest - version @VERSION@\n", UTF_8);
 
 		try {
 			// WHEN
 			ManGenerator.main(source.toString(), target.toString(), "1.2.0");
 
 			// THEN
-			assertThat(Files.readString(target, UTF_8), equalTo(".TH TEST 1 \"\" \"test 1.2.0\" \"\"\n.SH NAME\ntest \\- version 1.2.0 @VERSION@\n"));
+			assertThat(Files.readString(target, UTF_8), equalTo(".TH TEST 1 \"\" \"test 1.2.0\" \"\"\n.SH NAME\ntest \\- version @VERSION@\n"));
 		} finally {
 			Files.deleteIfExists(target);
 			Files.deleteIfExists(source);
 			Files.deleteIfExists(dir);
 		}
+	}
+
+	@Test
+	public void GivenVersionAndNoFooter_WhenConvert_ThenVersionIsFooter() {
+		String groff = new ManGenerator(null, false, "1.2.0").convert("# TEST(1)\n\n## NAME\n");
+		assertThat(groff, equalTo(".TH TEST 1 \"\" 1.2.0 \"\"\n.SH NAME\n"));
 	}
 
 	@Test

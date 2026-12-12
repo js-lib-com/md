@@ -9,7 +9,7 @@ mdt xlsx [working-dir]         generate Excel workbooks from Markdown tables, on
 mdt translate [working-dir]    translate document sources
 mdt translate <file>           translate a single source file, e.g. chapters/01-intro.md
 mdt man [--gzip] [dir|file]    generate Linux manual pages from Markdown, e.g. mdt.1.md to mdt.1 or mdt.1.gz;
-                               --set-version <version> replaces @VERSION@ tokens from sources
+                               --set-version <version> appends version to page footer
 mdt <command> --help           command help, including project properties
 mdt update                     translate then generate Word documents, recursively, from current directory
 ```

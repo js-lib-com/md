@@ -9,7 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.Deflater;
@@ -42,22 +41,18 @@ import com.jslib.md.NaturalOrder;
  * file named <code>name.section.md</code>, e.g. <code>mdt.1.md</code>, to a groff file beside it, with Markdown
  * extension removed, e.g. <code>mdt.1</code>, or with <code>.gz</code> extension, e.g. <code>mdt.1.gz</code>.
  * <p>
- * If a version is given, <code>@VERSION@</code> tokens from Markdown source are replaced by it, e.g. in footer
- * paragraph <code>mdt @VERSION@</code>; otherwise tokens are left as they are. A token escaped with backslash, e.g.
- * <code>\@VERSION@</code>, is never replaced, and Markdown renders it as <code>@VERSION@</code>.
+ * If a version is given, it is appended to the footer, e.g. footer paragraph <code>mdt</code> and version
+ * <code>1.2.0</code> give <code>mdt 1.2.0</code>; without footer paragraph, the footer is the version alone.
  */
 public class ManGenerator implements CommandHandler {
 	private static final Logger log = LoggerFactory.getLogger(ManGenerator.class);
 
 	/** Manual source file name: name, section number with optional suffix, e.g. 3p, and Markdown extension. */
-	/** Version token, not preceded by backslash, Markdown escape for a literal token. */
-	private static final Pattern VERSION_TOKEN = Pattern.compile("(?<!\\\\)@VERSION@");
-
 	private static final Pattern SOURCE = Pattern.compile(".+\\.[1-9][a-z0-9]*\\.md");
 
 	/**
 	 * Command line entry point: <code>ManGenerator source.md target [version]</code>. Target is gzipped if its name
-	 * ends with <code>.gz</code>, e.g. <code>mdt.1.gz</code>; optional version replaces <code>@VERSION@</code> tokens.
+	 * ends with <code>.gz</code>, e.g. <code>mdt.1.gz</code>; optional version is appended to footer.
 	 */
 	public static void main(String... args) throws IOException {
 		if (args.length != 2 && args.length != 3) {
@@ -70,7 +65,7 @@ public class ManGenerator implements CommandHandler {
 	/** Manual source file to convert; if null, all manual sources from document directory. */
 	private final File file;
 	private final boolean gzip;
-	/** Value for @VERSION@ tokens, null to leave tokens unchanged. */
+	/** Version appended to footer, null for footer as written. */
 	private final String version;
 
 	/** Converter, for {@link #convert(String)} and {@link #generate(Path, Path)} use. */
@@ -80,7 +75,7 @@ public class ManGenerator implements CommandHandler {
 
 	/**
 	 * Command handler converting given file, or all manual sources if null, to groff, gzipped if requested, with
-	 * <code>@VERSION@</code> tokens replaced by version, if not null.
+	 * version appended to footer, if not null.
 	 */
 	public ManGenerator(File file, boolean gzip, String version) {
 		this.file = file;
@@ -135,9 +130,6 @@ public class ManGenerator implements CommandHandler {
 	/** Convert Markdown source file to groff target file, gzipped with the best compression if target ends with .gz. */
 	public void generate(Path source, Path target) throws IOException {
 		String markdown = Files.readString(source, UTF_8);
-		if (version != null) {
-			markdown = VERSION_TOKEN.matcher(markdown).replaceAll(Matcher.quoteReplacement(version));
-		}
 		String groff = convert(markdown);
 		Path parent = target.toAbsolutePath().getParent();
 		if (parent != null) {
@@ -148,10 +140,10 @@ public class ManGenerator implements CommandHandler {
 		}
 	}
 
-	/** Convert Markdown manual page to groff man source. */
+	/** Convert Markdown manual page to groff man source, with version appended to footer, if not null. */
 	public String convert(String markdown) {
 		Node document = parser.parse(markdown);
-		ManVisitor visitor = new ManVisitor();
+		ManVisitor visitor = new ManVisitor(version);
 		document.accept(visitor);
 		return visitor.groff();
 	}

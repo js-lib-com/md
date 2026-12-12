@@ -93,7 +93,7 @@ final class Arguments {
 	final List<String> languages;
 	/** Manual page command: write gzipped manual pages, e.g. mdt.1.gz instead of mdt.1. */
 	final boolean gzip;
-	/** Manual page command: value replacing @VERSION@ tokens from manual sources, null to leave them unchanged. */
+	/** Manual page command: version appended to page footer, null for footer as written. */
 	final String manualVersion;
 	final boolean help;
 	final boolean version;

@@ -59,6 +59,8 @@ class ManVisitor extends CustomVisitor {
 	/** Bold italic, there is no macro for it so it is always written with font escape. */
 	private static final char BOLD_ITALIC = 'X';
 
+	/** Version appended to footer, null for footer as written. */
+	private final String version;
 	private final StringBuilder out = new StringBuilder();
 	/** A block macro was just written, e.g. section heading or list item, and next paragraph does not need its own. */
 	private boolean blockStart = true;
@@ -72,6 +74,10 @@ class ManVisitor extends CustomVisitor {
 	private final List<Run> runs = new ArrayList<>();
 	/** Indentation of nested lists items, innermost on top. */
 	private final Deque<Integer> listIndents = new ArrayDeque<>();
+
+	ManVisitor(String version) {
+		this.version = version;
+	}
 
 	/** Generated groff source; if there are tables, it starts with tbl preprocessor hint, used by man command. */
 	String groff() {
@@ -94,6 +100,9 @@ class ManVisitor extends CustomVisitor {
 			if (heading.getNext() instanceof Paragraph) {
 				footer = (Paragraph) heading.getNext();
 				source = PlainText.of(footer);
+			}
+			if (version != null) {
+				source = source.isEmpty() ? version : source + " " + version;
 			}
 			String manual = matcher.group(3) != null ? matcher.group(3) : "";
 			line(".TH " + quote(escapeArgument(matcher.group(1), false)) + " " + matcher.group(2) + " \"\" " + quote(escapeArgument(source, false)) + " "
