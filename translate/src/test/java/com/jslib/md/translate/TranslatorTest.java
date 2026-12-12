@@ -27,7 +27,7 @@ public class TranslatorTest {
 	public void GivenRequestedLanguage_WhenExecute_ThenTranslateOnlyToRequestedLanguage() throws Exception {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
-		Files.writeString(documentDir.resolve("document.properties"), "languages=ro, de\n");
+		Files.writeString(documentDir.resolve("document.properties"), "language=ro, de\n");
 		Files.writeString(documentDir.resolve("document.md"), "# Intro\n");
 		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
 		Translator translator = new Translator((prompt, temperature) -> {
@@ -53,7 +53,7 @@ public class TranslatorTest {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
 		Files.createDirectory(documentDir.resolve("chapters"));
-		Files.writeString(documentDir.resolve("document.properties"), "source.dir=chapters\nlanguages=ro\ndocument.title=Manual\n");
+		Files.writeString(documentDir.resolve("document.properties"), "source.dir=chapters\nlanguage=ro\ndocument.title=Manual\n");
 		Files.writeString(documentDir.resolve("chapters/01-intro.md"), "# Intro\n");
 		Files.writeString(documentDir.resolve("chapters/02-usage.md"), "# Usage\n");
 		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
@@ -80,7 +80,7 @@ public class TranslatorTest {
 	public void GivenSourceFile_WhenClean_ThenDeleteOnlyThatFileTranslations() throws Exception {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
-		Files.writeString(documentDir.resolve("document.properties"), "languages=ro, de\n");
+		Files.writeString(documentDir.resolve("document.properties"), "language=ro, de\n");
 		for (String file : new String[] { "01-intro.md", "01-intro_ro.md", "01-intro_de.md", "02-usage.md", "02-usage_ro.md" }) {
 			Files.writeString(documentDir.resolve(file), "content");
 		}
@@ -103,7 +103,7 @@ public class TranslatorTest {
 	public void GivenTranslationOrUnsupportedSourceFile_WhenExecute_ThenThrow() throws Exception {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
-		Files.writeString(documentDir.resolve("document.properties"), "languages=ro\n");
+		Files.writeString(documentDir.resolve("document.properties"), "language=ro\n");
 		Files.writeString(documentDir.resolve("01-intro_ro.md"), "# Intro\n");
 		Files.writeString(documentDir.resolve("image.png"), "png");
 		CompletionClient client = (prompt, temperature) -> prompt;
@@ -126,7 +126,7 @@ public class TranslatorTest {
 	public void GivenOnlyProjectProperties_WhenExecute_ThenSkipDocumentPropertiesAndDeleteStaleTranslation() throws Exception {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
-		Files.writeString(documentDir.resolve("document.properties"), "# settings\nlanguages=ro\n");
+		Files.writeString(documentDir.resolve("document.properties"), "# settings\nlanguage=ro\n");
 		Files.writeString(documentDir.resolve("document.md"), "# Intro\n");
 		Files.writeString(documentDir.resolve("document_ro.properties"), "document.title=Vechi\n");
 		List<String> prompts = Collections.synchronizedList(new ArrayList<>());
@@ -153,7 +153,7 @@ public class TranslatorTest {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
 		Files.createDirectory(documentDir.resolve("chapters"));
-		Files.writeString(documentDir.resolve("document.properties"), "source.dir=chapters\nlanguages=ro, de\ndocument.title=Manual\n");
+		Files.writeString(documentDir.resolve("document.properties"), "source.dir=chapters\nlanguage=ro, de\ndocument.title=Manual\n");
 		Files.writeString(documentDir.resolve("chapters/01-intro.md"), "# Intro\n");
 		Files.writeString(documentDir.resolve("chapters/01-intro_ro.md"), "# Old\n");
 		makeOlder(documentDir.resolve("chapters/01-intro_ro.md"));
@@ -172,7 +172,7 @@ public class TranslatorTest {
 		assertThat(prompts.get(0), containsString("markdown text to Romanian"));
 		assertThat(prompts.get(3), containsString("Java properties text to German"));
 		// project properties are not translated
-		assertThat(prompts.get(3), not(containsString("languages")));
+		assertThat(prompts.get(3), not(containsString("language=")));
 		assertThat(Files.readString(documentDir.resolve("document_de.properties")), equalTo("document.title=Manual\n"));
 		for (String file : new String[] { "chapters/01-intro_ro.md", "chapters/01-intro_de.md", "document_ro.properties", "document_de.properties" }) {
 			assertThat(file, Files.isRegularFile(documentDir.resolve(file)), equalTo(true));
@@ -187,7 +187,7 @@ public class TranslatorTest {
 	public void GivenLanguageWithoutSourceDirAndExistingTranslation_WhenExecute_ThenTranslateOnlyEnglishSources() throws Exception {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
-		Files.writeString(documentDir.resolve("document.properties"), "languages=ro\n");
+		Files.writeString(documentDir.resolve("document.properties"), "language=ro\n");
 		Files.writeString(documentDir.resolve("01-intro.md"), "# Intro\n");
 		Files.writeString(documentDir.resolve("01-intro_ro.md"), "# Old\n");
 		makeOlder(documentDir.resolve("01-intro_ro.md"));
@@ -214,7 +214,7 @@ public class TranslatorTest {
 	public void GivenUpToDateAndStaleTranslations_WhenExecute_ThenTranslateOnlyMissingOrStale() throws Exception {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
-		Files.writeString(documentDir.resolve("document.properties"), "languages=ro, de\n");
+		Files.writeString(documentDir.resolve("document.properties"), "language=ro, de\n");
 		Files.writeString(documentDir.resolve("01-intro.md"), "# Intro\n");
 		Files.writeString(documentDir.resolve("02-usage.md"), "# Usage\n");
 		// up to date: written after source
@@ -247,7 +247,7 @@ public class TranslatorTest {
 	public void GivenUpToDateSourceFile_WhenExecute_ThenTranslateNothingAndDoNotThrow() throws Exception {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
-		Files.writeString(documentDir.resolve("document.properties"), "languages=ro\n");
+		Files.writeString(documentDir.resolve("document.properties"), "language=ro\n");
 		Files.writeString(documentDir.resolve("01-intro.md"), "# Intro\n");
 		Files.writeString(documentDir.resolve("01-intro_ro.md"), "# Introducere\n");
 		Translator translator = new Translator((prompt, temperature) -> {
@@ -285,14 +285,14 @@ public class TranslatorTest {
 	public void GivenEmptyLanguages_WhenExecute_ThenThrow() throws Exception {
 		// GIVEN
 		Path documentDir = Files.createTempDirectory("TranslatorTest");
-		Files.writeString(documentDir.resolve("document.properties"), "languages=\n");
+		Files.writeString(documentDir.resolve("document.properties"), "language=\n");
 		Translator translator = new Translator((prompt, temperature) -> prompt, 1);
 
 		// WHEN
 		IllegalArgumentException exception = org.junit.Assert.assertThrows(IllegalArgumentException.class, () -> translator.execute(documentDir.toFile()));
 
 		// THEN
-		assertThat(exception.getMessage(), containsString("languages"));
+		assertThat(exception.getMessage(), containsString("language=ro"));
 		try (Stream<Path> paths = Files.walk(documentDir)) {
 			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
 		}

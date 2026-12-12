@@ -30,7 +30,7 @@ import com.jslib.md.DocumentSources;
 import com.jslib.md.ProjectProperties;
 
 /**
- * Translate document sources from English to every language from <code>languages</code> project property, using an OpenAI compatible chat completions API; see {@link TranslatorSettings} for service settings.
+ * Translate document sources from English to every language from <code>language</code> project property, using an OpenAI compatible chat completions API; see {@link TranslatorSettings} for service settings.
  * Translated files are written beside sources, with language suffix, e.g. <code>document_ro.md</code>. If a source file
  * is given, only that file is translated, to the languages of its document directory.
  */
@@ -214,7 +214,7 @@ public class Translator implements CommandHandler {
 	private List<String> languages(ProjectProperties projectProperties) {
 		List<String> languages = projectProperties.languages(requestedLanguages);
 		if (languages.isEmpty()) {
-			throw new IllegalArgumentException("No languages to translate to. Set languages property, e.g. languages=ro, in document.properties or in installation conf/defaults.properties.");
+			throw new IllegalArgumentException("No languages to translate to. Set language property, e.g. language=ro, in document.properties or in installation conf/defaults.properties.");
 		}
 		return languages;
 	}

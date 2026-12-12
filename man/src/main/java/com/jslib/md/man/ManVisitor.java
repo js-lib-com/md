@@ -516,7 +516,7 @@ class ManVisitor extends CustomVisitor {
 	/**
 	 * Line for a word group: single font macro, e.g. <code>.B mdt</code>, alternating fonts macro, e.g.
 	 * <code>.BR \-h ", " \-\-help</code>, with a third font embedded in roman arguments, if any, e.g.
-	 * <code>.BR \-\-languages " \fIlang\fR[,\fIlang\fR...]"</code>, or, if no macro fits, text with font escapes.
+	 * <code>.BR \-\-language " \fIlang\fR[,\fIlang\fR...]"</code>, or, if no macro fits, text with font escapes.
 	 */
 	private static String fontLine(List<Run> group) {
 		char first = group.get(0).font;

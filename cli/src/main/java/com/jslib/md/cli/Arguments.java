@@ -16,8 +16,7 @@ import com.jslib.md.xlsx.XlsxGenerator;
 /**
  * Command line arguments: <code>mdt &lt;command&gt; [options] [working-dir]</code>; translate command also accepts a
  * source file instead of working directory, e.g. <code>mdt translate docs/01-intro.md</code>. Options may appear anywhere; option
- * values are given as next argument, e.g. <code>--language ro</code>, or after equal sign, e.g. <code>--language=ro</code>;
- * <code>--languages</code> is an alias of <code>--language</code>.
+ * values are given as next argument, e.g. <code>--language ro</code>, or after equal sign, e.g. <code>--language=ro</code>.
  * Manual page command accepts <code>--gzip</code> and <code>--set-version</code> options, e.g.
  * <code>mdt man --gzip --set-version 1.2.0 mdt.1.md</code>.
  * Legacy <code>--docx</code> and <code>--xlsx</code> command options are still accepted.
@@ -132,8 +131,7 @@ final class Arguments {
 
 		for (int i = 0; i < args.length; ++i) {
 			String arg = args[i];
-			// --languages is an alias, matching languages project property name
-			if (arg.startsWith("--language=") || arg.startsWith("--languages=")) {
+			if (arg.startsWith("--language=")) {
 				addLanguages(languages, arg.substring(arg.indexOf('=') + 1));
 				continue;
 			}
@@ -151,7 +149,6 @@ final class Arguments {
 					continue;
 
 				case "--language":
-				case "--languages":
 					if (i + 1 == args.length) {
 						throw new UsageException("option " + arg + " requires a value, e.g. " + arg + " ro");
 					}

@@ -51,7 +51,7 @@ public class ProjectPropertiesTest {
 	@Test
 	public void GivenTranslatedDocumentProperties_WhenLoad_ThenIgnoreTranslation() throws IOException {
 		// GIVEN
-		write("document.properties", "languages=ro\n");
+		write("document.properties", "language=ro\n");
 		write("document_ro.properties", "file.name=manual\n");
 
 		// WHEN
@@ -65,7 +65,7 @@ public class ProjectPropertiesTest {
 	@Test
 	public void GivenLegacyProjectProperties_WhenLoad_ThenWarnAndIgnoreIt() throws IOException {
 		// GIVEN
-		write("project.properties", "file.name=manual\nlanguages=ro\n");
+		write("project.properties", "file.name=manual\nlanguage=ro\n");
 		ByteArrayOutputStream err = new ByteArrayOutputStream();
 		PrintStream systemErr = System.err;
 
@@ -107,7 +107,7 @@ public class ProjectPropertiesTest {
 	@Test
 	public void GivenProjectAndDocumentProperties_WhenStrip_ThenKeepDocumentPropertiesAndComments() {
 		// GIVEN
-		String text = "# Manual\ndocument.title=Manual\nlanguages=ro, de\nsource.files=01-intro.md, \\\n  02-usage.md\n\n  file.name : manual\ndocument.author=Team\n";
+		String text = "# Manual\ndocument.title=Manual\nlanguage=ro, de\nsource.files=01-intro.md, \\\n  02-usage.md\n\n  file.name : manual\ndocument.author=Team\n";
 
 		// WHEN
 		String stripped = ProjectProperties.strip(text);

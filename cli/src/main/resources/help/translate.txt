@@ -1,14 +1,14 @@
 Usage: mdt translate [options] [working-dir | file]
 
-Translate document sources from English to every language from the languages
-project property, e.g. languages=ro, using an OpenAI compatible chat
+Translate document sources from English to every language from the language
+project property, e.g. language=ro, using an OpenAI compatible chat
 completions API, e.g. a llama.cpp server. Sources are
 document.md, or chapter files from source.files or source.dir, revisions.md
 and document.properties; translations are written beside sources with
 language suffix, e.g. document_ro.md. A file is written only if fully translated.
 A source is translated only if its translation does not exist or the source was
 modified after the translation was written; use --clean first to force translation.
-Project properties, e.g. source.dir or languages, are left out of
+Project properties, e.g. source.dir or language, are left out of
 document.properties translations.
 
 Given a file instead of working directory, e.g. 'mdt translate chapters/01-intro.md',
@@ -31,9 +31,9 @@ Options:
                  directory; files of working directory itself are ignored
   --clean        Delete translations instead of translating; English sources
                  are never deleted
-  --language, --languages <lang>[,<lang>...]
+  --language <lang>[,<lang>...]
                  Only these languages, e.g. ro; languages must be in
-                 languages project property
+                 language project property
   -h, --help     Show this help
   -v, --verbose  Show debug messages and error stack traces
   -q, --quiet    Show errors only

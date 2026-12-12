@@ -210,25 +210,18 @@ public class ArgumentsTest {
 	}
 
 	@Test
-	public void GivenLanguagesAlias_WhenParse_ThenCollectLanguages() throws UsageException {
+	public void GivenLanguagesOption_WhenParse_ThenThrowUnknownOption() {
 		// GIVEN
-		String[] separateValue = { "docx", "--languages", "ro,de", dir.getPath() };
+		String[] separateValue = { "docx", "--languages", "ro" };
 		String[] equalSignValue = { "--languages=ro", "translate" };
-		String[] mixedOptions = { "xlsx", "--language", "ro", "--languages=de" };
-		String[] missingValue = { "docx", "--languages" };
 
 		// WHEN
-		Arguments separateValueArguments = Arguments.parse(separateValue);
-		Arguments equalSignValueArguments = Arguments.parse(equalSignValue);
-		Arguments mixedOptionsArguments = Arguments.parse(mixedOptions);
-		UsageException missingValueException = assertThrows(UsageException.class, () -> Arguments.parse(missingValue));
+		UsageException separateValueException = assertThrows(UsageException.class, () -> Arguments.parse(separateValue));
+		UsageException equalSignValueException = assertThrows(UsageException.class, () -> Arguments.parse(equalSignValue));
 
 		// THEN
-		assertThat(separateValueArguments.languages, contains("ro", "de"));
-		assertThat(separateValueArguments.documentDir, equalTo(dir));
-		assertThat(equalSignValueArguments.languages, contains("ro"));
-		assertThat(mixedOptionsArguments.languages, contains("ro", "de"));
-		assertThat(missingValueException.getMessage(), equalTo("option --languages requires a value, e.g. --languages ro"));
+		assertThat(separateValueException.getMessage(), equalTo("unknown option '--languages'"));
+		assertThat(equalSignValueException.getMessage(), equalTo("unknown option '--languages=ro'"));
 	}
 
 	@Test

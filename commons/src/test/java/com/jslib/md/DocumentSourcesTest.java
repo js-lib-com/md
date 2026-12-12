@@ -157,7 +157,7 @@ public class DocumentSourcesTest {
 		// GIVEN
 		Properties properties = new Properties();
 		properties.setProperty("source.dir", ".");
-		properties.setProperty("languages", "ro, de");
+		properties.setProperty("language", "ro, de");
 		DocumentSources sources = new DocumentSources(sourceDir, new ProjectProperties(properties));
 
 		// WHEN
@@ -187,7 +187,7 @@ public class DocumentSourcesTest {
 		// GIVEN
 		Properties properties = new Properties();
 		properties.setProperty("source.files", "03-usage.md,01-intro.md");
-		properties.setProperty("languages", "ro, de");
+		properties.setProperty("language", "ro, de");
 		DocumentSources sources = new DocumentSources(sourceDir, new ProjectProperties(properties), "ro");
 
 		// WHEN
@@ -217,7 +217,7 @@ public class DocumentSourcesTest {
 		// GIVEN
 		Properties properties = new Properties();
 		properties.setProperty("source.files", "./03-usage.md, 01-intro.md");
-		properties.setProperty("languages", "ro, de");
+		properties.setProperty("language", "ro, de");
 		DocumentSources sources = new DocumentSources(sourceDir, new ProjectProperties(properties));
 		DocumentSources roSources = new DocumentSources(sourceDir, new ProjectProperties(properties), "ro");
 
@@ -248,7 +248,7 @@ public class DocumentSourcesTest {
 	public void GivenNoDocumentFile_WhenMarkdownSources_ThenMergeDocumentDirectoryFiles() throws IOException {
 		// GIVEN
 		Properties properties = new Properties();
-		properties.setProperty("languages", "ro, de");
+		properties.setProperty("language", "ro, de");
 		DocumentSources sources = new DocumentSources(sourceDir, new ProjectProperties(properties));
 		DocumentSources deSources = new DocumentSources(sourceDir, new ProjectProperties(properties), "de");
 

@@ -24,7 +24,7 @@ Project properties, in document.properties, not translated, with installation
 conf/defaults.properties as fallback:
   file.name               Generated file name, without extension; default document
   source.dir              Directory with markdown files; default document directory
-  languages               Comma separated languages, e.g. ro; one workbook per
+  language                Comma separated languages, e.g. ro; one workbook per
                           translated language; empty to disable installation default
   table.auto.fit          Compute columns width for minimal table height; default true
   table.column.min.width  Minimal column width, in percent, unless text is shorter; default 10
@@ -34,10 +34,10 @@ Options:
   --recursive    Run on every document directory found under working
                  directory; files of working directory itself are ignored
   --clean        Delete generated workbooks instead of generating them
-  --language, --languages <lang>[,<lang>...]
+  --language <lang>[,<lang>...]
                  Only workbooks of these translation languages, e.g. ro;
                  default language workbook is excluded; languages must be
-                 in languages project property
+                 in language project property
   -h, --help     Show this help
   -v, --verbose  Show debug messages and error stack traces
   -q, --quiet    Show errors only

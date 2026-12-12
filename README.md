@@ -36,7 +36,7 @@ Generators write OOXML directly; Apache POI is used only by tests, to read back 
 ```
 document-dir/
   document.properties    optional document properties, e.g. document.title, document.author, and project
-                         properties, e.g. file.name, source.dir, source.files, languages
+                         properties, e.g. file.name, source.dir, source.files, language
   revisions.md           optional revisions table
   document.md            document source, if neither source.dir nor source.files is set;
                          if missing, all *.md files are merged in natural file name order
@@ -66,8 +66,7 @@ untouched. Run `translate --clean` first to translate everything again.
 
 With `--language`, e.g. `mdt translate --language ro` or `mdt docx --clean --language ro,de`, `docx`, `xlsx` and
 `translate` work only on the listed translation languages; `docx` and `xlsx` skip the default language document. Listed languages must be in the
-`languages` project property, since it is needed to tell translations, e.g. `01-intro_ro.md`, apart from chapters.
-`--languages` is accepted as an alias of `--language`.
+`language` project property, since it is needed to tell translations, e.g. `01-intro_ro.md`, apart from chapters.
 
 `commons/src/main/java/com/jslib/md/DocumentSources.java` is the single place that resolves these files. See
 `mdt docx --help`, `mdt xlsx --help` and `mdt translate --help` for the properties every command uses.
@@ -93,7 +92,7 @@ Excel workbooks do not infer document properties: without author the workbook cr
 | `file.name`              | `document`                                                                       |
 | `source.dir`             | Not set: `document.md`, or all `*.md` files from document directory              |
 | `source.files`           | Not set: files merged in natural file name order, e.g. `2-x.md` before `10-x.md` |
-| `languages`              | None; documents and workbooks are generated only for translated languages        |
+| `language`               | None; documents and workbooks are generated only for translated languages        |
 | `table.auto.fit`         | `true`: columns width computed for minimal table height; set `false` to disable  |
 | `table.column.min.width` | 10, in percent; not applied to columns with shorter text, e.g. indices           |
 | `image.shadow`           | `false`                                                                          |
@@ -111,13 +110,13 @@ properties.
 `cli/src/dist/conf`, has only commented out samples; uncomment and edit them for an installation, e.g.:
 
 ```properties
-languages=ro
+language=ro
 OPENAI_BASE_URL=http://llm-server.example/v1
 ```
 
 Keys are project property names and translation settings environment variable names: `OPENAI_BASE_URL`,
 `OPENAI_API_KEY`, `OPENAI_MODEL`, `TRANSLATE_PARALLEL`. A project property set to empty value overrides its default,
-e.g. `languages=` disables translations. Built-in defaults, used without installation defaults, are neutral: no
+e.g. `language=` disables translations. Built-in defaults, used without installation defaults, are neutral: no
 translation languages and `http://localhost:8080/v1`, llama.cpp server on its default port. Keep installation specific
 values out of `cli/src/dist/conf` and edit them in the installed `conf/`, which `mvn install` never overwrites; see
 [Build](#build).

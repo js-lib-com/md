@@ -18,11 +18,11 @@ import org.slf4j.LoggerFactory;
  * {@link #strip(String)}. Properties are shared by all commands; a command ignores properties it does not use.
  * Properties set neither by document nor by installation have built-in default values, while invalid values are
  * rejected with {@link IllegalArgumentException}. A project property set to an empty value overrides installation
- * default, e.g. <code>languages=</code> disables translations.
+ * default, e.g. <code>language=</code> disables translations.
  */
 public final class ProjectProperties {
 	/** Project property names; other document properties are template variables. */
-	public static final Set<String> NAMES = Set.of("source.dir", "source.files", "languages", "file.name", "image.shadow", "link.enabled", "table.auto.fit",
+	public static final Set<String> NAMES = Set.of("source.dir", "source.files", "language", "file.name", "image.shadow", "link.enabled", "table.auto.fit",
 			"table.column.min.width", "xlsx.table.width");
 	/** Project properties file used before project properties were merged into document properties; no longer read. */
 	static final String LEGACY_PROPERTIES = "project.properties";
@@ -133,7 +133,7 @@ public final class ProjectProperties {
 	public ProjectProperties(Properties properties) {
 		this.sourceDir = properties.getProperty("source.dir");
 		this.sourceFiles = list(properties.getProperty("source.files"));
-		this.languages = list(properties.getProperty("languages"));
+		this.languages = list(properties.getProperty("language"));
 		this.fileName = properties.getProperty("file.name", "document");
 		this.imageShadow = Boolean.parseBoolean(properties.getProperty("image.shadow"));
 		this.linkEnabled = Boolean.parseBoolean(properties.getProperty("link.enabled"));
@@ -157,7 +157,7 @@ public final class ProjectProperties {
 		}
 		for (String language : requested) {
 			if (!languages.contains(language)) {
-				throw new IllegalArgumentException(String.format("Language %s is not in languages project property%s.", language,
+				throw new IllegalArgumentException(String.format("Language %s is not in language project property%s.", language,
 						languages.isEmpty() ? "" : ": " + String.join(", ", languages)));
 			}
 		}

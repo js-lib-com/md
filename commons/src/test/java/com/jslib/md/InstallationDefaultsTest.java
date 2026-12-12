@@ -43,13 +43,13 @@ public class InstallationDefaultsTest {
 	@Test
 	public void GivenUtf8Resource_WhenLoad_ThenReadProperties() {
 		// GIVEN
-		String content = "languages=ro\nOPENAI_BASE_URL=http://jarvis.local/v1\ncompany=Iași\n";
+		String content = "language=ro\nOPENAI_BASE_URL=http://jarvis.local/v1\ncompany=Iași\n";
 
 		// WHEN
 		Properties defaults = InstallationDefaults.load(new ByteArrayInputStream(content.getBytes(UTF_8)));
 
 		// THEN
-		assertThat(defaults.getProperty("languages"), equalTo("ro"));
+		assertThat(defaults.getProperty("language"), equalTo("ro"));
 		assertThat(defaults.getProperty("OPENAI_BASE_URL"), equalTo("http://jarvis.local/v1"));
 		assertThat(defaults.getProperty("company"), equalTo("Iași"));
 	}
@@ -63,7 +63,7 @@ public class InstallationDefaultsTest {
 	public void GivenDefaultsAndNoProjectProperties_WhenLoadProjectProperties_ThenUseDefaults() throws IOException {
 		// GIVEN
 		Properties defaults = new Properties();
-		defaults.setProperty("languages", "ro");
+		defaults.setProperty("language", "ro");
 		defaults.setProperty("table.auto.fit", "false");
 
 		// WHEN
@@ -79,9 +79,9 @@ public class InstallationDefaultsTest {
 	public void GivenDefaultsAndProjectProperties_WhenLoadProjectProperties_ThenProjectPropertiesWin() throws IOException {
 		// GIVEN
 		Properties defaults = new Properties();
-		defaults.setProperty("languages", "ro");
+		defaults.setProperty("language", "ro");
 		defaults.setProperty("file.name", "manual");
-		Files.writeString(new File(documentDir, "document.properties").toPath(), "languages=de, fr\n");
+		Files.writeString(new File(documentDir, "document.properties").toPath(), "language=de, fr\n");
 
 		// WHEN
 		ProjectProperties properties = ProjectProperties.load(documentDir, defaults);
@@ -89,15 +89,15 @@ public class InstallationDefaultsTest {
 		// THEN
 		assertThat(properties.languages, contains("de", "fr"));
 		assertThat(properties.fileName, equalTo("manual"));
-		assertThat(defaults.getProperty("languages"), equalTo("ro"));
+		assertThat(defaults.getProperty("language"), equalTo("ro"));
 	}
 
 	@Test
 	public void GivenEmptyProjectProperty_WhenLoadProjectProperties_ThenOverrideDefault() throws IOException {
 		// GIVEN
 		Properties defaults = new Properties();
-		defaults.setProperty("languages", "ro");
-		Files.writeString(new File(documentDir, "document.properties").toPath(), "languages=\n");
+		defaults.setProperty("language", "ro");
+		Files.writeString(new File(documentDir, "document.properties").toPath(), "language=\n");
 
 		// WHEN
 		ProjectProperties properties = ProjectProperties.load(documentDir, defaults);
