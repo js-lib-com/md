@@ -44,7 +44,7 @@ The page starts with exactly one first level heading, `# NAME(SECTION) — Manua
 
 ### Footer
 
-A paragraph placed directly after the title is not page text: it is the footer source, shown in the bottom left corner, usually program name and version, e.g. `mdt @VERSION@`. **mdt man --set-version** *version* replaces \@VERSION@ tokens with *version*; without this option, tokens are left as they are. Write \\\@VERSION@ for a token that must never be replaced.
+A paragraph placed directly after the title is not page text: it is the footer source, shown in the bottom left corner, usually program name and version, e.g. mdt \@VERSION@. **mdt man --set-version** *version* replaces \@VERSION@ tokens with *version*; without this option, tokens are left as they are. Write \\\@VERSION@ for a token that must never be replaced. Tokens are replaced in code blocks and code spans too, where the backslash escape does not work.
 
 For no footer, the title must be followed by a heading; any paragraph in that position is taken as footer.
 
@@ -129,13 +129,61 @@ HTML and thematic break
 
 ## EXAMPLES
 
-**mdt man mdt.1.md**
-: Convert a manual source to `mdt.1`, beside the source.
+A complete manual page source, `greet.1.md`, for a small command:
 
-**man ./mdt.1**
+```
+# GREET(1) — User Commands
+
+greet 1.0.0
+
+## NAME
+
+**greet** — print a greeting
+
+## SYNOPSIS
+
+**greet** [*options*] [*name*...]\
+**greet** **--help**
+
+## DESCRIPTION
+
+**greet** prints a greeting for every *name*, or for the
+current user if none is given.
+
+## OPTIONS
+
+**-l**, **--language** *lang*
+: Greeting language, e.g. `ro`; default `en`.
+
+**-q**, **--quiet**
+: Print nothing; exit status tells if names are valid.
+
+## FILES
+
+*~/.config/greet/greetings.conf*
+: Custom greetings, one per line.
+
+## EXIT STATUS
+
+| Code | Meaning |
+|---|---|
+| **0** | Success. |
+| **1** | Invalid name. |
+
+## SEE ALSO
+
+**echo**(1)
+```
+
+Convert, view and check it:
+
+**mdt man greet.1.md**
+: Write `greet.1` beside the source.
+
+**man ./greet.1**
 : View the generated page.
 
-**groff -man -ww -z mdt.1**
+**groff -man -ww -z greet.1**
 : Report groff warnings, without output.
 
 ## SEE ALSO
