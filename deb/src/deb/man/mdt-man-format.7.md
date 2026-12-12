@@ -78,7 +78,7 @@ Follow the manual page convention: bold for text typed as is, italic for text th
 
 Fonts can be mixed without spaces, e.g. `**--language** *lang*[,*lang*...]` or `[*options*]`; the converter picks the matching alternating font macro, e.g. **.BR** or **.RI**.
 
-Dashes are handled by the converter. In bold text every dash is a minus sign, so that options copied from the page work in a shell. In other text, a dash between two letters or digits is a hyphen, e.g. `user-guide`, and other dashes are minus signs. Backslashes are escaped and lines starting with a dot or an apostrophe are protected, so plain text is never taken as a groff request.
+Dashes are handled by the converter. In bold text every dash is a minus sign, so that options copied from the page work in a shell. In other text, a dash between two letters or digits is a hyphen, e.g. `user-guide`, and other dashes are minus signs. Backslashes are escaped and lines starting with a dot or an apostrophe are protected, so plain text is never taken as a groff request. Non-ASCII characters, e.g. em dash or diacritics, are written as groff Unicode escapes, so the generated page is plain ASCII.
 
 ## TAGGED PARAGRAPHS
 
@@ -135,8 +135,8 @@ HTML and thematic break
 **man ./mdt.1**
 : View the generated page.
 
-**groff -k -man -ww -z mdt.1**
-: Report groff warnings, without output; **-k** runs **preconv**(1) for UTF-8 text, as **man**(1) does.
+**groff -man -ww -z mdt.1**
+: Report groff warnings, without output.
 
 ## SEE ALSO
 

@@ -627,12 +627,20 @@ class ManVisitor extends CustomVisitor {
 
 	/**
 	 * Escape backslashes and dashes. In literal text, e.g. bold options and commands, all dashes are minus signs, so that
-	 * copied text works; otherwise a dash between letters or digits is a hyphen, e.g. user-guide.
+	 * copied text works; otherwise a dash between letters or digits is a hyphen, e.g. user-guide. Non-ASCII characters
+	 * are written as Unicode escapes, e.g. <code>\[u2014]</code> for em dash, so that groff source is plain ASCII and is
+	 * rendered the same with or without <b>preconv</b> preprocessor.
 	 */
 	private static String escape(String text, boolean literal) {
 		StringBuilder builder = new StringBuilder();
 		for (int i = 0; i < text.length(); ++i) {
 			char c = text.charAt(i);
+			if (c > 0x7F) {
+				int codePoint = text.codePointAt(i);
+				builder.append(String.format("\\[u%04X]", codePoint));
+				i += Character.charCount(codePoint) - 1;
+				continue;
+			}
 			switch (c) {
 			case '\\':
 				builder.append("\\e");

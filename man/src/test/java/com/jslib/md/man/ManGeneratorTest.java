@@ -118,6 +118,24 @@ public class ManGeneratorTest {
 	}
 
 	@Test
+	public void GivenNonAsciiCharacters_WhenConvert_ThenUnicodeEscapes() {
+		// GIVEN
+		// em dash, Romanian s with comma below, astral plane emoji, in heading, text, bold and code block
+		String markdown = "# MDT(1) — Manual de utilizare\n\nmdt — Iași\n\n## DESCRIERE\n\nAș — **ș** 😀\n\n```\nș\n```\n";
+
+		// WHEN
+		String groff = generator.convert(markdown);
+
+		// THEN
+		assertThat(groff, equalTo(".TH MDT 1 \"\" \"mdt \\[u2014] Ia\\[u0219]i\" \"Manual de utilizare\"\n" //
+				+ ".SH DESCRIERE\n" //
+				+ "A\\[u0219] \\[u2014]\n" //
+				+ ".B \\[u0219]\n" //
+				+ "\\[u1F600]\n" //
+				+ ".PP\n.RS 4\n.EX\n\\[u0219]\n.EE\n.RE\n"));
+	}
+
+	@Test
 	public void GivenLists_WhenConvert_ThenIndentedParagraphs() {
 		String groff = generator.convert("- one\n- two\n  - nested\n\n1. first\n");
 		assertThat(groff, equalTo(".IP \\(bu 2\none\n.IP \\(bu 2\ntwo\n.RS\n.IP \\(bu 2\nnested\n.RE\n" //
