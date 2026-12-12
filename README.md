@@ -8,6 +8,7 @@ mdt docx [working-dir]         generate Word documents, one per language
 mdt xlsx [working-dir]         generate Excel workbooks from Markdown tables, one per language
 mdt translate [working-dir]    translate document sources
 mdt translate <file>           translate a single source file, e.g. chapters/01-intro.md
+mdt man [--gzip] [dir|file]    generate Linux manual pages from Markdown, e.g. mdt.1.md to mdt.1 or mdt.1.gz
 mdt <command> --help           command help, including project properties
 mdt update                     translate then generate Word documents, recursively, from current directory
 ```
@@ -24,6 +25,7 @@ mdt update                     translate then generate Word documents, recursive
 | `docx`      | Word generator: Markdown visitor writing WordprocessingML into a DOCX template.                      |
 | `xlsx`      | Excel generator: Markdown tables written as SpreadsheetML sheets, one per Markdown file.              |
 | `translate` | Translator of document sources, using an OpenAI compatible API, e.g. a local llama.cpp server.       |
+| `man`       | Linux manual page generator: Markdown to groff man macros, optionally gzipped.                       |
 | `cli`       | `mdt` command line entry point and distribution: launcher, Word automation scripts, logging config.  |
 
 Generators write OOXML directly; Apache POI is used only by tests, to read back generated files.

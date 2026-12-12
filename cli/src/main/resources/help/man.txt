@@ -1,0 +1,25 @@
+Usage: mdt man [options] [working-dir|file]
+
+Generate Linux manual pages (groff) from Markdown sources named
+<name>.<section>.md, e.g. mdt.1.md to mdt.1, beside the source. Given a file,
+only that file is converted; given a directory, every manual source in it.
+
+Markdown source layout:
+  # NAME(SECTION) - Manual     Title, e.g. '# MDT(1) — User Commands'
+  footer paragraph             Optional, after title, e.g. 'mdt 1.0.0'
+  ## SECTION                   Section, e.g. '## SYNOPSIS'; ### for subsection
+  **term**                     Tagged paragraph, e.g. option and its
+  : description                description
+  line\                        Trailing backslash keeps lines apart, e.g. synopsis
+  tables, lists, code blocks   Rendered with man macros; tables with tbl
+
+Options:
+  --gzip         Write gzipped manual pages, e.g. mdt.1.gz, as installed under
+                 /usr/share/man
+  --recursive    Run on every document directory found under working
+                 directory; files of working directory itself are ignored
+  --clean        Delete generated manual pages, plain and gzipped, instead of
+                 generating them
+  -h, --help     Show this help
+  -v, --verbose  Show debug messages and error stack traces
+  -q, --quiet    Show errors only

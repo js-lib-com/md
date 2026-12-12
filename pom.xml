@@ -9,6 +9,7 @@
 		<module>commons</module>
 		<module>docx</module>
 		<module>xlsx</module>
+		<module>man</module>
 		<module>translate</module>
 		<module>cli</module>
 		<module>deb</module>
@@ -42,6 +43,11 @@
 			<dependency>
 				<groupId>com.js-lib.md</groupId>
 				<artifactId>translate</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.js-lib.md</groupId>
+				<artifactId>man</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 

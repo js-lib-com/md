@@ -298,4 +298,25 @@ public class ArgumentsTest {
 		UsageException exception = assertThrows(UsageException.class, () -> Arguments.parse(args));
 		return exception.getMessage();
 	}
+
+	@Test
+	public void GivenManCommandWithFileAndGzip_WhenParse_ThenManFileAndGzip() throws Exception {
+		// GIVEN
+		File source = new File(dir, "tool.1.md");
+		Files.writeString(source.toPath(), "# TOOL(1)\n");
+
+		// WHEN
+		Arguments arguments = Arguments.parse("man", "--gzip", source.getPath());
+
+		// THEN
+		assertThat(arguments.command, equalTo(Command.MAN));
+		assertThat(arguments.file, equalTo(source));
+		assertThat(arguments.gzip, equalTo(true));
+	}
+
+	@Test
+	public void GivenGzipWithOtherCommand_WhenParse_ThenUsageException() {
+		UsageException exception = assertThrows(UsageException.class, () -> Arguments.parse("docx", "--gzip", dir.getPath()));
+		assertThat(exception.getMessage(), equalTo("option --gzip is not supported by docx command"));
+	}
 }

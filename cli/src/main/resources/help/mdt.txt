@@ -6,12 +6,13 @@ Commands:
   docx        Generate Word documents (.docx) from Markdown sources
   xlsx        Generate an Excel workbook (.xlsx) from Markdown tables
   translate   Translate document sources from English using an OpenAI compatible API
+  man         Generate Linux manual pages (groff) from Markdown sources, e.g. mdt.1.md
 
 Arguments:
   working-dir   Working directory, default is the current directory: the
                 document directory, with document.properties and sources, or,
                 with --recursive, the directory to scan for documents;
-                translate also accepts a single source file to translate
+                translate and man also accept a single source file
 
 Options:
   --recursive    Scan working directory subdirectories and run command on every
@@ -24,6 +25,7 @@ Options:
   --language, --languages <lang>[,<lang>...]
                  docx, xlsx and translate: work on these translation languages
                  only, e.g. 'mdt translate --clean --language ro'
+  --gzip         man: write gzipped manual pages, e.g. mdt.1.gz
   -h, --help     Show this help; use 'mdt <command> --help' for command help
   -V, --version  Show version
   -v, --verbose  Show debug messages and error stack traces

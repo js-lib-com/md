@@ -4,11 +4,12 @@ import java.io.File;
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import com.jslib.md.CommandHandler;
 import com.jslib.md.DocumentSources;
 import com.jslib.md.docx.DocxGenerator;
+import com.jslib.md.man.ManGenerator;
 import com.jslib.md.translate.Translator;
 import com.jslib.md.xlsx.XlsxGenerator;
 
@@ -17,24 +18,26 @@ import com.jslib.md.xlsx.XlsxGenerator;
  * source file instead of working directory, e.g. <code>mdt translate docs/01-intro.md</code>. Options may appear anywhere; option
  * values are given as next argument, e.g. <code>--language ro</code>, or after equal sign, e.g. <code>--language=ro</code>;
  * <code>--languages</code> is an alias of <code>--language</code>.
+ * Manual page command accepts <code>--gzip</code> option, e.g. <code>mdt man --gzip mdt.1.md</code>.
  * Legacy <code>--docx</code> and <code>--xlsx</code> command options are still accepted.
  */
 final class Arguments {
 	/** Command name, used on command line and as help resource name, and handler factory. */
 	enum Command {
 		// lambdas, not constructor references, so that handler classes are not resolved before logging is configured
-		DOCX("docx", true, false, (languages, file) -> new DocxGenerator(languages)), //
-		XLSX("xlsx", true, false, (languages, file) -> new XlsxGenerator(languages)), //
-		TRANSLATE("translate", true, true, (languages, file) -> new Translator(languages, file));
+		DOCX("docx", true, false, arguments -> new DocxGenerator(arguments.languages)), //
+		XLSX("xlsx", true, false, arguments -> new XlsxGenerator(arguments.languages)), //
+		TRANSLATE("translate", true, true, arguments -> new Translator(arguments.languages, arguments.file)), //
+		MAN("man", false, true, arguments -> new ManGenerator(arguments.file, arguments.gzip));
 
 		final String name;
 		/** Command works on translation languages, so it accepts --language option. */
 		final boolean multilingual;
 		/** Command works on a single file given instead of working directory. */
 		final boolean fileArgument;
-		private final BiFunction<List<String>, File, CommandHandler> handlerFactory;
+		private final Function<Arguments, CommandHandler> handlerFactory;
 
-		Command(String name, boolean multilingual, boolean fileArgument, BiFunction<List<String>, File, CommandHandler> handlerFactory) {
+		Command(String name, boolean multilingual, boolean fileArgument, Function<Arguments, CommandHandler> handlerFactory) {
 			this.name = name;
 			this.multilingual = multilingual;
 			this.fileArgument = fileArgument;
@@ -42,11 +45,11 @@ final class Arguments {
 		}
 
 		/**
-		 * Create command handler for requested languages, all if empty, and file, all document files if null; handler
-		 * classes are loaded only when command is executed.
+		 * Create command handler configured from arguments, e.g. requested languages, all if empty, and file, all
+		 * document files if null; handler classes are loaded only when command is executed.
 		 */
-		CommandHandler handler(List<String> languages, File file) {
-			return handlerFactory.apply(languages, file);
+		CommandHandler handler(Arguments arguments) {
+			return handlerFactory.apply(arguments);
 		}
 
 		static Command of(String name) {
@@ -88,19 +91,22 @@ final class Arguments {
 	final boolean clean;
 	/** Requested translation languages, empty for all languages from project properties, including default language. */
 	final List<String> languages;
+	/** Manual page command: write gzipped manual pages, e.g. mdt.1.gz instead of mdt.1. */
+	final boolean gzip;
 	final boolean help;
 	final boolean version;
 	final boolean verbose;
 	final boolean quiet;
 
-	private Arguments(Command command, File documentDir, File file, boolean recursive, boolean clean, List<String> languages, boolean help,
-			boolean version, boolean verbose, boolean quiet) {
+	private Arguments(Command command, File documentDir, File file, boolean recursive, boolean clean, List<String> languages, boolean gzip,
+			boolean help, boolean version, boolean verbose, boolean quiet) {
 		this.command = command;
 		this.documentDir = documentDir;
 		this.file = file;
 		this.recursive = recursive;
 		this.clean = clean;
 		this.languages = languages;
+		this.gzip = gzip;
 		this.help = help;
 		this.version = version;
 		this.verbose = verbose;
@@ -113,6 +119,7 @@ final class Arguments {
 		boolean recursive = false;
 		boolean clean = false;
 		List<String> languages = new ArrayList<>();
+		boolean gzip = false;
 		boolean help = false;
 		boolean version = false;
 		boolean verbose = false;
@@ -140,6 +147,10 @@ final class Arguments {
 						throw new UsageException("option " + arg + " requires a value, e.g. " + arg + " ro");
 					}
 					addLanguages(languages, args[++i]);
+					continue;
+
+				case "--gzip":
+					gzip = true;
 					continue;
 
 				case "-h":
@@ -191,13 +202,16 @@ final class Arguments {
 			throw new UsageException("options --verbose and --quiet cannot be used together");
 		}
 		if (help || version) {
-			return new Arguments(command, null, null, recursive, clean, languages, help, version, verbose, quiet);
+			return new Arguments(command, null, null, recursive, clean, languages, gzip, help, version, verbose, quiet);
 		}
 		if (command == null) {
 			throw new UsageException("missing command");
 		}
 		if (!languages.isEmpty() && !command.multilingual) {
 			throw new UsageException("option --language is not supported by " + command.name + " command");
+		}
+		if (gzip && command != Command.MAN) {
+			throw new UsageException("option --gzip is not supported by " + command.name + " command");
 		}
 
 		File directory = new File(documentDir != null ? documentDir : ".");
@@ -214,7 +228,7 @@ final class Arguments {
 		if (!directory.isDirectory()) {
 			throw new UsageException("working directory not found '" + directory + "'");
 		}
-		return new Arguments(command, directory, file, recursive, clean, List.copyOf(languages), false, false, verbose, quiet);
+		return new Arguments(command, directory, file, recursive, clean, List.copyOf(languages), gzip, false, false, verbose, quiet);
 	}
 
 	/**

@@ -20,6 +20,10 @@
 			<groupId>com.js-lib.md</groupId>
 			<artifactId>translate</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>com.js-lib.md</groupId>
+			<artifactId>man</artifactId>
+		</dependency>
 
 		<!-- logging implementation for command line -->
 		<dependency>

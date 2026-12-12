@@ -354,6 +354,38 @@ public class MainTest {
 		assertThat(err(), containsString("mdt: error: "));
 	}
 
+	@Test
+	public void GivenManualSource_WhenRunMan_ThenGenerateManualPage() throws IOException {
+		// GIVEN
+		Files.writeString(new File(dir, "tool.1.md").toPath(), "# TOOL(1) — User Commands\n\n## NAME\n\ntool — a tool\n");
+
+		// WHEN
+		int plainExitCode = run("man", dir.getPath());
+		int gzipExitCode = run("man", "--gzip", dir.getPath());
+
+		// THEN
+		assertThat(err(), equalTo(""));
+		assertThat(plainExitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(gzipExitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(Files.readString(new File(dir, "tool.1").toPath()), startsWith(".TH TOOL 1 "));
+		assertThat(new File(dir, "tool.1.gz").isFile(), equalTo(true));
+
+		// WHEN
+		int cleanExitCode = run("man", "--clean", dir.getPath());
+
+		// THEN
+		assertThat(cleanExitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(new File(dir, "tool.1").exists(), equalTo(false));
+		assertThat(new File(dir, "tool.1.gz").exists(), equalTo(false));
+	}
+
+	@Test
+	public void GivenNoManualSource_WhenRunMan_ThenPrintErrorAndExitWithFailureCode() {
+		int exitCode = run("man", dir.getPath());
+		assertThat(exitCode, equalTo(Main.EXIT_FAILURE));
+		assertThat(err(), startsWith("mdt: error: Missing manual source"));
+	}
+
 	private File file(String name) throws IOException {
 		File file = new File(dir, name);
 		Files.writeString(file.toPath(), "content");
