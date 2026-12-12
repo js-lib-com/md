@@ -18,13 +18,15 @@ Usage
   mdt docx [working-dir]         generate Word documents
   mdt xlsx [working-dir]         generate Excel workbook
   mdt translate [working-dir]    translate sources using an OpenAI compatible API
-  mdt docx --recursive [working-dir]
+  mdt docx -R, --recursive [working-dir]
                                  run on every document directory under working-dir
-  mdt docx --clean [working-dir] delete generated Word documents; also for
+  mdt docx -c, --clean [working-dir]
+                                 delete generated Word documents; also for
                                  xlsx and translate, that deletes translations
-  mdt translate --language ro    translate to listed languages only; also for
+  mdt translate -l, --language ro
+                                 translate to listed languages only; also for
                                  docx and xlsx
-  mdt --help                     general help
+  mdt -h, --help                 general help
   mdt <command> --help           command help, including project properties
 
 Word automation, requires Microsoft Word

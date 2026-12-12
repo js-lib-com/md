@@ -8,9 +8,10 @@ mdt docx [working-dir]         generate Word documents, one per language
 mdt xlsx [working-dir]         generate Excel workbooks from Markdown tables, one per language
 mdt translate [working-dir]    translate document sources
 mdt translate <file>           translate a single source file, e.g. chapters/01-intro.md
-mdt man [--gzip] [dir|file]    generate Linux manual pages from Markdown, e.g. mdt.1.md to mdt.1 or mdt.1.gz;
-                               --set-version <version> appends version to page footer
-mdt <command> --help           command help, including project properties
+mdt man [-z] [dir|file]        generate Linux manual pages from Markdown, e.g. mdt.1.md to mdt.1 or mdt.1.gz;
+                               -z, --gzip writes gzipped pages; -s, --set-version <version> appends
+                               version to page footer, e.g. mdt man -z -s 1.2.0 mdt.1.md
+mdt <command> --help           command help, including project properties; also -h
 mdt update                     translate then generate Word documents, recursively, from current directory
 ```
 
@@ -47,14 +48,15 @@ document-dir/
 
 All files are optional: `mdt docx` run in a directory with only Markdown files merges them into one document.
 
-With `--recursive`, e.g. `mdt docx --recursive docs`, the command scans the subdirectories tree and runs on every document
-directory found: a directory with `document.properties` or at least one `*.md` file. Subdirectories of a document
-directory are not scanned further, since they belong to it, e.g. `source.dir` or images; the scan continues with its
-siblings. The scanned directory itself is never a document, only a container of documents, so its own files, e.g.
-`README.md` or `CLAUDE.md`, are ignored; run without `--recursive` to process it. Hidden directories and symbolic links
-are skipped. A failed document does not stop the others; exit code is 1 if any document failed.
+With `--recursive` or `-R`, e.g. `mdt docx --recursive docs` or `mdt docx -R docs`, the command scans the subdirectories
+tree and runs on every document directory found: a directory with `document.properties` or at least one `*.md` file.
+Subdirectories of a document directory are not scanned further, since they belong to it, e.g. `source.dir` or images;
+the scan continues with its siblings. The scanned directory itself is never a document, only a container of documents,
+so its own files, e.g. `README.md` or `CLAUDE.md`, are ignored; run without `--recursive` to process it. Hidden
+directories and symbolic links are skipped. A failed document does not stop the others; exit code is 1 if any document
+failed.
 
-With `--clean`, e.g. `mdt docx --clean` or `mdt docx --recursive --clean docs`, a command deletes the files it would
+With `--clean` or `-c`, e.g. `mdt docx --clean` or `mdt docx -R -c docs`, a command deletes the files it would
 generate instead of generating them: `docx` deletes `<file.name>.docx` and `<file.name>_<lang>.docx`, `xlsx` deletes
 `<file.name>.xlsx` and `<file.name>_<lang>.xlsx` and `translate` deletes translations, e.g. `document_ro.md`, `revisions_ro.md` and
 `document_ro.properties`. Translations are generated, not meant to be edited manually. Other files, including English
@@ -64,7 +66,7 @@ sources, are never deleted.
 modified after the translation was written, compared by file last modified time; up to date translations are left
 untouched. Run `translate --clean` first to translate everything again.
 
-With `--language`, e.g. `mdt translate --language ro` or `mdt docx --clean --language ro,de`, `docx`, `xlsx` and
+With `--language` or `-l`, e.g. `mdt translate --language ro` or `mdt docx -c -l ro,de`, `docx`, `xlsx` and
 `translate` work only on the listed translation languages; `docx` and `xlsx` skip the default language document. Listed languages must be in the
 `language` project property, since it is needed to tell translations, e.g. `01-intro_ro.md`, apart from chapters.
 
