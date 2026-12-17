@@ -5,8 +5,8 @@ downloaded sample, into a template for `mdt docx`. It is written so that a perso
 shell tools, can do the conversion without reading the generator source. Facts below are taken from
 `docx/src/main/java/com/jslib/md/docx`; class names are given where a detail matters.
 
-`make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo` and `letter`
-templates from scratch and is a working reference for every rule below.
+`make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo`, `letter` and
+`invoice` templates from scratch and is a working reference for every rule below.
 
 ## How the generator uses a template
 
@@ -50,7 +50,9 @@ inferred when not set (`DocumentDefaults`):
 
 Conventional names used by the built-in templates: `document.subtitle`, `document.version`, `document.abstract`,
 `company.name`, `company.logotype`, `company.address`, `company.phone`, `company.email`, `company.website`,
-`company.registration`, `recipient.name`, `recipient.company`, `recipient.address`, `recipient.city`, `letter.place`.
+`company.registration`, `company.vat`, `company.bank`, `company.iban`, `company.swift`, `recipient.name`,
+`recipient.company`, `recipient.address`, `recipient.city`, `recipient.vat`, `letter.place`, `invoice.number`,
+`invoice.due`, `invoice.reference`, `invoice.terms`.
 Reuse them when they fit, so that existing `document.properties` files work with the new template.
 
 ### Missing values hide their text element
@@ -145,6 +147,11 @@ The table must have exactly one row, the header, e.g. Author | Date | Descriptio
 first row and plain text from `revisions.md` cells. Use a table style with a `firstRow` format for the header and mark
 the row as repeating header (`<w:tblHeader/>`) if the table may span pages. A template for letters or memos simply has
 no revisions table.
+
+Layout tables, e.g. a two column header with seller and invoice number, are body tables too. In a template without
+captions, the second of them would receive revision rows. Give every layout table an Alt Text title, any value but
+`revisions`, as `invoice` does with `invoice header` and `invoice parties`; with captioned tables, only the one titled
+`revisions` is ever used.
 
 ## Table of contents
 

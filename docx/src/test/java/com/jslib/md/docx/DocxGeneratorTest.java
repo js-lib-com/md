@@ -118,7 +118,7 @@ public class DocxGeneratorTest {
 
 	@Test
 	public void GivenBuiltInTemplate_WhenExecute_ThenGenerateDocumentWithTemplateVariablesAndContent() throws Exception {
-		for (String template : new String[] { "default", "hello-world", "report", "minimal", "academic", "memo", "letter" }) {
+		for (String template : new String[] { "default", "hello-world", "report", "minimal", "academic", "memo", "letter", "invoice" }) {
 			// GIVEN
 			write("document.properties", "docx.template=" + template + "\ndocument.title=Template Title\n");
 			write("document.md", "# Intro\n\nBody text.\n\n|A|B|\n|-|-|\n|1|2|\n");
@@ -127,8 +127,9 @@ public class DocxGeneratorTest {
 			new DocxGenerator().execute(documentDir);
 
 			// THEN
+			// title is in document properties of every template, not always in its text, e.g. invoice
+			assertThat(template, title("document.docx"), equalTo("Template Title"));
 			String text = fullText("document.docx");
-			assertThat(template, text, containsString("Template Title"));
 			assertThat(template, text, containsString("Body text."));
 			assertThat(template, text, not(containsString("{{")));
 		}
@@ -156,6 +157,13 @@ public class DocxGeneratorTest {
 		File file = new File(documentDir, name);
 		file.getParentFile().mkdirs();
 		Files.writeString(file.toPath(), content);
+	}
+
+	/** Title from document core properties. */
+	private String title(String name) throws IOException {
+		try (FileInputStream stream = new FileInputStream(new File(documentDir, name)); XWPFDocument document = new XWPFDocument(stream)) {
+			return document.getProperties().getCoreProperties().getTitle();
+		}
 	}
 
 	/** Document text including tables, headers and footers. */

@@ -1,4 +1,5 @@
-"""Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo and letter.
+"""Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter and
+invoice.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -105,6 +106,18 @@ def revisions_table(t):
             f'<w:tblW w:w="{CONTENT_W}" w:type="dxa"/><w:tblLook w:val="04A0"/>'
             '<w:tblCaption w:val="revisions"/></w:tblPr>'
             f'<w:tblGrid>{grid}</w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>{cells}</w:tr></w:tbl>')
+
+
+def layout_table(caption, widths, cells):
+    """Borderless layout table with one row. A caption keeps the table from being taken for the revisions table: a
+    template with captioned tables, none of them 'revisions', has no revisions table."""
+    grid = ''.join(f'<w:gridCol w:w="{w}"/>' for w in widths)
+    row = ''.join(f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/></w:tcPr>{content}</w:tc>' for w, content in zip(widths, cells))
+    return ('<w:tbl><w:tblPr>'
+            f'<w:tblW w:w="{sum(widths)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
+            '<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>'
+            f'<w:tblLook w:val="0000"/><w:tblCaption w:val="{caption}"/></w:tblPr>'
+            f'<w:tblGrid>{grid}</w:tblGrid><w:tr>{row}</w:tr></w:tbl>')
 
 
 def right_tab():
@@ -473,10 +486,62 @@ def letter(out):
     write_docx(out / 'letter.docx', t, body, header, None, title_page=True, first_footer=first_footer)
 
 
+def invoice(out):
+    """Invoice: seller block and invoice number, dates and reference; bill to and payment details side by side. Line
+    items, totals and notes are document content, as Markdown tables with right aligned amount columns."""
+    accent, dark, muted, light = '3730A3', '1F2937', '6B7280', 'EEF0FB'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=21, text=dark, accent=accent, muted=muted, light=light,
+             heading_sizes=[26, 23, 21, 21, 21, 21], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(280, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_border=accent, quote_bar=accent,
+             title_ppr='<w:spacing w:after="60" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="36"/><w:szCs w:val="36"/>',
+             subtitle_ppr='<w:spacing w:after="0"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="20"/><w:szCs w:val="20"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    left, right = CONTENT_W * 55 // 100, CONTENT_W - CONTENT_W * 55 // 100
+    small = dict(color=muted, size=19)
+    line = lambda content, ppr='': para(content, 'NoSpacing', '<w:spacing w:after="20"/>' + ppr)
+    end = '<w:jc w:val="right"/>'
+    label = lambda text: para(run(text, bold=True, caps=True, color=muted, size=16, spacing=10), 'NoSpacing',
+                              '<w:spacing w:after="80"/>')
+
+    seller = (para(run('{{company.name}}'), 'Title')
+              + line(run('{{company.address}}', **small))
+              + line(run('{{company.phone}}', **small) + run(' · {{company.email}}', **small))
+              + line(run('VAT {{company.vat}}', **small)))
+    meta = (para(run('Invoice', bold=True, caps=True, color=accent, size=44, spacing=30), 'NoSpacing',
+                 end + '<w:spacing w:after="120"/>')
+            + line(run('No. {{invoice.number}}', bold=True, size=24), end)
+            + line(run('Date {{document.date}}'), end)
+            + line(run('Due {{invoice.due}}'), end)
+            + line(run('Reference {{invoice.reference}}', color=muted), end))
+    customer = (label('Bill to')
+                + line(run('{{recipient.name}}', bold=True))
+                + line(run('{{recipient.company}}'))
+                + line(run('{{recipient.address}}'))
+                + line(run('{{recipient.city}}'))
+                + line(run('VAT {{recipient.vat}}', color=muted)))
+    payment = (label('Payment details')
+               + line(run('Bank {{company.bank}}'))
+               + line(run('IBAN {{company.iban}}'))
+               + line(run('SWIFT {{company.swift}}'))
+               + line(run('Terms {{invoice.terms}}', color=muted)))
+    body = (layout_table('invoice header', [left, right], [seller, meta])
+            + para('', 'NoSpacing', f'<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="{accent}"/></w:pBdr>'
+                   '<w:spacing w:before="240" w:after="360"/>')
+            + layout_table('invoice parties', [left, right], [customer, payment])
+            + spacer(480))
+    footer = para(run('{{company.name}}', bold=True) + run(' · {{company.registration}}') + run(' · {{company.website}}')
+                  + tab() + tab() + field('PAGE') + run(' / ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'invoice.docx', t, body, None, footer)
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
-    for make in (report, minimal, academic, memo, letter):
+    for make in (report, minimal, academic, memo, letter, invoice):
         make(out)
         print('Created', out / (make.__name__ + '.docx'))
