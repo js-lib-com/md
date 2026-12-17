@@ -1,5 +1,5 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
-invoice, quotation, purchase-order and delivery-note.
+invoice, quotation, purchase-order, delivery-note and credit-note.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -585,11 +585,23 @@ def delivery_note(out):
                subject='{{document.subtitle}}')
 
 
+def credit_note(out):
+    """Credit note: number, date, original invoice and reference; credit to customer and refund details; document
+    subtitle as subject line. Credited items and totals are document content."""
+    commercial(out, 'credit-note', 'Credit Note', 'B91C1C', 'FDECEC',
+               meta=[('No. {{credit.number}}', {}), ('Date {{document.date}}', {}),
+                     ('Invoice {{credit.invoice}}', {}), ('Reference {{credit.reference}}', dict(color='muted'))],
+               customer_label='Credit to', side_label='Refund',
+               side=[('Method {{credit.method}}', {}), ('IBAN {{recipient.iban}}', {}),
+                     ('Reason {{credit.reason}}', dict(color='muted'))],
+               subject='{{document.subtitle}}')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
-                 delivery_note):
+                 delivery_note, credit_note):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
