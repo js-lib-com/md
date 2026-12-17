@@ -16,6 +16,7 @@ import java.util.Comparator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.junit.After;
@@ -115,11 +116,53 @@ public class DocxGeneratorTest {
 		assertThat(exception.getMessage(), containsString("document.md"));
 	}
 
+	@Test
+	public void GivenBuiltInTemplate_WhenExecute_ThenGenerateDocumentWithTemplateVariablesAndContent() throws Exception {
+		for (String template : new String[] { "default", "hello-world", "report", "minimal", "academic", "memo" }) {
+			// GIVEN
+			write("document.properties", "docx.template=" + template + "\ndocument.title=Template Title\n");
+			write("document.md", "# Intro\n\nBody text.\n\n|A|B|\n|-|-|\n|1|2|\n");
+
+			// WHEN
+			new DocxGenerator().execute(documentDir);
+
+			// THEN
+			String text = fullText("document.docx");
+			assertThat(template, text, containsString("Template Title"));
+			assertThat(template, text, containsString("Body text."));
+			assertThat(template, text, not(containsString("{{")));
+		}
+	}
+
+	@Test
+	public void GivenReportTemplateAndRevisions_WhenExecute_ThenAddRevisionsRows() throws Exception {
+		// GIVEN
+		write("document.properties", "docx.template=report\n");
+		write("revisions.md", "|Author|Date|Description|\n|-|-|-|\n|Jane|2026-11-26|Create.|\n");
+		write("document.md", "# Intro");
+
+		// WHEN
+		new DocxGenerator().execute(documentDir);
+
+		// THEN
+		try (FileInputStream stream = new FileInputStream(new File(documentDir, "document.docx"))) {
+			XWPFDocument document = new XWPFDocument(stream);
+			assertThat(document.getTables().get(0).getText(), containsString("Create."));
+		}
+	}
+
 	@SuppressWarnings("ResultOfMethodCallIgnored")
 	private void write(String name, String content) throws IOException {
 		File file = new File(documentDir, name);
 		file.getParentFile().mkdirs();
 		Files.writeString(file.toPath(), content);
+	}
+
+	/** Document text including tables, headers and footers. */
+	private String fullText(String name) throws IOException {
+		try (FileInputStream stream = new FileInputStream(new File(documentDir, name)); XWPFWordExtractor extractor = new XWPFWordExtractor(new XWPFDocument(stream))) {
+			return extractor.getText();
+		}
 	}
 
 	private String text(String name) throws IOException {

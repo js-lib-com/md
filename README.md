@@ -110,12 +110,28 @@ properties.
 
 `docx.template` project property, or `--template` / `-t` option, selects the Word template:
 
-- a name, e.g. `report`, loads `conf/templates/report.docx` from the installation; `default` is the built-in template,
-  replaced by `conf/templates/default.docx` if present;
+- a name, e.g. `letter`, loads `conf/templates/letter.docx` from the installation, or a built-in template; an
+  installation template replaces the built-in one with the same name;
 - a value with a path separator or `.docx` extension is a file path, relative to the document directory, e.g.
   `docx.template=../templates/letter.docx`.
 
 Set `docx.template` in `conf/defaults.properties` to change the template for all documents of an installation.
+
+Built-in templates, all A4 except `hello-world`, which is US Letter:
+
+| Template      | Look                                                                                            | Revisions table |
+|---------------|-------------------------------------------------------------------------------------------------|-----------------|
+| `default`     | Cover page with title block, revisions table and table of contents; company header, page footer | yes             |
+| `report`      | Teal business report: cover page, revisions, table of contents; running header, page X of Y     | yes             |
+| `minimal`     | No cover: compact title, subtitle and author, date, version line; centered page number          | no              |
+| `academic`    | Serif, justified paper: centered title, author, company, date and abstract; small caps headings | no              |
+| `memo`        | Memorandum header with from, date and subject lines; company and page X / Y footer              | no              |
+| `hello-world` | Title banner with subtitle, author, date and version line                                       | no              |
+
+Tables of contents are filled when Word updates fields, e.g. by `update-fields.ps1`.
+
+`mdt docx --list-templates`, or `-T`, lists built-in templates with descriptions and user defined templates from
+`conf/templates` with their files; a built-in template replaced by a user defined one is marked as such.
 
 A template is a Word document; its body content, e.g. title page, headers, footers and page setup are kept and the
 generated content is added at its end. `{{name}}` variables are replaced in any text, including headers, footers and

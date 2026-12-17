@@ -393,4 +393,29 @@ public class ArgumentsTest {
 		assertThat(missingMessage, equalTo("option -t requires a value, e.g. -t report"));
 		assertThat(blankMessage, equalTo("invalid template ''"));
 	}
+
+	@Test
+	public void GivenListTemplatesOption_WhenParse_ThenSetListTemplatesWithoutWorkingDirectory() throws UsageException {
+		// GIVEN
+		String[] longOption = { "docx", "--list-templates" };
+		String[] shortOption = { "-T", "docx", "missing-dir" };
+
+		// WHEN
+		Arguments longArguments = Arguments.parse(longOption);
+		Arguments shortArguments = Arguments.parse(shortOption);
+
+		// THEN
+		assertThat(longArguments.listTemplates, equalTo(true));
+		assertThat(longArguments.documentDir, equalTo(null));
+		assertThat(shortArguments.listTemplates, equalTo(true));
+	}
+
+	@Test
+	public void GivenListTemplatesOptionWithOtherCommand_WhenParse_ThenThrow() {
+		// WHEN
+		String message = usageMessage("xlsx", "--list-templates");
+
+		// THEN
+		assertThat(message, equalTo("option --list-templates is not supported by xlsx command"));
+	}
 }

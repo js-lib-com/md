@@ -299,4 +299,31 @@ public class DocxTemplateTest {
 		}
 		return entries;
 	}
+
+	@Test
+	public void GivenBuiltInTemplatesIndex_WhenBuiltInTemplates_ThenListEveryBuiltInTemplateWithDescription() throws IOException {
+		// GIVEN
+		Set<String> files = new TreeSet<>();
+		for (String file : new File("src/main/resources/templates").list()) {
+			files.add(file.substring(0, file.length() - ".docx".length()));
+		}
+
+		// WHEN
+		Map<String, String> templates = DocxTemplate.builtInTemplates();
+
+		// THEN
+		assertThat(templates.keySet(), equalTo(files));
+		assertThat(templates.get("default"), containsString("Cover page"));
+		templates.values().forEach(description -> assertThat(description.isBlank(), equalTo(false)));
+	}
+
+	@Test
+	public void GivenTemplatesDirectoryOnClassPath_WhenUserTemplates_ThenListItsFilesExceptBuiltInTemplates() throws IOException {
+		// WHEN
+		Map<String, File> templates = DocxTemplate.userTemplates();
+
+		// THEN
+		assertThat(templates.keySet(), contains("custom"));
+		assertThat(templates.get("custom").getName(), equalTo("custom.docx"));
+	}
 }

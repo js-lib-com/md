@@ -31,9 +31,10 @@ conf/defaults.properties as fallback:
   link.enabled            Style links as hyperlinks; default false
   table.auto.fit          Compute columns width for minimal table height; default true
   table.column.min.width  Minimal column width, in percent, unless text is shorter; default 10
-  docx.template           Word template: a name, e.g. report, for installation
-                          conf/templates/report.docx, or a .docx file path relative
-                          to document directory; default is built-in template
+  docx.template           Word template: a name, e.g. letter, for installation
+                          conf/templates/letter.docx or a built-in template, or a
+                          .docx file path relative to document directory; default
+                          is built-in default template
 
 Templates:
   A template is a Word document whose body content, e.g. title page, is kept
@@ -44,8 +45,12 @@ Templates:
   Spacing, Quote, Intense Quote, Hyperlink, Light Shading Accent 1; missing
   styles are added. revisions.md rows are added to the table with Alt Text
   title 'revisions', or to the second table if no table has a title; without
-  revisions table, revisions are ignored. conf/templates/default.docx
-  replaces built-in template.
+  revisions table, revisions are ignored. conf/templates/<name>.docx replaces
+  built-in template with the same name.
+
+  Built-in templates: academic, default, hello-world, memo, minimal and
+  report; 'mdt docx --list-templates' describes them and lists user defined
+  templates.
 
 Options:
   -R, --recursive
@@ -54,6 +59,9 @@ Options:
   -c, --clean    Delete generated documents instead of generating them
   -t, --template <name|file.docx>
                  Word template; overrides docx.template project property
+  -T, --list-templates
+                 List built-in and user defined templates and exit; no
+                 working directory is needed
   -l, --language <lang>[,<lang>...]
                  Only documents of these translation languages, e.g. ro;
                  default language document is excluded; languages must be

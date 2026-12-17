@@ -9,11 +9,19 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -48,6 +56,8 @@ public class DocxTemplate {
 	public static final String DEFAULT_NAME = "default";
 	private static final String TEMPLATES_DIR = "/templates/";
 	private static final Pattern TEMPLATE_NAME = Pattern.compile("[A-Za-z0-9_-]+");
+	/** Built-in templates index, with template names and descriptions; beside built-in templates directory. */
+	private static final String BUILT_IN_INDEX = "/docx-templates.properties";
 
 	/** Variable with name; name excludes markup so that a variable never spans XML elements. */
 	private static final Pattern VARIABLE = Pattern.compile("\\{\\{([^{}<>]+)}}");
@@ -106,6 +116,68 @@ public class DocxTemplate {
 		}
 		log.debug("Use template {} from {}", template, DocxTemplate.class.getResource(resource));
 		return stream;
+	}
+
+	/** Built-in template descriptions by template name, sorted by name. */
+	public static SortedMap<String, String> builtInTemplates() throws IOException {
+		try (InputStream stream = DocxTemplate.class.getResourceAsStream(BUILT_IN_INDEX)) {
+			if (stream == null) {
+				throw new IOException("Missing built-in templates index " + BUILT_IN_INDEX);
+			}
+			Properties index = new Properties();
+			try (Reader reader = new InputStreamReader(stream, UTF_8)) {
+				index.load(reader);
+			}
+			SortedMap<String, String> templates = new TreeMap<>();
+			index.forEach((name, description) -> templates.put(name.toString(), description.toString()));
+			return templates;
+		}
+	}
+
+	/**
+	 * User defined template files by template name, sorted by name: <code>&lt;name&gt;.docx</code> files from class path
+	 * <code>templates</code> directories, that is, installation <code>conf/templates</code>, except built-in templates
+	 * directory. A name found in several directories is resolved to the first one, as template selection does. Files
+	 * whose name is not a valid template name are ignored, since they cannot be selected by name.
+	 */
+	public static SortedMap<String, File> userTemplates() throws IOException {
+		File builtInDir = builtInTemplatesDir();
+		SortedMap<String, File> templates = new TreeMap<>();
+		Enumeration<URL> urls = DocxTemplate.class.getClassLoader().getResources(TEMPLATES_DIR.substring(1, TEMPLATES_DIR.length() - 1));
+		for (URL url : Collections.list(urls)) {
+			File dir = file(url);
+			if (dir == null || !dir.isDirectory() || dir.equals(builtInDir)) {
+				continue;
+			}
+			File[] files = dir.listFiles((parent, name) -> name.toLowerCase(Locale.ROOT).endsWith(".docx"));
+			for (File file : files != null ? files : new File[0]) {
+				String name = file.getName().substring(0, file.getName().length() - ".docx".length());
+				if (!TEMPLATE_NAME.matcher(name).matches()) {
+					log.warn("Ignore template file {}: invalid template name. Expected letters, digits, '-' and '_'.", file);
+					continue;
+				}
+				templates.putIfAbsent(name, file);
+			}
+		}
+		return templates;
+	}
+
+	/** Built-in templates directory if built-in templates are files, e.g. while testing, otherwise null. */
+	private static File builtInTemplatesDir() {
+		File index = file(DocxTemplate.class.getResource(BUILT_IN_INDEX));
+		return index != null ? new File(index.getParentFile(), TEMPLATES_DIR.substring(1, TEMPLATES_DIR.length() - 1)) : null;
+	}
+
+	/** File from file URL, null for other URLs, e.g. jar entries. */
+	private static File file(URL url) {
+		if (url == null || !"file".equals(url.getProtocol())) {
+			return null;
+		}
+		try {
+			return new File(url.toURI()).getAbsoluteFile();
+		} catch (URISyntaxException | IllegalArgumentException e) {
+			return null;
+		}
 	}
 
 	private static boolean isPath(String template) {

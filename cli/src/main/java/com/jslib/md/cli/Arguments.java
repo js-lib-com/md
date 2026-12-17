@@ -19,7 +19,8 @@ import com.jslib.md.xlsx.XlsxGenerator;
  * values are given as next argument, e.g. <code>--language ro</code>, or after equal sign, e.g. <code>--language=ro</code>.
  * Every option has a short form, e.g. <code>-l ro</code> for <code>--language ro</code>; short option value is given as next argument.
  * Manual page command accepts <code>--gzip</code> and <code>--set-version</code> options, e.g.
- * <code>mdt man --gzip --set-version 1.2.0 mdt.1.md</code>.
+ * <code>mdt man --gzip --set-version 1.2.0 mdt.1.md</code>. <code>mdt docx --list-templates</code> lists Word templates
+ * instead of generating documents, so it needs no working directory.
  * Legacy <code>--docx</code> and <code>--xlsx</code> command options are still accepted.
  */
 final class Arguments {
@@ -98,13 +99,15 @@ final class Arguments {
 	final String manualVersion;
 	/** DOCX command: template name or file path overriding docx.template project property, null if not set. */
 	final String template;
+	/** DOCX command: list built-in and user defined Word templates instead of generating documents. */
+	final boolean listTemplates;
 	final boolean help;
 	final boolean version;
 	final boolean verbose;
 	final boolean quiet;
 
 	private Arguments(Command command, File documentDir, File file, boolean recursive, boolean clean, List<String> languages, boolean gzip, String manualVersion,
-			String template, boolean help, boolean version, boolean verbose, boolean quiet) {
+			String template, boolean listTemplates, boolean help, boolean version, boolean verbose, boolean quiet) {
 		this.command = command;
 		this.documentDir = documentDir;
 		this.file = file;
@@ -114,6 +117,7 @@ final class Arguments {
 		this.gzip = gzip;
 		this.manualVersion = manualVersion;
 		this.template = template;
+		this.listTemplates = listTemplates;
 		this.help = help;
 		this.version = version;
 		this.verbose = verbose;
@@ -129,6 +133,7 @@ final class Arguments {
 		boolean gzip = false;
 		String manualVersion = null;
 		String template = null;
+		boolean listTemplates = false;
 		boolean help = false;
 		boolean version = false;
 		boolean verbose = false;
@@ -188,6 +193,11 @@ final class Arguments {
 					template = template(args[++i]);
 					continue;
 
+				case "-T":
+				case "--list-templates":
+					listTemplates = true;
+					continue;
+
 				case "-h":
 				case "--help":
 					help = true;
@@ -237,10 +247,17 @@ final class Arguments {
 			throw new UsageException("options --verbose and --quiet cannot be used together");
 		}
 		if (help || version) {
-			return new Arguments(command, null, null, recursive, clean, languages, gzip, manualVersion, template, help, version, verbose, quiet);
+			return new Arguments(command, null, null, recursive, clean, languages, gzip, manualVersion, template, listTemplates, help, version, verbose, quiet);
 		}
 		if (command == null) {
 			throw new UsageException("missing command");
+		}
+		if (listTemplates) {
+			if (command != Command.DOCX) {
+				throw new UsageException("option --list-templates is not supported by " + command.name + " command");
+			}
+			// listing does not work on documents, so working directory is not checked
+			return new Arguments(command, null, null, false, false, List.of(), false, null, null, true, false, false, verbose, quiet);
 		}
 		if (!languages.isEmpty() && !command.multilingual) {
 			throw new UsageException("option --language is not supported by " + command.name + " command");
@@ -269,7 +286,7 @@ final class Arguments {
 		if (!directory.isDirectory()) {
 			throw new UsageException("working directory not found '" + directory + "'");
 		}
-		return new Arguments(command, directory, file, recursive, clean, List.copyOf(languages), gzip, manualVersion, template, false, false, verbose, quiet);
+		return new Arguments(command, directory, file, recursive, clean, List.copyOf(languages), gzip, manualVersion, template, false, false, false, verbose, quiet);
 	}
 
 	/**

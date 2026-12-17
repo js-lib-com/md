@@ -11,6 +11,7 @@ mdt
 **mdt** *command* [*options*] [*working-dir*]\
 **mdt translate** [*options*] *file*\
 **mdt man** [**--gzip**] [**--set-version** *version*] [*working-dir*|*file*]\
+**mdt docx --list-templates**\
 **mdt update**\
 **mdt** *command* **--help**
 
@@ -56,6 +57,9 @@ A command works on a document directory, by default the current directory. With 
 
 **-t**, **--template** *name*|*file*.docx
 : docx command only: Word template, overrides **docx.template** project property; see TEMPLATES.
+
+**-T**, **--list-templates**
+: docx command only: list built-in templates, with descriptions, and user defined templates from */etc/mdt/templates*, with their files, then exit; no working directory is needed.
 
 **-h**, **--help**
 : Show help; use **mdt** *command* **--help** for command help, including project properties.
@@ -119,7 +123,7 @@ Set in `document.properties`, not translated, with */etc/mdt/defaults.properties
 : Excel total table width, in characters; default `100`.
 
 **docx.template**
-: Word template: a name, e.g. `report` for */etc/mdt/templates/report.docx*, or a `.docx` file path relative to document directory; default is the built-in template.
+: Word template: a name, e.g. `letter` for */etc/mdt/templates/letter.docx* or a built-in template, or a `.docx` file path relative to document directory; default is the built-in `default` template.
 
 ## TEMPLATES
 
@@ -129,7 +133,9 @@ Generated content uses template styles, matched by built-in style name, so templ
 
 Rows of `revisions.md` are added to the template table with Alt Text title `revisions`, or, if no table has an Alt Text title, to the second table, as in templates derived from the built-in one. A template without revisions table is valid: revisions are ignored, with a warning.
 
-Named templates are installed in */etc/mdt/templates*; *default.docx* there replaces the built-in template.
+Built-in templates are `default` and `report`, with cover page, revisions table and table of contents, `minimal`, with a compact title block, `academic`, a serif paper with abstract, `memo`, a memorandum with from, date and subject lines, and `hello-world`, a title banner. Only `default` and `report` have a revisions table.
+
+Named templates are installed in */etc/mdt/templates*; a template there replaces the built-in template with the same name, e.g. *default.docx*.
 
 ## ENVIRONMENT
 

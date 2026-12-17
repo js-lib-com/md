@@ -424,4 +424,18 @@ public class MainTest {
 	private String err() {
 		return err.toString(UTF_8).replace(System.lineSeparator(), "\n");
 	}
+
+	@Test
+	public void GivenListTemplates_WhenRun_ThenPrintBuiltInAndUserDefinedSections() {
+		// WHEN
+		int exitCode = run("docx", "--list-templates");
+
+		// THEN
+		String output = out();
+		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
+		assertThat(output, startsWith("Built-in templates:"));
+		assertThat(output, containsString("  default      Cover page"));
+		assertThat(output, containsString("  report       "));
+		assertThat(output, containsString("User defined templates:"));
+	}
 }

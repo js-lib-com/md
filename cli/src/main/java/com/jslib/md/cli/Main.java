@@ -7,6 +7,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +17,7 @@ import com.jslib.md.CommandHandler;
 import com.jslib.md.DocumentSources;
 import com.jslib.md.cli.Arguments.Command;
 import com.jslib.md.cli.Arguments.UsageException;
+import com.jslib.md.docx.template.DocxTemplate;
 
 /**
  * Markdown tools command line entry point. See <code>help/mdt.txt</code> resource for usage.
@@ -63,6 +66,10 @@ public class Main {
 			System.setProperty(LOG_LEVEL_PROPERTY, "error");
 		}
 
+		if (arguments.listTemplates) {
+			return listTemplates(out, err, arguments);
+		}
+
 		if (!arguments.recursive) {
 			return execute(err, arguments, arguments.documentDir, null);
 		}
@@ -103,6 +110,35 @@ public class Main {
 		} catch (Exception e) {
 			return error(err, arguments, context, e);
 		}
+	}
+
+	/**
+	 * Print built-in and user defined Word templates, by name; a user defined template replaces the built-in one with the
+	 * same name.
+	 */
+	private static int listTemplates(PrintStream out, PrintStream err, Arguments arguments) {
+		Map<String, String> builtIn;
+		Map<String, File> user;
+		try {
+			builtIn = DocxTemplate.builtInTemplates();
+			user = DocxTemplate.userTemplates();
+		} catch (Exception e) {
+			return error(err, arguments, null, e);
+		}
+		int width = Stream.concat(builtIn.keySet().stream(), user.keySet().stream()).mapToInt(String::length).max().orElse(0) + 2;
+
+		out.println("Built-in templates:");
+		builtIn.forEach((name, description) -> {
+			String replaced = user.containsKey(name) ? " (replaced by user template)" : "";
+			out.printf("  %-" + width + "s%s%s%n", name, description, replaced);
+		});
+		out.println();
+		out.println("User defined templates:");
+		if (user.isEmpty()) {
+			out.println("  none; add <name>.docx files to installation conf/templates directory");
+		}
+		user.forEach((name, file) -> out.printf("  %-" + width + "s%s%n", name, file));
+		return EXIT_SUCCESS;
 	}
 
 	private static int error(PrintStream err, Arguments arguments, File context, Exception e) {
