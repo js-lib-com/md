@@ -7,7 +7,9 @@ Layout
   bin\mdt.bat   command line launcher
   conf\         configuration on class path: logging and defaults.properties,
                 installation defaults for project properties and translation
-                settings, e.g. languages and OPENAI_BASE_URL
+                settings, e.g. languages and OPENAI_BASE_URL; templates\ holds
+                named Word templates, e.g. templates\report.docx used by
+                'mdt docx -t report' or docx.template=report
   lib\          application and library jars
 
 Setup

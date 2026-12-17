@@ -26,7 +26,7 @@ final class Arguments {
 	/** Command name, used on command line and as help resource name, and handler factory. */
 	enum Command {
 		// lambdas, not constructor references, so that handler classes are not resolved before logging is configured
-		DOCX("docx", true, false, arguments -> new DocxGenerator(arguments.languages)), //
+		DOCX("docx", true, false, arguments -> new DocxGenerator(arguments.languages, arguments.template)), //
 		XLSX("xlsx", true, false, arguments -> new XlsxGenerator(arguments.languages)), //
 		TRANSLATE("translate", true, true, arguments -> new Translator(arguments.languages, arguments.file)), //
 		MAN("man", false, true, arguments -> new ManGenerator(arguments.file, arguments.gzip, arguments.manualVersion));
@@ -96,13 +96,15 @@ final class Arguments {
 	final boolean gzip;
 	/** Manual page command: version appended to page footer, null for footer as written. */
 	final String manualVersion;
+	/** DOCX command: template name or file path overriding docx.template project property, null if not set. */
+	final String template;
 	final boolean help;
 	final boolean version;
 	final boolean verbose;
 	final boolean quiet;
 
 	private Arguments(Command command, File documentDir, File file, boolean recursive, boolean clean, List<String> languages, boolean gzip, String manualVersion,
-			boolean help, boolean version, boolean verbose, boolean quiet) {
+			String template, boolean help, boolean version, boolean verbose, boolean quiet) {
 		this.command = command;
 		this.documentDir = documentDir;
 		this.file = file;
@@ -111,6 +113,7 @@ final class Arguments {
 		this.languages = languages;
 		this.gzip = gzip;
 		this.manualVersion = manualVersion;
+		this.template = template;
 		this.help = help;
 		this.version = version;
 		this.verbose = verbose;
@@ -125,6 +128,7 @@ final class Arguments {
 		List<String> languages = new ArrayList<>();
 		boolean gzip = false;
 		String manualVersion = null;
+		String template = null;
 		boolean help = false;
 		boolean version = false;
 		boolean verbose = false;
@@ -138,6 +142,10 @@ final class Arguments {
 			}
 			if (arg.startsWith("--set-version=")) {
 				manualVersion = manualVersion(arg.substring(arg.indexOf('=') + 1));
+				continue;
+			}
+			if (arg.startsWith("--template=")) {
+				template = template(arg.substring(arg.indexOf('=') + 1));
 				continue;
 			}
 			switch (arg) {
@@ -170,6 +178,14 @@ final class Arguments {
 						throw new UsageException("option " + arg + " requires a value, e.g. " + arg + " 1.0.0");
 					}
 					manualVersion = manualVersion(args[++i]);
+					continue;
+
+				case "-t":
+				case "--template":
+					if (i + 1 == args.length) {
+						throw new UsageException("option " + arg + " requires a value, e.g. " + arg + " report");
+					}
+					template = template(args[++i]);
 					continue;
 
 				case "-h":
@@ -221,7 +237,7 @@ final class Arguments {
 			throw new UsageException("options --verbose and --quiet cannot be used together");
 		}
 		if (help || version) {
-			return new Arguments(command, null, null, recursive, clean, languages, gzip, manualVersion, help, version, verbose, quiet);
+			return new Arguments(command, null, null, recursive, clean, languages, gzip, manualVersion, template, help, version, verbose, quiet);
 		}
 		if (command == null) {
 			throw new UsageException("missing command");
@@ -234,6 +250,9 @@ final class Arguments {
 		}
 		if (manualVersion != null && command != Command.MAN) {
 			throw new UsageException("option --set-version is not supported by " + command.name + " command");
+		}
+		if (template != null && command != Command.DOCX) {
+			throw new UsageException("option --template is not supported by " + command.name + " command");
 		}
 
 		File directory = new File(documentDir != null ? documentDir : ".");
@@ -250,7 +269,7 @@ final class Arguments {
 		if (!directory.isDirectory()) {
 			throw new UsageException("working directory not found '" + directory + "'");
 		}
-		return new Arguments(command, directory, file, recursive, clean, List.copyOf(languages), gzip, manualVersion, false, false, verbose, quiet);
+		return new Arguments(command, directory, file, recursive, clean, List.copyOf(languages), gzip, manualVersion, template, false, false, verbose, quiet);
 	}
 
 	/**
@@ -283,6 +302,13 @@ final class Arguments {
 	private static String manualVersion(String value) throws UsageException {
 		if (value.isBlank()) {
 			throw new UsageException("invalid version '" + value + "'");
+		}
+		return value.strip();
+	}
+
+	private static String template(String value) throws UsageException {
+		if (value.isBlank()) {
+			throw new UsageException("invalid template '" + value + "'");
 		}
 		return value.strip();
 	}

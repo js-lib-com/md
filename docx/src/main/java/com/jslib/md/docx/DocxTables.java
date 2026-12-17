@@ -20,11 +20,12 @@ final class DocxTables {
 	 *
 	 * @param context node from document the table belongs to,
 	 * @param contentWidth page content width, in twips.
+	 * @param styleId table style ID.
 	 */
-	static Element create(Element context, int contentWidth) {
+	static Element create(Element context, int contentWidth, String styleId) {
 		Element table = Wml.create(context, "tbl");
 		Element tblPr = Wml.property(table, "tblPr");
-		Wml.property(tblPr, "tblStyle", DocxStyles.TABLE);
+		Wml.property(tblPr, "tblStyle", styleId);
 		Element width = Wml.property(tblPr, "tblW");
 		Wml.attr(width, "w", contentWidth);
 		Wml.attr(width, "type", "dxa");

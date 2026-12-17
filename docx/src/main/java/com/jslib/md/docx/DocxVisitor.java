@@ -60,6 +60,7 @@ public class DocxVisitor extends CustomVisitor {
 
 	private final DocxDocument document;
 	private final ProjectProperties projectProperties;
+	private final DocxStyles styles;
 	private final DocxNumbering numbering;
 	private final DocxImages images;
 	/** Width of the page used for content, i.e. page width minus left and right margins, in twips. */
@@ -111,8 +112,8 @@ public class DocxVisitor extends CustomVisitor {
 	DocxVisitor(DocxDocument document, ProjectProperties projectProperties, File... imagesDir) throws IOException {
 		this.document = document;
 		this.projectProperties = projectProperties;
-		DocxStyles.install(document);
-		this.numbering = new DocxNumbering(document);
+		this.styles = DocxStyles.install(document);
+		this.numbering = new DocxNumbering(document, styles);
 		this.images = new DocxImages(document, imagesDir.length == 1 ? imagesDir[0] : new File("."), projectProperties.imageShadow);
 		this.contentPageWidth = contentPageWidth(document);
 		this.tableCharWidth = DocxTables.charWidth(document.styles());
@@ -155,7 +156,7 @@ public class DocxVisitor extends CustomVisitor {
 			Wml.addBreak(Wml.add(createParagraph(), "r"), "page");
 		}
 		currentParagraph = createParagraph();
-		Wml.setParagraphStyle(currentParagraph, DocxStyles.heading(heading.getLevel()));
+		Wml.setParagraphStyle(currentParagraph, styles.heading(heading.getLevel()));
 		Wml.setNumbering(currentParagraph, heading.getLevel() - 1, numbering.getHeadingsNumId());
 		visitChildren(heading);
 	}
@@ -166,7 +167,7 @@ public class DocxVisitor extends CustomVisitor {
 		if (!ignoreParagraph) {
 			currentParagraph = createParagraph();
 			if (blockQuoteDepth > 0) {
-				Wml.setParagraphStyle(currentParagraph, DocxStyles.INTENSE_QUOTE);
+				Wml.setParagraphStyle(currentParagraph, styles.id(DocxStyles.INTENSE_QUOTE));
 			}
 			// continuation paragraph of a loose list item is aligned with list item text
 			indentToList(currentParagraph);
@@ -199,7 +200,7 @@ public class DocxVisitor extends CustomVisitor {
 	private void codeBlock(String literal) {
 		for (String line : literal.replace("\r", "").split("\n", -1)) {
 			currentParagraph = createParagraph();
-			Wml.setParagraphStyle(currentParagraph, DocxStyles.NO_SPACING);
+			Wml.setParagraphStyle(currentParagraph, styles.id(DocxStyles.NO_SPACING));
 			Wml.setParagraphBorder(currentParagraph, "left");
 			indentToList(currentParagraph);
 
@@ -277,7 +278,7 @@ public class DocxVisitor extends CustomVisitor {
 	@Override
 	public void visit(ListItem listItem) {
 		currentParagraph = createParagraph();
-		Wml.setParagraphStyle(currentParagraph, DocxStyles.LIST_PARAGRAPH);
+		Wml.setParagraphStyle(currentParagraph, styles.id(DocxStyles.LIST_PARAGRAPH));
 		Integer numId = lists.peek();
 		if (numId != null) {
 			Wml.setNumbering(currentParagraph, listLevel(lists.size() - 1), numId);
@@ -304,7 +305,7 @@ public class DocxVisitor extends CustomVisitor {
 
 	@Override
 	public void visit(TableBlock table) {
-		currentTable = document.appendBlock(DocxTables.create(document.body(), contentPageWidth));
+		currentTable = document.appendBlock(DocxTables.create(document.body(), contentPageWidth, styles.id(DocxStyles.TABLE)));
 		visitChildren(table);
 		DocxTables.setColumnsWidth(currentTable, contentPageWidth, tableCharWidth, projectProperties);
 
@@ -353,7 +354,7 @@ public class DocxVisitor extends CustomVisitor {
 	public void visit(Code code) {
 		Element run = createInlineRun();
 		Wml.setText(run, code.getLiteral());
-		Wml.property(Wml.rPr(run), "rStyle", DocxStyles.QUOTE_CHAR);
+		Wml.property(Wml.rPr(run), "rStyle", styles.id(DocxStyles.QUOTE_CHAR));
 	}
 
 	/**
@@ -464,7 +465,7 @@ public class DocxVisitor extends CustomVisitor {
 			Wml.property(Wml.rPr(run), "strike");
 		}
 		if (htmlFormats.isOpen(Format.CODE)) {
-			Wml.property(Wml.rPr(run), "rStyle", DocxStyles.QUOTE_CHAR);
+			Wml.property(Wml.rPr(run), "rStyle", styles.id(DocxStyles.QUOTE_CHAR));
 		}
 		if (htmlFormats.isOpen(Format.SUPERSCRIPT)) {
 			Wml.property(Wml.rPr(run), "vertAlign", "superscript");
@@ -496,7 +497,7 @@ public class DocxVisitor extends CustomVisitor {
 		hyperlink.setAttributeNS(Wml.R_NS, "r:id", document.addHyperlink(destination));
 		currentRun = Wml.add(hyperlink, "r");
 		if (projectProperties.linkEnabled) {
-			Wml.property(Wml.rPr(currentRun), "rStyle", DocxStyles.HYPERLINK);
+			Wml.property(Wml.rPr(currentRun), "rStyle", styles.id(DocxStyles.HYPERLINK));
 			Wml.property(Wml.rPr(currentRun), "color", LINK_COLOR);
 		}
 	}

@@ -54,6 +54,9 @@ A command works on a document directory, by default the current directory. With 
 **-s**, **--set-version** *version*
 : man command only: append *version* to page footer, e.g. footer `mdt` and version `1.2.0` give `mdt 1.2.0`; without footer paragraph, footer is the version alone.
 
+**-t**, **--template** *name*|*file*.docx
+: docx command only: Word template, overrides **docx.template** project property; see TEMPLATES.
+
 **-h**, **--help**
 : Show help; use **mdt** *command* **--help** for command help, including project properties.
 
@@ -115,6 +118,17 @@ Set in `document.properties`, not translated, with */etc/mdt/defaults.properties
 **xlsx.table.width**
 : Excel total table width, in characters; default `100`.
 
+**docx.template**
+: Word template: a name, e.g. `report` for */etc/mdt/templates/report.docx*, or a `.docx` file path relative to document directory; default is the built-in template.
+
+## TEMPLATES
+
+A Word template is a Word document whose body content, e.g. a title page, is kept before generated content, together with headers, footers and page setup. A `{{`*name*`}}` variable is replaced in any text by document property value; a text with a variable without value is hidden with its label. Type a variable in one go: Word may split it over several runs and a variable split over different paragraphs is not replaced.
+
+Generated content uses template styles, matched by built-in style name, so templates from localized Word work too: heading 1 to 6, List Paragraph, No Spacing, Quote, Intense Quote, Hyperlink and Light Shading Accent 1. Styles missing from template are added.
+
+Named templates are installed in */etc/mdt/templates*; *default.docx* there replaces the built-in template.
+
 ## ENVIRONMENT
 
 Translation settings fall back to */etc/mdt/defaults.properties*.
@@ -141,6 +155,9 @@ Translation settings fall back to */etc/mdt/defaults.properties*.
 
 */etc/mdt/defaults.properties*
 : Installation defaults for project properties and translation settings; all samples are commented out.
+
+*/etc/mdt/templates/*name*.docx*
+: Named Word templates, see TEMPLATES.
 
 */etc/mdt/simplelogger.properties*
 : Logging configuration.

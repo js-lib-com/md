@@ -143,4 +143,21 @@ public class ProjectPropertiesTest {
 	private void write(String name, String content) throws IOException {
 		Files.writeString(new File(documentDir, name).toPath(), content);
 	}
+	@Test
+	public void GivenDocxTemplate_WhenLoad_ThenDocumentOverridesInstallationDefault() throws IOException {
+		// GIVEN
+		Properties defaults = new Properties();
+		defaults.setProperty("docx.template", "corporate");
+		Files.writeString(new File(documentDir, "document.properties").toPath(), "docx.template = report \n", UTF_8);
+
+		// WHEN
+		ProjectProperties properties = ProjectProperties.load(documentDir, defaults);
+		ProjectProperties installation = new ProjectProperties(defaults);
+		ProjectProperties none = ProjectProperties.empty();
+
+		// THEN
+		assertThat(properties.docxTemplate, equalTo("report"));
+		assertThat(installation.docxTemplate, equalTo("corporate"));
+		assertThat(none.docxTemplate, equalTo(null));
+	}
 }

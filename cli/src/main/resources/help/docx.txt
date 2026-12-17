@@ -31,12 +31,26 @@ conf/defaults.properties as fallback:
   link.enabled            Style links as hyperlinks; default false
   table.auto.fit          Compute columns width for minimal table height; default true
   table.column.min.width  Minimal column width, in percent, unless text is shorter; default 10
+  docx.template           Word template: a name, e.g. report, for installation
+                          conf/templates/report.docx, or a .docx file path relative
+                          to document directory; default is built-in template
+
+Templates:
+  A template is a Word document whose body content, e.g. title page, is kept
+  before generated content; headers, footers and page setup are kept too.
+  {{name}} variables are replaced in any text by document properties values.
+  Generated content uses template styles, matched by built-in style name, so
+  templates from localized Word work too: heading 1-6, List Paragraph, No
+  Spacing, Quote, Intense Quote, Hyperlink, Light Shading Accent 1; missing
+  styles are added. conf/templates/default.docx replaces built-in template.
 
 Options:
   -R, --recursive
                  Run on every document directory found under working
                  directory; files of working directory itself are ignored
   -c, --clean    Delete generated documents instead of generating them
+  -t, --template <name|file.docx>
+                 Word template; overrides docx.template project property
   -l, --language <lang>[,<lang>...]
                  Only documents of these translation languages, e.g. ro;
                  default language document is excluded; languages must be

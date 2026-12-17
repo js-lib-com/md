@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 public final class ProjectProperties {
 	/** Project property names; other document properties are template variables. */
 	public static final Set<String> NAMES = Set.of("source.dir", "source.files", "language", "file.name", "image.shadow", "link.enabled", "table.auto.fit",
-			"table.column.min.width", "xlsx.table.width");
+			"table.column.min.width", "xlsx.table.width", "docx.template");
 	/** Project properties file used before project properties were merged into document properties; no longer read. */
 	static final String LEGACY_PROPERTIES = "project.properties";
 
@@ -129,6 +129,11 @@ public final class ProjectProperties {
 	public final int tableColumnMinWidth;
 	/** Total table width, in characters, shared by columns when table auto-fit is enabled. Used by xlsx. */
 	public final int xlsxTableWidth;
+	/**
+	 * DOCX template, either a template name, e.g. <code>report</code>, or a <code>.docx</code> file path relative to
+	 * document directory; null for built-in default template. Used by docx.
+	 */
+	public final String docxTemplate;
 
 	public ProjectProperties(Properties properties) {
 		this.sourceDir = properties.getProperty("source.dir");
@@ -140,6 +145,8 @@ public final class ProjectProperties {
 		this.tableAutoFit = Boolean.parseBoolean(properties.getProperty("table.auto.fit", "true"));
 		this.tableColumnMinWidth = integer(properties, "table.column.min.width", 10, 0, 100);
 		this.xlsxTableWidth = integer(properties, "xlsx.table.width", 100, 10, 2000);
+		String docxTemplate = properties.getProperty("docx.template");
+		this.docxTemplate = docxTemplate == null || docxTemplate.isBlank() ? null : docxTemplate.strip();
 	}
 
 	/**

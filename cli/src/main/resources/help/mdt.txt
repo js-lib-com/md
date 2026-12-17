@@ -29,6 +29,8 @@ Options:
   -z, --gzip     man: write gzipped manual pages, e.g. mdt.1.gz
   -s, --set-version <version>
                  man: append version to page footer
+  -t, --template <name|file.docx>
+                 docx: Word template, overrides docx.template project property
   -h, --help     Show this help; use 'mdt <command> --help' for command help
   -V, --version  Show version
   -v, --verbose  Show debug messages and error stack traces

@@ -33,10 +33,12 @@ public class DocxGenerator implements CommandHandler {
 	private final Parser parser = Markdown.parser();
 	/** Requested translation languages; if empty, default language and all configured languages. */
 	private final List<String> requestedLanguages;
+	/** DOCX template overriding template from project properties, null if not set. */
+	private final String template;
 
 	/** Generator for default language and all translation languages from project properties. */
 	public DocxGenerator() {
-		this(List.of());
+		this(List.of(), null);
 	}
 
 	/**
@@ -44,7 +46,16 @@ public class DocxGenerator implements CommandHandler {
 	 * default language and all translation languages from project properties.
 	 */
 	public DocxGenerator(List<String> requestedLanguages) {
+		this(requestedLanguages, null);
+	}
+
+	/**
+	 * Generator for requested translation languages, see {@link #DocxGenerator(List)}, using given DOCX template, name or
+	 * file path, instead of template from project properties; null template for project properties template.
+	 */
+	public DocxGenerator(List<String> requestedLanguages, String template) {
 		this.requestedLanguages = requestedLanguages;
+		this.template = template;
 	}
 
 	@Override
@@ -92,7 +103,8 @@ public class DocxGenerator implements CommandHandler {
 		}
 		String markdown = markdown(sources.markdownSources());
 
-		DocxVisitor documentVisitor = new DocxVisitor(new DocxTemplate(documentProperties), projectProperties, documentDir);
+		DocxVisitor documentVisitor = new DocxVisitor(new DocxTemplate(template != null ? template : projectProperties.docxTemplate, documentDir, documentProperties), projectProperties,
+				documentDir);
 		documentVisitor.setFigureLabel(documentProperties.getProperty("figure.label", DocxVisitor.DEFAULT_FIGURE_LABEL));
 		File revisionsFile = sources.revisions();
 		if (revisionsFile.isFile()) {

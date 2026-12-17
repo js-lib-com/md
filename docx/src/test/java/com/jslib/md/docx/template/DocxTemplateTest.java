@@ -6,7 +6,11 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.Assert.assertThrows;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -172,6 +176,117 @@ public class DocxTemplateTest {
 		for (Map.Entry<String, String> entry : entries.entrySet()) {
 			assertThat(entry.getKey(), entry.getValue(), not(containsString("{{")));
 		}
+	}
+
+	@Test
+	public void GivenVariableSplitOverRuns_WhenInject_ThenMergeIntoFirstRun() {
+		// GIVEN
+		properties.setProperty("document.version", "1.2");
+		String source = "<w:p><w:r><w:t>Version {{document.</w:t></w:r><w:proofErr w:type=\"spellStart\"/>"
+				+ "<w:r><w:rPr><w:b/></w:rPr><w:t>version}}</w:t></w:r><w:r><w:t xml:space=\"preserve\"> final</w:t></w:r></w:p>";
+
+		// WHEN
+		String xml = DocxTemplate.inject(source, properties);
+
+		// THEN
+		assertThat(xml, equalTo("<w:p><w:r><w:t xml:space=\"preserve\">Version 1.2</w:t></w:r><w:proofErr w:type=\"spellStart\"/>"
+				+ "<w:r><w:rPr><w:b/></w:rPr><w:t xml:space=\"preserve\"></w:t></w:r><w:r><w:t xml:space=\"preserve\"> final</w:t></w:r></w:p>"));
+	}
+
+	@Test
+	public void GivenBracesSplitOverRuns_WhenInject_ThenReplaceVariable() {
+		// GIVEN
+		properties.setProperty("document.title", "Manual");
+		String source = "<w:p><w:r><w:t>{</w:t></w:r><w:r><w:t>{document.title}</w:t></w:r><w:r><w:t>}</w:t></w:r></w:p>";
+
+		// WHEN
+		String xml = DocxTemplate.inject(source, properties);
+
+		// THEN
+		assertThat(xml, equalTo("<w:p><w:r><w:t xml:space=\"preserve\">Manual</w:t></w:r><w:r><w:t xml:space=\"preserve\"></w:t></w:r>"
+				+ "<w:r><w:t xml:space=\"preserve\"></w:t></w:r></w:p>"));
+	}
+
+	@Test
+	public void GivenMissingVariableSplitOverRuns_WhenInject_ThenEmptyMergedTextElement() {
+		// GIVEN
+		String source = "<w:p><w:r><w:t>Version {{document.</w:t></w:r><w:r><w:t>version}}</w:t></w:r><w:r><w:t>, draft</w:t></w:r></w:p>";
+		Set<String> missingVariables = new TreeSet<>();
+
+		// WHEN
+		String xml = DocxTemplate.inject(source, properties, missingVariables);
+
+		// THEN
+		assertThat(xml, equalTo("<w:p><w:r><w:t xml:space=\"preserve\"></w:t></w:r><w:r><w:t xml:space=\"preserve\"></w:t></w:r><w:r><w:t>, draft</w:t></w:r></w:p>"));
+		assertThat(missingVariables, contains("document.version"));
+	}
+
+	@Test
+	public void GivenBracesInDifferentParagraphs_WhenInject_ThenKeepUnchanged() {
+		// GIVEN
+		String source = "<w:p><w:r><w:t>{{document.</w:t></w:r></w:p><w:p><w:pPr/><w:r><w:t>title}}</w:t></w:r></w:p>";
+
+		// WHEN
+		String xml = DocxTemplate.inject(source, properties);
+
+		// THEN
+		assertThat(xml, equalTo(source));
+	}
+
+	@Test
+	public void GivenNoTemplate_WhenOpen_ThenUseBuiltInDefault() throws IOException {
+		// GIVEN
+		String template = null;
+
+		// WHEN
+		Map<String, String> entries = entries(DocxTemplate.open(template, null));
+
+		// THEN
+		assertThat(entries.get("word/document.xml"), containsString("{{document.title}}"));
+	}
+
+	@Test
+	public void GivenTemplateName_WhenOpen_ThenLoadTemplatesResource() throws IOException {
+		// GIVEN
+		String template = "custom";
+
+		// WHEN
+		DocxTemplate docxTemplate = new DocxTemplate(template, null, properties);
+
+		// THEN
+		assertThat(entries(docxTemplate.getInputStream()).get("word/document.xml"), notNullValue());
+	}
+
+	@Test
+	public void GivenTemplateFilePath_WhenOpen_ThenLoadFileRelativeToDocumentDir() throws IOException {
+		// GIVEN
+		File documentDir = new File("src/test/resources");
+
+		// WHEN
+		Map<String, String> relative = entries(DocxTemplate.open("custom-template.docx", documentDir));
+		Map<String, String> nested = entries(DocxTemplate.open("../resources/templates/custom.docx", documentDir));
+		Map<String, String> absolute = entries(DocxTemplate.open(new File("src/test/resources/custom-template.docx").getAbsolutePath(), new File("missing")));
+
+		// THEN
+		assertThat(relative.get("word/document.xml"), notNullValue());
+		assertThat(nested.get("word/document.xml"), notNullValue());
+		assertThat(absolute.get("word/document.xml"), notNullValue());
+	}
+
+	@Test
+	public void GivenMissingTemplate_WhenOpen_ThenThrow() {
+		// GIVEN
+		File documentDir = new File("src/test/resources");
+
+		// WHEN
+		FileNotFoundException missingName = assertThrows(FileNotFoundException.class, () -> DocxTemplate.open("missing", documentDir));
+		FileNotFoundException missingFile = assertThrows(FileNotFoundException.class, () -> DocxTemplate.open("missing.docx", documentDir));
+		IllegalArgumentException invalidName = assertThrows(IllegalArgumentException.class, () -> DocxTemplate.open("my report", documentDir));
+
+		// THEN
+		assertThat(missingName.getMessage(), containsString("conf/templates/missing.docx"));
+		assertThat(missingFile.getMessage(), containsString("missing.docx"));
+		assertThat(invalidName.getMessage(), containsString("my report"));
 	}
 
 	private static Map<String, String> entries(InputStream stream) throws IOException {

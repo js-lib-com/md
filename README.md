@@ -100,10 +100,34 @@ Excel workbooks do not infer document properties: without author the workbook cr
 | `image.shadow`           | `false`                                                                          |
 | `link.enabled`           | `false`                                                                          |
 | `xlsx.table.width`       | 100 characters                                                                   |
+| `docx.template`          | Built-in template; see [Word templates](#word-templates)                         |
 
 Project properties are set in `document.properties`, beside document properties. They are read only from the default
 language file and are left out of translations, so `document_<lang>.properties` holds only translated document
 properties.
+
+## Word templates
+
+`docx.template` project property, or `--template` / `-t` option, selects the Word template:
+
+- a name, e.g. `report`, loads `conf/templates/report.docx` from the installation; `default` is the built-in template,
+  replaced by `conf/templates/default.docx` if present;
+- a value with a path separator or `.docx` extension is a file path, relative to the document directory, e.g.
+  `docx.template=../templates/letter.docx`.
+
+Set `docx.template` in `conf/defaults.properties` to change the template for all documents of an installation.
+
+A template is a Word document; its body content, e.g. title page, headers, footers and page setup are kept and the
+generated content is added at its end. `{{name}}` variables are replaced in any text, including headers, footers and
+document metadata, by document properties. Word may split a typed variable over several runs, e.g. after spell
+checking; such variables are merged back, with the formatting of their first character, as long as they are in the same
+paragraph. A malformed variable is logged as a warning.
+
+Generated content uses template styles, found by style ID or by built-in style name, so templates saved by localized
+Word, with style IDs like `Titlu1`, keep their look: `heading 1` to `heading 6`, `List Paragraph`, `No Spacing`,
+`Quote` and its linked character style, `Intense Quote`, `Hyperlink` and `Light Shading Accent 1` table style. Styles
+missing from template are added with built-in definitions. A template without lists, thus without numbering part, is
+accepted too.
 
 ## Installation defaults
 

@@ -360,4 +360,37 @@ public class ArgumentsTest {
 		UsageException exception = assertThrows(UsageException.class, () -> Arguments.parse("docx", "--gzip", dir.getPath()));
 		assertThat(exception.getMessage(), equalTo("option --gzip is not supported by docx command"));
 	}
+	@Test
+	public void GivenTemplateOption_WhenParse_ThenSetTemplate() throws UsageException {
+		// GIVEN
+		String[] longOption = { "docx", "--template", "report", dir.getPath() };
+		String[] equalOption = { "docx", "--template=templates/report.docx", dir.getPath() };
+		String[] shortOption = { "-t", "report", "docx", dir.getPath() };
+
+		// WHEN
+		Arguments longArguments = Arguments.parse(longOption);
+		Arguments equalArguments = Arguments.parse(equalOption);
+		Arguments shortArguments = Arguments.parse(shortOption);
+
+		// THEN
+		assertThat(longArguments.template, equalTo("report"));
+		assertThat(equalArguments.template, equalTo("templates/report.docx"));
+		assertThat(shortArguments.template, equalTo("report"));
+	}
+
+	@Test
+	public void GivenTemplateOptionWithOtherCommandOrWithoutValue_WhenParse_ThenThrow() {
+		// GIVEN
+		String path = dir.getPath();
+
+		// WHEN
+		String xlsxMessage = usageMessage("xlsx", "--template", "report", path);
+		String missingMessage = usageMessage("docx", path, "-t");
+		String blankMessage = usageMessage("docx", "--template=", path);
+
+		// THEN
+		assertThat(xlsxMessage, equalTo("option --template is not supported by xlsx command"));
+		assertThat(missingMessage, equalTo("option -t requires a value, e.g. -t report"));
+		assertThat(blankMessage, equalTo("invalid template ''"));
+	}
 }

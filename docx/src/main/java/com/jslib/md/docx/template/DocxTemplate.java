@@ -4,8 +4,14 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
@@ -26,26 +32,94 @@ import com.jslib.md.docx.xml.Wml;
  * without value, i.e. missing or blank property, is replaced by empty text. Moreover, a WordprocessingML text element
  * with a variable without value is emptied, together with its static text, so that a label like
  * <code>Version {{document.version}}</code> is not displayed without value.
+ * <p>
+ * Word may split a variable typed in a document over several runs, e.g. because of spell checking or editing session
+ * marks; before injection, a variable split over text elements of the same paragraph is moved into the text element
+ * holding its start, so that it gets formatting of its first character.
+ * <p>
+ * Template is selected by name or by file path, see {@link #open(String, File)}. Named templates are class path
+ * resources <code>/templates/&lt;name&gt;.docx</code>, so that a template from installation <code>conf/templates</code>
+ * directory, first on class path, takes precedence over built-in templates with the same name.
  */
 public class DocxTemplate {
 	private static final Logger log = LoggerFactory.getLogger(DocxTemplate.class);
 
-	private static final String TEMPLATE_RESOURCE = "/template.docx";
-	private static final Pattern VARIABLE = Pattern.compile("\\{\\{([^{}]+)}}");
+	/** Name of built-in template, used when no template is configured. */
+	public static final String DEFAULT_NAME = "default";
+	private static final String TEMPLATES_DIR = "/templates/";
+	private static final Pattern TEMPLATE_NAME = Pattern.compile("[A-Za-z0-9_-]+");
+
+	/** Variable with name; name excludes markup so that a variable never spans XML elements. */
+	private static final Pattern VARIABLE = Pattern.compile("\\{\\{([^{}<>]+)}}");
 	/** WordprocessingML text element, with start tag, text content and end tag groups. */
 	private static final Pattern TEXT_ELEMENT = Pattern.compile("(<w:t(?:\\s[^>]*)?>)([^<]*)(</w:t>)");
+	/** Paragraph start or end tag; text elements separated by a paragraph boundary belong to different paragraphs. */
+	private static final Pattern PARAGRAPH_BOUNDARY = Pattern.compile("</?w:p[\\s>/]");
 
 	private final byte[] document;
 
+	/** Built-in default template with variables injected from properties. */
 	public DocxTemplate(Properties properties) throws IOException {
-		this(DocxTemplate.class.getResourceAsStream(TEMPLATE_RESOURCE), properties);
+		this(DEFAULT_NAME, null, properties);
+	}
+
+	/**
+	 * Template selected by name or file path, see {@link #open(String, File)}, with variables injected from properties.
+	 */
+	public DocxTemplate(String template, File documentDir, Properties properties) throws IOException {
+		try (InputStream stream = open(template, documentDir)) {
+			this.document = process(stream, properties);
+		}
+	}
+
+	/**
+	 * Open template stream. Template is either a file path, if it contains a path separator or has <code>.docx</code>
+	 * extension, relative to document directory, or a template name, resolved to class path resource
+	 * <code>/templates/&lt;name&gt;.docx</code>. Null or blank template selects {@link #DEFAULT_NAME}.
+	 *
+	 * @throws IllegalArgumentException if template name is not valid.
+	 * @throws FileNotFoundException if template file or named template is missing.
+	 */
+	static InputStream open(String template, File documentDir) throws IOException {
+		if (template == null || template.isBlank()) {
+			template = DEFAULT_NAME;
+		}
+		template = template.strip();
+		if (isPath(template)) {
+			File file = new File(template);
+			if (!file.isAbsolute() && documentDir != null) {
+				file = new File(documentDir, template);
+			}
+			if (!file.isFile()) {
+				throw new FileNotFoundException("Missing DOCX template file " + file);
+			}
+			log.debug("Use template file {}", file);
+			return new FileInputStream(file);
+		}
+		if (!TEMPLATE_NAME.matcher(template).matches()) {
+			throw new IllegalArgumentException(String.format("Invalid DOCX template name '%s'. Expected letters, digits, '-' and '_', or a .docx file path.", template));
+		}
+		String resource = TEMPLATES_DIR + template + ".docx";
+		InputStream stream = DocxTemplate.class.getResourceAsStream(resource);
+		if (stream == null) {
+			throw new FileNotFoundException(String.format("Missing DOCX template '%s'. Named templates are conf/templates/%s.docx files from installation directory.", template, template));
+		}
+		log.debug("Use template {} from {}", template, DocxTemplate.class.getResource(resource));
+		return stream;
+	}
+
+	private static boolean isPath(String template) {
+		return template.indexOf('/') >= 0 || template.indexOf('\\') >= 0 || template.toLowerCase(Locale.ROOT).endsWith(".docx");
 	}
 
 	DocxTemplate(InputStream templateStream, Properties properties) throws IOException {
-		if (templateStream == null) {
-			throw new IOException("Missing template resource " + TEMPLATE_RESOURCE);
-		}
+		this.document = process(templateStream, properties);
+	}
 
+	private static byte[] process(InputStream templateStream, Properties properties) throws IOException {
+		if (templateStream == null) {
+			throw new IOException("Missing DOCX template stream.");
+		}
 		Set<String> missingVariables = new TreeSet<>();
 		ByteArrayOutputStream buffer = new ByteArrayOutputStream();
 		try (ZipInputStream zipInput = new ZipInputStream(templateStream); ZipOutputStream zipOutput = new ZipOutputStream(buffer)) {
@@ -61,11 +135,10 @@ public class DocxTemplate {
 				zipOutput.closeEntry();
 			}
 		}
-		this.document = buffer.toByteArray();
-
 		if (!missingVariables.isEmpty()) {
 			log.warn("Missing values for template variables, left empty: {}", String.join(", ", missingVariables));
 		}
+		return buffer.toByteArray();
 	}
 
 	public InputStream getInputStream() {
@@ -81,7 +154,89 @@ public class DocxTemplate {
 	 * missing variables set. Text elements with a variable without value are emptied, static text included.
 	 */
 	static String inject(String xml, Properties properties, Set<String> missingVariables) {
+		xml = mergeSplitVariables(xml);
 		return injectVariables(emptyTextsWithMissingVariables(xml, properties, missingVariables), properties, missingVariables);
+	}
+
+	/**
+	 * Move every variable split over text elements of the same paragraph into the text element holding variable start.
+	 * Paragraph text is unchanged; only its distribution over text elements changes. Text elements with unbalanced
+	 * variable braces left after merging are logged as malformed variables.
+	 */
+	static String mergeSplitVariables(String xml) {
+		List<TextElement> texts = new ArrayList<>();
+		Matcher matcher = TEXT_ELEMENT.matcher(xml);
+		while (matcher.find()) {
+			texts.add(new TextElement(matcher));
+		}
+		if (texts.isEmpty()) {
+			return xml;
+		}
+
+		int paragraphStart = 0;
+		for (int i = 1; i < texts.size(); ++i) {
+			if (PARAGRAPH_BOUNDARY.matcher(xml).region(texts.get(i - 1).end, texts.get(i).start).find()) {
+				mergeParagraph(texts.subList(paragraphStart, i));
+				paragraphStart = i;
+			}
+		}
+		mergeParagraph(texts.subList(paragraphStart, texts.size()));
+
+		StringBuilder builder = new StringBuilder();
+		int position = 0;
+		for (TextElement text : texts) {
+			builder.append(xml, position, text.start);
+			builder.append(text.changed() ? text.xml() : xml.substring(text.start, text.end));
+			position = text.end;
+		}
+		builder.append(xml, position, xml.length());
+		return builder.toString();
+	}
+
+	/** Merge variables split over paragraph text elements; text elements are updated in place. */
+	private static void mergeParagraph(List<TextElement> texts) {
+		StringBuilder paragraph = new StringBuilder();
+		for (TextElement text : texts) {
+			paragraph.append(text.text);
+		}
+		// index of text element owning every paragraph character
+		int[] owners = new int[paragraph.length()];
+		int index = 0;
+		for (int i = 0; i < texts.size(); ++i) {
+			for (int j = 0; j < texts.get(i).text.length(); ++j) {
+				owners[index++] = i;
+			}
+		}
+
+		boolean split = false;
+		Matcher variables = VARIABLE.matcher(paragraph);
+		while (variables.find()) {
+			int owner = owners[variables.start()];
+			for (int i = variables.start(); i < variables.end(); ++i) {
+				if (owners[i] != owner) {
+					owners[i] = owner;
+					split = true;
+				}
+			}
+		}
+		if (split) {
+			StringBuilder[] builders = new StringBuilder[texts.size()];
+			for (int i = 0; i < builders.length; ++i) {
+				builders[i] = new StringBuilder();
+			}
+			for (int i = 0; i < owners.length; ++i) {
+				builders[owners[i]].append(paragraph.charAt(i));
+			}
+			for (int i = 0; i < builders.length; ++i) {
+				texts.get(i).newText = builders[i].toString();
+			}
+			log.debug("Merge split template variables: {}", paragraph);
+		}
+
+		String rest = VARIABLE.matcher(paragraph).replaceAll("");
+		if (rest.contains("{{") || rest.contains("}}")) {
+			log.warn("Malformed template variable in text '{}'. Expected {{name}}.", paragraph);
+		}
 	}
 
 	/** Empty text elements with at least one variable without value; static text of emptied elements is removed too. */
@@ -129,6 +284,35 @@ public class DocxTemplate {
 	private static String value(Properties properties, String name) {
 		String value = properties.getProperty(name);
 		return value == null || value.isBlank() ? null : value;
+	}
+
+	/** WordprocessingML text element found in XML text. */
+	private static final class TextElement {
+		final int start;
+		final int end;
+		final String startTag;
+		final String text;
+		final String endTag;
+		/** Text content after merging split variables, null if unchanged. */
+		String newText;
+
+		TextElement(Matcher matcher) {
+			this.start = matcher.start();
+			this.end = matcher.end();
+			this.startTag = matcher.group(1);
+			this.text = matcher.group(2);
+			this.endTag = matcher.group(3);
+		}
+
+		boolean changed() {
+			return newText != null && !newText.equals(text);
+		}
+
+		/** Text element with new text; spaces are preserved since moved text may start or end with spaces. */
+		String xml() {
+			String tag = startTag.contains("xml:space") ? startTag : "<w:t xml:space=\"preserve\"" + startTag.substring("<w:t".length());
+			return tag + newText + endTag;
+		}
 	}
 
 	private static boolean isXml(String entryName) {

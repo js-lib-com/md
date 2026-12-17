@@ -1,0 +1,8 @@
+<w:style w:type="paragraph" w:styleId="NoSpacing" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+	<w:name w:val="No Spacing" />
+	<w:uiPriority w:val="1" />
+	<w:qFormat />
+	<w:pPr>
+		<w:spacing w:after="0" w:line="240" w:lineRule="auto" />
+	</w:pPr>
+</w:style>

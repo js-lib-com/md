@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
@@ -31,6 +32,10 @@ public class DocxDocument {
 
 	public static final String HYPERLINK_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink";
 	public static final String IMAGE_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image";
+	public static final String NUMBERING_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering";
+	private static final String NUMBERING_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml";
+	private static final String EMPTY_NUMBERING = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+			+ "<w:numbering xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"/>";
 
 	private static final String CONTENT_TYPES_PART = "[Content_Types].xml";
 	private static final String DOCUMENT_PART = "word/document.xml";
@@ -73,7 +78,7 @@ public class DocxDocument {
 				}
 			}
 		}
-		for (String required : new String[] { CONTENT_TYPES_PART, DOCUMENT_PART, DOCUMENT_RELS_PART, STYLES_PART, NUMBERING_PART }) {
+		for (String required : new String[] { CONTENT_TYPES_PART, DOCUMENT_PART, DOCUMENT_RELS_PART, STYLES_PART }) {
 			if (!parts.containsKey(required)) {
 				throw new IOException("Invalid DOCX template. Missing part " + required);
 			}
@@ -85,6 +90,10 @@ public class DocxDocument {
 			if (id.matches("rId\\d+")) {
 				nextRelId = Math.max(nextRelId, Integer.parseInt(id.substring(3)) + 1);
 			}
+		}
+		if (!parts.containsKey(NUMBERING_PART)) {
+			// Word does not create numbering part for documents without lists, e.g. template created from blank document
+			addNumberingPart();
 		}
 		nextImageIndex = 1;
 		while (hasMediaPart(nextImageIndex)) {
@@ -216,6 +225,17 @@ public class DocxDocument {
 		}
 		relationships.getDocumentElement().appendChild(relationship);
 		return id;
+	}
+
+	/** Add empty numbering part, with its main document relationship and content type. */
+	private void addNumberingPart() {
+		parts.put(NUMBERING_PART, EMPTY_NUMBERING.getBytes(StandardCharsets.UTF_8));
+		addRelationship(NUMBERING_REL, NUMBERING_PART.substring("word/".length()), false);
+		Element types = contentTypes().getDocumentElement();
+		Element type = contentTypes().createElementNS(TYPES_NS, "Override");
+		type.setAttribute("PartName", "/" + NUMBERING_PART);
+		type.setAttribute("ContentType", NUMBERING_CONTENT_TYPE);
+		types.appendChild(type);
 	}
 
 	private void addDefaultContentType(String extension, String contentType) {
