@@ -1,5 +1,5 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
-invoice, quotation and purchase-order.
+invoice, quotation, purchase-order and delivery-note.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -573,10 +573,23 @@ def purchase_order(out):
                subject='{{document.subtitle}}')
 
 
+def delivery_note(out):
+    """Delivery note: number, date, customer order and reference; deliver to customer and shipment details; document
+    subtitle as subject line. Items without prices and a received by line are document content."""
+    commercial(out, 'delivery-note', 'Delivery Note', '0369A1', 'E8F3FA',
+               meta=[('No. {{delivery.number}}', {}), ('Date {{document.date}}', {}),
+                     ('Your order {{delivery.order}}', {}), ('Reference {{delivery.reference}}', dict(color='muted'))],
+               customer_label='Deliver to', side_label='Shipment',
+               side=[('Carrier {{delivery.carrier}}', {}), ('Tracking {{delivery.tracking}}', {}),
+                     ('Packages {{delivery.packages}}', {}), ('Weight {{delivery.weight}}', {})],
+               subject='{{document.subtitle}}')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
-    for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order):
+    for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
+                 delivery_note):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
