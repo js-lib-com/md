@@ -6,7 +6,7 @@ shell tools, can do the conversion without reading the generator source. Facts b
 `docx/src/main/java/com/jslib/md/docx`; class names are given where a detail matters.
 
 `make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo`, `letter`,
-`invoice` and `quotation` templates from scratch and is a working reference for every rule below.
+`invoice`, `quotation` and `purchase-order` templates from scratch and is a working reference for every rule below.
 
 ## How the generator uses a template
 
@@ -53,7 +53,8 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `company.registration`, `company.vat`, `company.bank`, `company.iban`, `company.swift`, `recipient.name`,
 `recipient.company`, `recipient.address`, `recipient.city`, `recipient.vat`, `letter.place`, `invoice.number`,
 `invoice.due`, `invoice.reference`, `invoice.terms`, `quote.number`, `quote.valid`, `quote.reference`,
-`quote.delivery`, `quote.terms`.
+`quote.delivery`, `quote.terms`, `order.number`, `order.delivery`, `order.reference`, `order.terms`,
+`shipping.name`, `shipping.address`, `shipping.city`.
 Reuse them when they fit, so that existing `document.properties` files work with the new template.
 
 ### Missing values hide their text element

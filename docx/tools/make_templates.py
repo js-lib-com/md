@@ -1,5 +1,5 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
-invoice and quotation.
+invoice, quotation and purchase-order.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -561,10 +561,22 @@ def quotation(out):
                subject='{{document.subtitle}}')
 
 
+def purchase_order(out):
+    """Purchase order: number, date, delivery date and reference; supplier and ship to address with payment terms;
+    document subtitle as subject line. Buyer is the company; supplier uses recipient variables."""
+    commercial(out, 'purchase-order', 'Purchase Order', '166534', 'EDF7EF',
+               meta=[('No. {{order.number}}', {}), ('Date {{document.date}}', {}), ('Deliver by {{order.delivery}}', {}),
+                     ('Reference {{order.reference}}', dict(color='muted'))],
+               customer_label='Supplier', side_label='Ship to',
+               side=[('{{shipping.name}}', dict(bold=True)), ('{{shipping.address}}', {}), ('{{shipping.city}}', {}),
+                     ('Payment {{order.terms}}', dict(color='muted'))],
+               subject='{{document.subtitle}}')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
-    for make in (report, minimal, academic, memo, letter, invoice, quotation):
+    for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order):
         make(out)
-        print('Created', out / (make.__name__ + '.docx'))
+        print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

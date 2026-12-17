@@ -434,8 +434,9 @@ public class MainTest {
 		String output = out();
 		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
 		assertThat(output, startsWith("Built-in templates:"));
-		assertThat(output, containsString("  default      Cover page"));
-		assertThat(output, containsString("  report       "));
+		// names are padded to the longest template name
+		assertThat(output.matches("(?s).*\\n  default +Cover page.*"), equalTo(true));
+		assertThat(output.matches("(?s).*\\n  report +\\S.*"), equalTo(true));
 		assertThat(output, containsString("User defined templates:"));
 	}
 }
