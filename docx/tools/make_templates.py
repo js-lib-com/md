@@ -1,4 +1,4 @@
-"""Generate built-in DOCX templates for mdt docx: report, minimal, academic and memo.
+"""Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo and letter.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -241,8 +241,10 @@ def header_footer(kind, content):
     return XML_DECL + f'<w:{tag} {W_NS}>{content}</w:{tag}>'
 
 
-def sect_pr(t, has_header, has_footer, title_page):
+def sect_pr(t, has_header, has_footer, title_page, has_first_footer=False):
     refs = ''
+    if has_first_footer:
+        refs += '<w:footerReference w:type="first" r:id="rIdFirstFooter"/>'
     if has_header:
         refs += '<w:headerReference w:type="default" r:id="rIdHeader"/>'
     if has_footer:
@@ -253,9 +255,11 @@ def sect_pr(t, has_header, has_footer, title_page):
             + ('<w:titlePg/>' if title_page else '') + '<w:docGrid w:linePitch="360"/></w:sectPr>')
 
 
-def write_docx(path, t, body, header=None, footer=None, title_page=False):
+def write_docx(path, t, body, header=None, footer=None, title_page=False, first_footer=None):
+    """Write template; with title page, header and footer apply from second page and first footer to first page."""
     document = (XML_DECL + f'<w:document {W_NS}><w:body>{body}'
-                + sect_pr(t, header is not None, footer is not None, title_page) + '</w:body></w:document>')
+                + sect_pr(t, header is not None, footer is not None, title_page, first_footer is not None)
+                + '</w:body></w:document>')
     rels = ('<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
             '<Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>')
     overrides = ('<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
@@ -272,6 +276,10 @@ def write_docx(path, t, body, header=None, footer=None, title_page=False):
         rels += '<Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>'
         overrides += '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>'
         parts['word/footer1.xml'] = header_footer('footer', footer)
+    if first_footer is not None:
+        rels += '<Relationship Id="rIdFirstFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer2.xml"/>'
+        overrides += '<Override PartName="/word/footer2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>'
+        parts['word/footer2.xml'] = header_footer('footer', first_footer)
 
     files = {
         '[Content_Types].xml': XML_DECL + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -303,7 +311,8 @@ def write_docx(path, t, body, header=None, footer=None, title_page=False):
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as docx:
         # content types first, as Word writes it
         for name in ['[Content_Types].xml'] + [n for n in files if n != '[Content_Types].xml']:
-            docx.writestr(name, files[name])
+            # fixed timestamp, so that unchanged templates are byte for byte identical on every run
+            docx.writestr(zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0)), files[name], zipfile.ZIP_DEFLATED)
 
 
 # ---------------------------------------------------------------- templates
@@ -425,10 +434,49 @@ def memo(out):
     write_docx(out / 'memo.docx', t, body, None, footer)
 
 
+def letter(out):
+    """Business letter: letterhead, recipient address, place and date, subject; salutation, body, closing and
+    signature are document content. Continuation header with recipient, date and page number from second page;
+    company details in first page footer."""
+    accent, dark, muted, light = '1E3A5F', '1F2937', '6B7280', 'EEF2F7'
+    t = dict(body_font='Calibri', heading_font='Georgia', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, accent, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(280, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=light, table_bands=False, quote_bar=accent,
+             title_ppr='<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:color w:val="{accent}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="0"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="20"/><w:szCs w:val="20"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    small = dict(color=muted, size=18)
+    # every optional value with its separator in its own text element, so that a missing value hides its separator
+    contact = (run('{{company.address}}', **small) + run(' · {{company.phone}}', **small)
+               + run(' · {{company.email}}', **small) + run(' · {{company.website}}', **small))
+    recipient = lambda variable: para(run(variable), 'NoSpacing')
+    body = (para(run('{{company.name}}'), 'Title')
+            + para(contact, 'NoSpacing',
+                   f'<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="6" w:color="{accent}"/></w:pBdr>'
+                   '<w:spacing w:before="60" w:after="0"/>')
+            + spacer(960)
+            + recipient('{{recipient.name}}')
+            + recipient('{{recipient.company}}')
+            + recipient('{{recipient.address}}')
+            + recipient('{{recipient.city}}')
+            + para(run('{{letter.place}}, ') + run('{{document.date}}'), 'Normal',
+                   f'<w:jc w:val="right"/><w:spacing w:before="600" w:after="480"/>')
+            + para(run('{{document.title}}', bold=True), 'Normal', '<w:spacing w:after="360"/>'))
+    header = para(run('{{recipient.name}}') + run(' · {{document.date}}') + tab() + tab() + run('Page ') + field('PAGE'),
+                  'Header', f'<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>')
+    first_footer = para(run('{{company.name}}', bold=True) + run(' · {{company.registration}}'), 'Footer',
+                        '<w:jc w:val="center"/>')
+    write_docx(out / 'letter.docx', t, body, header, None, title_page=True, first_footer=first_footer)
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
-    for make in (report, minimal, academic, memo):
+    for make in (report, minimal, academic, memo, letter):
         make(out)
         print('Created', out / (make.__name__ + '.docx'))

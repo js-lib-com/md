@@ -1,0 +1,308 @@
+# Converting a Word document into an mdt template
+
+This guide explains how to turn an ordinary `.docx` file, e.g. a corporate letterhead, a report designed in Word or a
+downloaded sample, into a template for `mdt docx`. It is written so that a person, or an AI agent with only file and
+shell tools, can do the conversion without reading the generator source. Facts below are taken from
+`docx/src/main/java/com/jslib/md/docx`; class names are given where a detail matters.
+
+`make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo` and `letter`
+templates from scratch and is a working reference for every rule below.
+
+## How the generator uses a template
+
+`mdt docx` opens the template, replaces variables, then appends the Markdown content. Knowing the exact order explains
+most conversion decisions:
+
+1. **Variables are replaced** in every `.xml` and `.rels` part of the package (`DocxTemplate`): `word/document.xml`,
+   headers, footers, `docProps/core.xml`, `docProps/app.xml` and so on. Other parts, e.g. images, are copied unchanged.
+2. **Styles are resolved** (`DocxStyles`): the generator looks up the styles it needs in `word/styles.xml` and adds
+   built-in definitions for missing ones.
+3. **Numbering is added** (`DocxNumbering`): new abstract numberings for headings, bullets and ordered lists are added
+   to `word/numbering.xml`, created if missing. Existing numberings are left alone.
+4. **Content is appended** at the end of the body, just before the final body `<w:sectPr>` (`DocxDocument.appendBlock`).
+   Nothing in the template body is removed or moved.
+5. **Revisions are added** as rows of the template revisions table, if any (`DocxRevisions`).
+
+Consequences:
+
+- Everything in the template body stays, **before** the generated content: cover page, letterhead, revisions table,
+  table of contents. Sample text from the original document must be deleted, or it shows up in every document.
+- Nothing can be placed **after** the generated content. A letter closing, a signature block or a back cover cannot be
+  in the template; they belong in the Markdown sources.
+- Generated content uses page setup, i.e. page size and margins, of the **final** body `<w:sectPr>`; it must have
+  `<w:pgSz>`, otherwise generation fails with "Missing page size section properties". Headers and footers of that
+  section apply to the generated pages.
+
+## Variables
+
+A variable is `{{name}}` typed anywhere in the document, headers, footers or document properties (File > Info >
+Properties). Name is any text without `{`, `}`, `<` and `>`, conventionally dotted lowercase, e.g. `document.title`.
+
+Values come from `document.properties` in the document directory, or `document_<lang>.properties` for translations.
+Any property name works, so a template may introduce its own variables, e.g. `recipient.name`. These values are
+inferred when not set (`DocumentDefaults`):
+
+| Variable          | Inferred value                                                     |
+|-------------------|--------------------------------------------------------------------|
+| `document.title`  | Directory name, words capitalized, e.g. `user-guide` to User Guide |
+| `document.author` | Author of the newest `revisions.md` row, otherwise OS user name    |
+| `document.date`   | Date of the newest `revisions.md` row, otherwise today, ISO format |
+
+Conventional names used by the built-in templates: `document.subtitle`, `document.version`, `document.abstract`,
+`company.name`, `company.logotype`, `company.address`, `company.phone`, `company.email`, `company.website`,
+`company.registration`, `recipient.name`, `recipient.company`, `recipient.address`, `recipient.city`, `letter.place`.
+Reuse them when they fit, so that existing `document.properties` files work with the new template.
+
+### Missing values hide their text element
+
+A variable without value, missing or blank, empties the **whole WordprocessingML text element** (`<w:t>`) holding it,
+static text included. This is how optional labels disappear with their values, and it is the main design tool:
+
+```xml
+<!-- "Version 1.2", or nothing at all when document.version is not set -->
+<w:r><w:t>Version {{document.version}}</w:t></w:r>
+
+<!-- "Jane · 2026-12-15 · Version 1.2"; every separator travels with the value after it -->
+<w:r><w:t>{{document.author}}</w:t></w:r>
+<w:r><w:t xml:space="preserve"> · {{document.date}}</w:t></w:r>
+<w:r><w:t xml:space="preserve"> · Version {{document.version}}</w:t></w:r>
+```
+
+Rules that follow:
+
+- Put a label and its value in the same run, and therefore the same `<w:t>`, when the label must vanish with the value.
+- Put independent values in **separate runs**; two variables in one `<w:t>` both disappear if either is missing.
+- To keep a label visible regardless, e.g. a bold "From:" label, give it its own run.
+- The emptied element leaves its paragraph in place: a paragraph holding only a missing variable becomes an empty
+  line. There is no way to remove the paragraph itself, so prefer optional values inline, with separators, over one
+  paragraph per optional value, unless the values are normally all set, e.g. an address block.
+- Any leading or trailing space in a `<w:t>` needs `xml:space="preserve"`.
+- Outside `<w:t>`, e.g. in `docProps/core.xml` or a field instruction, a missing variable is just replaced by empty
+  text.
+- Values are XML escaped, so `&` or `<` in a property are safe. A value is plain text: a newline in a property value
+  does not create a line break.
+
+Missing variables are logged once per document as a warning, e.g. `Missing values for template variables, left empty:
+document.subtitle`; this is normal for optional variables.
+
+### Variables split by Word
+
+Word often stores typed text in several runs, e.g. after spell checking, editing sessions (`w:rsidR`) or formatting
+changes: `{{document.` in one run and `title}}` in the next. The generator merges a variable split over runs of the
+**same paragraph** back into the run holding its first character, keeping that run formatting. A variable split over
+paragraphs is not replaced and is logged as "Malformed template variable". When editing XML directly, write each
+variable in a single run anyway; it makes the result predictable.
+
+## Styles
+
+Generated content refers to these styles. Each is resolved to the template style with the same ID, otherwise to the
+template style with the same **built-in name**, case insensitive, otherwise a built-in definition is added. Matching by
+name is what makes templates saved by localized Word work, e.g. Romanian `Titlu1` style ID with `heading 1` name.
+
+| Generated content              | Style ID               | Built-in name (`w:name`)  | Type      |
+|--------------------------------|------------------------|---------------------------|-----------|
+| Headings `#` to `######`       | `Heading1`..`Heading6` | `heading 1`..`heading 6`  | paragraph |
+| List items                     | `ListParagraph`        | `List Paragraph`          | paragraph |
+| Code block lines               | `NoSpacing`            | `No Spacing`              | paragraph |
+| Block quote paragraphs         | `IntenseQuote`         | `Intense Quote`           | paragraph |
+| Inline code                    | `QuoteChar`            | `Quote Char`              | character |
+| None, see note below           | `Quote`                | `Quote`                   | paragraph |
+| Links, if `link.enabled=true`  | `Hyperlink`            | `Hyperlink`               | character |
+| Tables                         | `LightShading-Accent1` | `Light Shading Accent 1`  | table     |
+| Body paragraphs                | none                   | default paragraph style   | paragraph |
+
+Notes:
+
+- `Quote` paragraph style is not applied to generated content; it is only used to find `Quote Char`, through its
+  `<w:link>`, since linked character styles are custom styles with localized names. Despite its name, `Quote Char`
+  styles inline code, so give it a look that reads as code, e.g. a muted color or a monospace font.
+- Body paragraphs get no style, so they use the default paragraph style, `w:default="1"`, usually `Normal`.
+- **Restyling these styles is how a template changes the look of generated content**: fonts, colors and spacing of
+  headings, the table style borders and shading, and so on. The template table style name must stay
+  `Light Shading Accent 1` even if it looks nothing like it.
+- Generated tables use `tblLook` `04A0`: the table style `firstRow` and `firstCol` conditional formats apply, banded
+  rows too; there is no last row or last column formatting.
+- Table columns width is computed from text length and the font size of the default paragraph style, or document
+  defaults, so set a realistic `w:sz` there.
+- Code blocks set font Consolas, 8 pt, blue color and a left border directly on runs and paragraphs; only spacing comes
+  from `No Spacing`. Keep `No Spacing` without big spacing or font sizes.
+- Headings are numbered `1`, `1.1`, `1.1.1` by the generator, with numbering attached to each heading paragraph, not
+  to heading styles. A template heading style with its own `<w:numPr>` is overridden for generated headings; avoid it
+  anyway. Heading indentation comes from the heading styles.
+- Figure captions are plain body paragraphs, `Figure N - description`; the label comes from the `figure.label`
+  property.
+- Titles in the template body, e.g. "Document Revisions" or "Contents", should use `Title` or a custom style, **not**
+  `heading N`, otherwise they appear in the table of contents.
+
+## Revisions table
+
+Rows of `revisions.md` are appended to the template table whose Alt Text title is `revisions`, case insensitive:
+Word Table Properties > Alt Text > Title, stored as `<w:tblCaption w:val="revisions"/>` in `<w:tblPr>`. If no body
+table has any caption, the **second** body table is used, for templates derived from the old built-in one; if tables
+have captions but none is `revisions`, or there is no such table, revisions are ignored with a warning.
+
+The table must have exactly one row, the header, e.g. Author | Date | Description; new rows get as many cells as the
+first row and plain text from `revisions.md` cells. Use a table style with a `firstRow` format for the header and mark
+the row as repeating header (`<w:tblHeader/>`) if the table may span pages. A template for letters or memos simply has
+no revisions table.
+
+## Table of contents
+
+A table of contents is a `TOC` field. Word fills it only when fields are updated, e.g. by `bin/update-fields.ps1`
+or manually. Wrap the title and the field in a Table of Contents content control, as Word does when inserting one from
+References, otherwise Word does not show the **Update Table** button when the table is selected:
+
+```xml
+<w:sdt>
+  <w:sdtPr><w:id w:val="1867510392"/>
+    <w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/></w:docPartObj>
+  </w:sdtPr>
+  <w:sdtContent>
+    <w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>Contents</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr>
+      <w:r><w:fldChar w:fldCharType="begin"/></w:r>
+      <w:r><w:instrText xml:space="preserve"> TOC \o "1-3" \h \z \u </w:instrText></w:r>
+      <w:r><w:fldChar w:fldCharType="separate"/></w:r>
+      <w:r><w:t>Update fields to build the table of contents.</w:t></w:r>
+      <w:r><w:fldChar w:fldCharType="end"/></w:r>
+    </w:p>
+  </w:sdtContent>
+</w:sdt>
+```
+
+End it with a page break paragraph, `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`, if content must start on a new page.
+
+## Conversion procedure
+
+### 1. Inspect the source document
+
+A `.docx` file is a zip archive. Unpack it into an empty working directory:
+
+```sh
+mkdir work && cd work && unzip -q ../source.docx
+```
+
+Relevant parts: `word/document.xml` body, `word/styles.xml`, `word/header*.xml` and `word/footer*.xml`,
+`word/_rels/document.xml.rels` linking them, `word/numbering.xml`, `docProps/core.xml` document properties and
+`[Content_Types].xml`. Check the final `<w:sectPr>` of the body for page size, margins, `<w:titlePg/>` and header and
+footer references.
+
+### 2. Decide what stays
+
+Keep what should appear in every document before the content: cover page, letterhead, logos, address block, revisions
+table, table of contents, plus headers, footers and page setup. Delete sample body text, sample headings, sample
+tables and sample images; delete their image relationships too, or leave them, since unused parts are harmless.
+
+When the document has several sections, the template body may keep earlier sections, e.g. a cover page section with
+different margins, ending with a paragraph holding a `<w:sectPr>` in its `<w:pPr>`; generated content always goes into
+the last section.
+
+### 3. Replace sample values with variables
+
+Replace each sample value, e.g. "Annual Report 2024", "John Smith", "Version 3", with a variable, following the rules
+of [Missing values hide their text element](#missing-values-hide-their-text-element):
+
+- one `<w:t>` per independent value, label and separator included in the same `<w:t>` as their value;
+- set `docProps/core.xml` `dc:title`, `dc:subject` and `dc:creator` to `{{document.title}}`, `{{document.subtitle}}`
+  and `{{document.author}}`, so that File > Info shows document values;
+- **content controls bound to document properties**, e.g. Word cover page title placeholders, have `<w:dataBinding>`
+  in their `<w:sdtPr>`; Word rewrites their text from the bound property on open. Either unwrap them, keeping the
+  paragraphs of `<w:sdtContent>`, or remove `<w:dataBinding>` and put the variable in the content; delete
+  `<w:showingPlcHdr/>` too, otherwise Word displays the text as a gray placeholder;
+- `DOCPROPERTY`, `TITLE` or `AUTHOR` fields show stale values until fields are updated; replace them with variables.
+
+### 4. Adapt styles
+
+In `word/styles.xml`, check every style of the [Styles](#styles) table:
+
+- present: restyle it to match the template design if needed;
+- missing: either add it, to control its look, or leave it to the generator built-in definition, which uses Office
+  2007 blue colors and may clash with the design.
+
+Make sure the default paragraph style has a font size, see table column widths above, and that `Light Shading Accent
+1` fits the design: it styles **every** Markdown table.
+
+### 5. Clean up
+
+- `<w:proofErr/>`, bookmarks and `<w:lastRenderedPageBreak/>` between the runs of a variable are harmless: merging
+  only looks at text elements of the paragraph. They can still be removed for readable XML.
+- Remove comments, tracked changes (`<w:ins>`, `<w:del>`) and the `word/comments.xml` part with its relationship and
+  content type override, if any.
+- `customXml` parts and `rsid` attributes are harmless and may stay.
+
+### 6. Repack
+
+Zip the directory content, not the directory itself, with `[Content_Types].xml` at archive root. Python, standard
+library only, gives a predictable archive on any platform:
+
+```python
+import pathlib, zipfile
+src = pathlib.Path('work')
+with zipfile.ZipFile('my-template.docx', 'w', zipfile.ZIP_DEFLATED) as docx:
+    for path in sorted(src.rglob('*')):
+        if path.is_file():
+            docx.write(path, path.relative_to(src).as_posix())
+```
+
+Every XML part must stay well formed; parse each part, e.g. with `xml.dom.minidom.parseString`, before repacking.
+
+### 7. Test
+
+Create a sample document directory with `document.properties` setting every variable the template uses, a
+`document.md` with every construct the template styles must handle, and optionally `revisions.md`:
+
+```markdown
+# Heading one
+
+Body text with **bold**, *italic*, `inline code` and a [link](https://example.com).
+
+## Heading two
+
+- bullet
+  - nested bullet
+
+1. ordered item
+
+> Block quote.
+
+| Column A | Column B |
+|----------|----------|
+| value    | value    |
+
+    code block line
+```
+
+```properties
+docx.template=../my-template.docx
+document.title=Sample
+document.subtitle=Subtitle
+document.version=1.0
+company.name=Acme
+```
+
+Then generate, update fields and look at the result:
+
+```sh
+mdt docx -v               # -v logs style resolution: "Use template style Titlu1 for Heading1", "Add style ..."
+update-fields.ps1 -Path document.docx      # Windows with Word: fill table of contents
+save-as-pdf.ps1 -Path document.docx        # Windows with Word: PDF to inspect page by page
+```
+
+Check: no `{{` left in the output, no "Malformed template variable" warning, optional labels vanish when their
+variables are removed from `document.properties`, generated headings, lists, quotes and tables match the design, and
+headers and footers show on the right pages. Generate once more with all optional variables removed to see the
+minimal case.
+
+## Installing the template
+
+- **Installation template**: copy it to `conf/templates/<name>.docx` of the command line distribution, or
+  `/etc/mdt/templates` on Debian; select it with `docx.template=<name>` or `mdt docx -t <name>`. A file there replaces
+  the built-in template with the same name. `mdt docx --list-templates` shows it under user defined templates.
+- **Document template**: keep it beside documents and select it by path, e.g. `docx.template=../templates/x.docx`;
+  any value with a path separator or `.docx` extension is a path, relative to the document directory.
+- **Built-in template**: add `docx/src/main/resources/templates/<name>.docx`, add `<name> = description` to
+  `docx/src/main/resources/docx-templates.properties` (a test checks both match), add the name to the template list of
+  `DocxGeneratorTest`, and document it in the README Word templates table, `cli/src/main/resources/help/docx.txt`,
+  `deb/src/deb/man/mdt.1.md` and `cli/src/dist/conf/templates/README.txt`. A template built from code belongs in
+  `make_templates.py`; run `python docx/tools/make_templates.py` to regenerate. Template names are letters, digits,
+  `-` and `_`.

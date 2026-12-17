@@ -123,7 +123,7 @@ Set in `document.properties`, not translated, with */etc/mdt/defaults.properties
 : Excel total table width, in characters; default `100`.
 
 **docx.template**
-: Word template: a name, e.g. `letter` for */etc/mdt/templates/letter.docx* or a built-in template, or a `.docx` file path relative to document directory; default is the built-in `default` template.
+: Word template: a name, e.g. `invoice` for */etc/mdt/templates/invoice.docx* or a built-in template, or a `.docx` file path relative to document directory; default is the built-in `default` template.
 
 ## TEMPLATES
 
@@ -133,7 +133,7 @@ Generated content uses template styles, matched by built-in style name, so templ
 
 Rows of `revisions.md` are added to the template table with Alt Text title `revisions`, or, if no table has an Alt Text title, to the second table, as in templates derived from the built-in one. A template without revisions table is valid: revisions are ignored, with a warning.
 
-Built-in templates are `default` and `report`, with cover page, revisions table and table of contents, `minimal`, with a compact title block, `academic`, a serif paper with abstract, `memo`, a memorandum with from, date and subject lines, and `hello-world`, a title banner. Only `default` and `report` have a revisions table.
+Built-in templates are `default` and `report`, with cover page, revisions table and table of contents, `minimal`, with a compact title block, `academic`, a serif paper with abstract, `memo`, a memorandum with from, date and subject lines, `letter`, a business letter, and `hello-world`, a title banner. The `letter` template uses its own optional variables: **company.address**, **company.phone**, **company.email**, **company.website** and **company.registration** for letterhead and first page footer, **recipient.name**, **recipient.company**, **recipient.address** and **recipient.city** for the address block, and **letter.place** before the date; salutation, body, closing and signature are written in the document sources. Only `default` and `report` have a revisions table.
 
 Named templates are installed in */etc/mdt/templates*; a template there replaces the built-in template with the same name, e.g. *default.docx*.
 

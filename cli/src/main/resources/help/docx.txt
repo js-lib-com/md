@@ -31,8 +31,8 @@ conf/defaults.properties as fallback:
   link.enabled            Style links as hyperlinks; default false
   table.auto.fit          Compute columns width for minimal table height; default true
   table.column.min.width  Minimal column width, in percent, unless text is shorter; default 10
-  docx.template           Word template: a name, e.g. letter, for installation
-                          conf/templates/letter.docx or a built-in template, or a
+  docx.template           Word template: a name, e.g. invoice, for installation
+                          conf/templates/invoice.docx or a built-in template, or a
                           .docx file path relative to document directory; default
                           is built-in default template
 
@@ -48,9 +48,12 @@ Templates:
   revisions table, revisions are ignored. conf/templates/<name>.docx replaces
   built-in template with the same name.
 
-  Built-in templates: academic, default, hello-world, memo, minimal and
-  report; 'mdt docx --list-templates' describes them and lists user defined
-  templates.
+  Built-in templates: academic, default, hello-world, letter, memo, minimal
+  and report; 'mdt docx --list-templates' describes them and lists user
+  defined templates. letter uses company.address, company.phone,
+  company.email, company.website, company.registration, recipient.name,
+  recipient.company, recipient.address, recipient.city and letter.place
+  variables; write salutation, body and closing in document.md.
 
 Options:
   -R, --recursive
