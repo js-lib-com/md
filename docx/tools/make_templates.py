@@ -1,5 +1,5 @@
-"""Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter and
-invoice.
+"""Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
+invoice and quotation.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -486,10 +486,13 @@ def letter(out):
     write_docx(out / 'letter.docx', t, body, header, None, title_page=True, first_footer=first_footer)
 
 
-def invoice(out):
-    """Invoice: seller block and invoice number, dates and reference; bill to and payment details side by side. Line
-    items, totals and notes are document content, as Markdown tables with right aligned amount columns."""
-    accent, dark, muted, light = '3730A3', '1F2937', '6B7280', 'EEF0FB'
+def commercial(out, name, heading, accent, light, meta, customer_label, side_label, side, subject=None):
+    """Commercial document shared by invoice and quotation: seller block beside document heading and meta lines,
+    customer beside a side block, then optional subject line. Line items, totals and notes are document content, as
+    Markdown tables with right aligned amount columns.
+
+    meta and side are lists of (text, run properties) lines; first meta line is the document number, in bold."""
+    dark, muted = '1F2937', '6B7280'
     t = dict(body_font='Calibri', heading_font='Calibri', body_size=21, text=dark, accent=accent, muted=muted, light=light,
              heading_sizes=[26, 23, 21, 21, 21, 21], heading_colors=[accent, dark, dark, dark, muted, muted],
              heading_bold=[True] * 6, heading_italic=(5, 6),
@@ -506,42 +509,62 @@ def invoice(out):
     end = '<w:jc w:val="right"/>'
     label = lambda text: para(run(text, bold=True, caps=True, color=muted, size=16, spacing=10), 'NoSpacing',
                               '<w:spacing w:after="80"/>')
+    muted_line = lambda props: {k: (muted if v == 'muted' else v) for k, v in props.items()}
 
     seller = (para(run('{{company.name}}'), 'Title')
               + line(run('{{company.address}}', **small))
               + line(run('{{company.phone}}', **small) + run(' · {{company.email}}', **small))
               + line(run('VAT {{company.vat}}', **small)))
-    meta = (para(run('Invoice', bold=True, caps=True, color=accent, size=44, spacing=30), 'NoSpacing',
-                 end + '<w:spacing w:after="120"/>')
-            + line(run('No. {{invoice.number}}', bold=True, size=24), end)
-            + line(run('Date {{document.date}}'), end)
-            + line(run('Due {{invoice.due}}'), end)
-            + line(run('Reference {{invoice.reference}}', color=muted), end))
-    customer = (label('Bill to')
+    meta_block = para(run(heading, bold=True, caps=True, color=accent, size=44, spacing=30), 'NoSpacing',
+                      end + '<w:spacing w:after="120"/>')
+    for i, (text, props) in enumerate(meta):
+        meta_block += line(run(text, **(dict(bold=True, size=24) if i == 0 else muted_line(props))), end)
+    customer = (label(customer_label)
                 + line(run('{{recipient.name}}', bold=True))
                 + line(run('{{recipient.company}}'))
                 + line(run('{{recipient.address}}'))
                 + line(run('{{recipient.city}}'))
                 + line(run('VAT {{recipient.vat}}', color=muted)))
-    payment = (label('Payment details')
-               + line(run('Bank {{company.bank}}'))
-               + line(run('IBAN {{company.iban}}'))
-               + line(run('SWIFT {{company.swift}}'))
-               + line(run('Terms {{invoice.terms}}', color=muted)))
-    body = (layout_table('invoice header', [left, right], [seller, meta])
+    side_block = label(side_label) + ''.join(line(run(text, **muted_line(props))) for text, props in side)
+    body = (layout_table(f'{name} header', [left, right], [seller, meta_block])
             + para('', 'NoSpacing', f'<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="{accent}"/></w:pBdr>'
                    '<w:spacing w:before="240" w:after="360"/>')
-            + layout_table('invoice parties', [left, right], [customer, payment])
-            + spacer(480))
+            + layout_table(f'{name} parties', [left, right], [customer, side_block]))
+    if subject:
+        body += para(run(subject, bold=True, size=24), 'NoSpacing', '<w:spacing w:before="480" w:after="0"/>') + spacer(200)
+    else:
+        body += spacer(480)
     footer = para(run('{{company.name}}', bold=True) + run(' · {{company.registration}}') + run(' · {{company.website}}')
                   + tab() + tab() + field('PAGE') + run(' / ') + field('NUMPAGES'), 'Footer')
-    write_docx(out / 'invoice.docx', t, body, None, footer)
+    write_docx(out / f'{name}.docx', t, body, None, footer)
+
+
+def invoice(out):
+    """Invoice: number, date, due date and reference; bill to and payment details."""
+    commercial(out, 'invoice', 'Invoice', '3730A3', 'EEF0FB',
+               meta=[('No. {{invoice.number}}', {}), ('Date {{document.date}}', {}), ('Due {{invoice.due}}', {}),
+                     ('Reference {{invoice.reference}}', dict(color='muted'))],
+               customer_label='Bill to', side_label='Payment details',
+               side=[('Bank {{company.bank}}', {}), ('IBAN {{company.iban}}', {}), ('SWIFT {{company.swift}}', {}),
+                     ('Terms {{invoice.terms}}', dict(color='muted'))])
+
+
+def quotation(out):
+    """Quotation: number, date, validity and reference; prepared for customer, prepared by author with delivery and
+    payment terms; document subtitle as subject line."""
+    commercial(out, 'quotation', 'Quotation', 'B45309', 'FDF4E7',
+               meta=[('No. {{quote.number}}', {}), ('Date {{document.date}}', {}), ('Valid until {{quote.valid}}', {}),
+                     ('Reference {{quote.reference}}', dict(color='muted'))],
+               customer_label='Prepared for', side_label='Prepared by',
+               side=[('{{document.author}}', dict(bold=True)), ('Delivery {{quote.delivery}}', {}),
+                     ('Payment {{quote.terms}}', {})],
+               subject='{{document.subtitle}}')
 
 
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
-    for make in (report, minimal, academic, memo, letter, invoice):
+    for make in (report, minimal, academic, memo, letter, invoice, quotation):
         make(out)
         print('Created', out / (make.__name__ + '.docx'))
