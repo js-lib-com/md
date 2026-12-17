@@ -49,7 +49,10 @@ public class DocxNumbering {
 				headingText.append('.');
 			}
 			headingText.append('%').append(level + 1);
-			addLevel(headingsAbstractNum, level, styles.heading(level + 1), "decimal", headingText.toString(), LEVEL_INDENT);
+			// heading number is followed by a space, not a tab to a fixed indent that a long number or a large heading font
+			// would overflow, e.g. 1.3.1 glued to heading text; indentation is left to template heading styles
+			Element lvl = addLevelText(headingsAbstractNum, level, styles.heading(level + 1), "decimal", headingText.toString(), "space");
+			Wml.attr(Wml.add(lvl, "lvlJc"), "val", "left");
 		}
 
 		int bulletsAbstractNumId = nextAbstractNumId + 1;
@@ -129,13 +132,27 @@ public class DocxNumbering {
 		return new Num(numId, num);
 	}
 
-	private static Element addLevel(Element abstractNum, int ilvl, String style, String numFmt, String lvlText, int leftIndent) {
+	/**
+	 * Add numbering level with its text, up to level text; caller adds justification and paragraph properties, in this
+	 * order, imposed by schema.
+	 *
+	 * @param suffix content between number and paragraph text, e.g. <code>space</code>, null for default tab.
+	 */
+	private static Element addLevelText(Element abstractNum, int ilvl, String style, String numFmt, String lvlText, String suffix) {
 		// child elements order is imposed by schema
 		Element lvl = Wml.attr(Wml.add(abstractNum, "lvl"), "ilvl", ilvl);
 		Wml.attr(Wml.add(lvl, "start"), "val", 1);
 		Wml.attr(Wml.add(lvl, "numFmt"), "val", numFmt);
 		Wml.attr(Wml.add(lvl, "pStyle"), "val", style);
+		if (suffix != null) {
+			Wml.attr(Wml.add(lvl, "suff"), "val", suffix);
+		}
 		Wml.attr(Wml.add(lvl, "lvlText"), "val", lvlText);
+		return lvl;
+	}
+
+	private static Element addLevel(Element abstractNum, int ilvl, String style, String numFmt, String lvlText, int leftIndent) {
+		Element lvl = addLevelText(abstractNum, ilvl, style, numFmt, lvlText, null);
 		Wml.attr(Wml.add(lvl, "lvlJc"), "val", "left");
 
 		Element ind = Wml.add(Wml.add(lvl, "pPr"), "ind");

@@ -42,7 +42,10 @@ Templates:
   Generated content uses template styles, matched by built-in style name, so
   templates from localized Word work too: heading 1-6, List Paragraph, No
   Spacing, Quote, Intense Quote, Hyperlink, Light Shading Accent 1; missing
-  styles are added. conf/templates/default.docx replaces built-in template.
+  styles are added. revisions.md rows are added to the table with Alt Text
+  title 'revisions', or to the second table if no table has a title; without
+  revisions table, revisions are ignored. conf/templates/default.docx
+  replaces built-in template.
 
 Options:
   -R, --recursive

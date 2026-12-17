@@ -2,6 +2,7 @@ package com.jslib.md.docx;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
@@ -25,6 +26,7 @@ import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.junit.Before;
 import org.junit.Test;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTLvl;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STBrType;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STNumberFormat;
 
@@ -231,6 +233,26 @@ public class DocxVisitorBlockTest {
 		assertThat(paragraphs.stream().map(XWPFParagraph::getStyle).collect(Collectors.toList()), contains("Heading1", "Heading2", "Heading3", "Heading4", "Heading5", "Heading6"));
 		assertThat(levels(paragraphs), contains(0, 1, 2, 3, 4, 5));
 		assertThat(lvlText(paragraphs.get(5)), equalTo("%1.%2.%3.%4.%5.%6"));
+		// number followed by space so that long numbers, e.g. 1.1.1, are not glued to heading text
+		for (XWPFParagraph paragraph : paragraphs) {
+			CTLvl lvl = lvl(paragraph);
+			assertThat(lvl.xmlText(), containsString("suff w:val=\"space\""));
+			assertThat(lvl.isSetPPr(), equalTo(false));
+		}
+	}
+
+	@Test
+	public void GivenList_WhenVisit_ThenNumberFollowedByTabToHangingIndent() throws IOException {
+		// GIVEN
+		String markdown = "- item";
+
+		// WHEN
+		List<XWPFParagraph> paragraphs = generate(markdown);
+
+		// THEN
+		CTLvl lvl = lvl(paragraphs.get(0));
+		assertThat(lvl.xmlText(), not(containsString("suff")));
+		assertThat(lvl.getPPr().getInd().getLeft(), equalTo(BigInteger.valueOf(DocxNumbering.textIndent(0))));
 	}
 
 	@Test
@@ -318,7 +340,11 @@ public class DocxVisitorBlockTest {
 	}
 
 	private String lvlText(XWPFParagraph paragraph) {
-		return abstractNum(paragraph).getCTAbstractNum().getLvlArray(paragraph.getNumIlvl().intValue()).getLvlText().getVal();
+		return lvl(paragraph).getLvlText().getVal();
+	}
+
+	private CTLvl lvl(XWPFParagraph paragraph) {
+		return abstractNum(paragraph).getCTAbstractNum().getLvlArray(paragraph.getNumIlvl().intValue());
 	}
 
 	private BigInteger startOverride(XWPFParagraph paragraph) {

@@ -129,6 +129,10 @@ Word, with style IDs like `Titlu1`, keep their look: `heading 1` to `heading 6`,
 missing from template are added with built-in definitions. A template without lists, thus without numbering part, is
 accepted too.
 
+`revisions.md` rows are added to the template table whose Alt Text title, from Word Table Properties, is `revisions`.
+Templates without table titles, e.g. derived from the built-in one before it had the title, use their second table. A
+template without revisions table is valid: revisions are ignored, with a warning.
+
 ## Installation defaults
 
 `conf/defaults.properties` from command line distribution holds installation defaults, applied when not set by

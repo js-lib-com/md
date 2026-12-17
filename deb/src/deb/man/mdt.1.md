@@ -127,6 +127,8 @@ A Word template is a Word document whose body content, e.g. a title page, is kep
 
 Generated content uses template styles, matched by built-in style name, so templates from localized Word work too: heading 1 to 6, List Paragraph, No Spacing, Quote, Intense Quote, Hyperlink and Light Shading Accent 1. Styles missing from template are added.
 
+Rows of `revisions.md` are added to the template table with Alt Text title `revisions`, or, if no table has an Alt Text title, to the second table, as in templates derived from the built-in one. A template without revisions table is valid: revisions are ignored, with a warning.
+
 Named templates are installed in */etc/mdt/templates*; *default.docx* there replaces the built-in template.
 
 ## ENVIRONMENT
