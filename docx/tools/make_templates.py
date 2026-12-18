@@ -4,8 +4,8 @@ statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status
 release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
-retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan, change-log
-and decision-log.
+retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
+change-log, decision-log and lessons-register.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -661,6 +661,16 @@ def decision_log(out):
               ('Next review: {{decisions.review}}', {})],
              [('Decided', '{{decisions.decided}}', '16A34A'), ('Pending', '{{decisions.pending}}', 'F59E0B'),
               ('Overdue', '{{decisions.overdue}}', 'DC2626'), ('Revisited', '{{decisions.revisited}}', '475569')])
+
+
+def lessons_register(out):
+    """Lessons register on landscape pages: details with owner, version, date and next review beside summary tiles for
+    logged, applied, open and shared lessons. Open and applied lessons tables are document content."""
+    register(out, 'lessons-register.docx', 'Lessons register', 'lessons summary', '5B5F97', 'F1F2F8',
+             [('Owner: {{lessons.owner}}', dict(bold=True)), ('Version: {{document.version}}', {}),
+              ('Date: {{document.date}}', {}), ('Next review: {{lessons.review}}', {})],
+             [('Logged', '{{lessons.logged}}', '475569'), ('Applied', '{{lessons.applied}}', '16A34A'),
+              ('Open', '{{lessons.open}}', 'F59E0B'), ('Shared', '{{lessons.shared}}', '2563EB')])
 
 
 def retrospective(out):
@@ -2168,6 +2178,6 @@ if __name__ == '__main__':
                  kickoff, retrospective, requirements,
                  roadmap, dashboard, resource_plan,
                  procurement_plan, change_log,
-                 decision_log):
+                 decision_log, lessons_register):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
