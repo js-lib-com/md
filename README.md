@@ -133,6 +133,7 @@ Built-in templates, all A4 except `hello-world`, which is US Letter:
 | `proposal`             | Project proposal: cover with prepared for and by, number and validity; running header, page X of Y    | no              |
 | `status-report`        | Project status report: details block and overall, schedule, budget and scope status tiles             | no              |
 | `charter`              | Project charter: title block and project facts table with sponsor, manager, dates and budget          | no              |
+| `kickoff`              | Project kickoff: title banner, meeting details and start, finish, budget and team tiles               | no              |
 | `schedule`             | Project schedule on landscape pages: details and start, finish, progress and milestone tiles          | no              |
 | `risk-register`        | Risk register on landscape pages: owner, review date and high, medium and low risk tiles              | no              |
 | `stakeholder-register` | Stakeholder register on landscape pages: owner, review date and power and interest grid tiles         | no              |
@@ -271,6 +272,12 @@ milestones and risks tables and next steps are `#` headings in `document.md`, nu
 not set. Purpose, objectives, scope, milestones, stakeholders and approval are `#` headings in `document.md`, numbered
 and without page breaks; `<br>` line breaks in approval table cells leave room for signatures.
 
+`kickoff`, a project kickoff, shows `document.title` as project name and `document.subtitle` on a banner in accent
+color, then details: `document.date` with `kickoff.time`, `kickoff.location`, `kickoff.sponsor` and
+`kickoff.manager`, each line left out, label included, when its value is not set. Project at a glance tiles show
+`kickoff.start`, `kickoff.finish`, `kickoff.budget` and `kickoff.team`. Goals, scope, team, plan and next steps are `#`
+headings in `document.md`, numbered and without page breaks.
+
 `schedule`, a project schedule, uses A4 landscape pages and shows `document.title` as project name,
 `document.subtitle` and details: `schedule.manager`, `schedule.baseline`, `document.version` and `document.date` as
 status date, each line left out, label included, when its value is not set. Summary tiles show `schedule.start`,
@@ -361,7 +368,7 @@ decisions and an action items table, e.g. action, owner and due date columns, be
 its label, and has "Confidential" in every page footer. Definitions, obligations and other clauses belong in
 `document.md`.
 
-`report`, `manual`, `specification`, `business-plan`, `proposal`, `status-report`, `charter`, `schedule`,
+`report`, `manual`, `specification`, `business-plan`, `proposal`, `status-report`, `charter`, `kickoff`, `schedule`,
 `risk-register`, `stakeholder-register`, `issue-log`, `communication-plan`, `budget`, `quality-plan`, `change-request`,
 `lessons-learned`, `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`,
 `letter`, `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`,
@@ -402,7 +409,7 @@ and its linked character style, `Intense Quote`, `Hyperlink` and `Light Shading 
 from template are added with built-in definitions. Top level headings, except the first one, start on a new page only if
 the template `heading 1` style has the Word *Page break before* option, from Paragraph, Line and Page Breaks; built-in
 `default`, `report`, `manual`, `specification`, `business-plan`, `hello-world`, `letter` and the commercial templates
-have it, so their chapters start on a new page, while `proposal`, `status-report`, `charter`, `schedule`,
+have it, so their chapters start on a new page, while `proposal`, `status-report`, `charter`, `kickoff`, `schedule`,
 `risk-register`, `stakeholder-register`, `issue-log`, `communication-plan`, `budget`, `quality-plan`, `change-request`,
 `lessons-learned`, `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`,
 `contract` and `nda` flow continuously. A template without lists, thus without numbering part, is accepted too.
