@@ -7,7 +7,8 @@ communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
-escalation, lessons-workshop, engagement-plan, raci, executive-status and risk-assessment.
+escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment and
+issue-summary.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -684,6 +685,71 @@ def stakeholder_register(out):
               ('Keep satisfied', '{{stakeholder.satisfy}}', 'F59E0B'),
               ('Keep informed', '{{stakeholder.inform}}', '2563EB'),
               ('Monitor', '{{stakeholder.monitor}}', '94A3B8')])
+
+
+def issue_summary(out):
+    """Issue log summary: issue log summary label with period on the right, title as project name and subtitle;
+    details with owner, issue log and date, each line hidden when its value is missing; flow tiles for issues opened,
+    closed, net change and open now; age of open issues strip, from under a week to over three months, bars darker
+    as issues get older. Issues needing attention, open issues by priority and closed issues are document content, as
+    top level headings that flow continuously. Company, title and page X / Y footer."""
+    accent, dark, muted, light = '9A3412', '1F2937', '6B7280', 'FDF3EE'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="200"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
+
+    def box(label, value, color, right=170):
+        # left border in shading color pads text inside the shading; right indent leaves a gap to the next box
+        ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{color}"/>'
+               f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="{right}"/>'
+               '<w:spacing w:after="0"/>')
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', ppr)
+                + para(run(value, bold=True, size=28, color=dark), 'NoSpacing', ppr))
+
+    tile_w = CONTENT_W // 4
+    widths = [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w]
+    caption = lambda text: para(run(text, bold=True, caps=True, color=accent, size=16, spacing=20), 'NoSpacing',
+                                '<w:spacing w:after="80"/>')
+    body = (para(run('Issue log summary', bold=True, caps=True, color=accent, size=20, spacing=30) + tab()
+                 + run('{{summary.period}}', bold=True, color=accent, size=22), 'NoSpacing',
+                 '<w:tabs><w:tab w:val="right" w:pos="' + str(CONTENT_W) + '"/></w:tabs><w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + detail('Owner: {{summary.owner}}', bold=True)
+            + detail('Issue log: {{summary.log}}')
+            + detail('Date: {{document.date}}')
+            + spacer(240)
+            + caption('This period')
+            + layout_table('issue flow', widths,
+                           [box('Opened', '{{summary.opened}}', 'DC2626'),
+                            box('Closed', '{{summary.closed}}', '16A34A'),
+                            box('Net change', '{{summary.net}}', '475569'),
+                            box('Open now', '{{summary.open}}', accent)])
+            + spacer(240)
+            + caption('Age of open issues')
+            + layout_table('issue age', widths,
+                           [box('Under 1 week', '{{summary.week}}', 'FCD9C4'),
+                            box('1 to 4 weeks', '{{summary.month}}', 'F59E6B'),
+                            box('1 to 3 months', '{{summary.quarter}}', 'EA580C'),
+                            box('Over 3 months', '{{summary.older}}', '7C2D12')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'issue-summary.docx', t, body, None, footer)
 
 
 def issue_log(out):
@@ -2834,6 +2900,6 @@ if __name__ == '__main__':
                  benefits_register, action_log,
                  resource_request, test_plan, test_report,
                  risk_response, escalation, lessons_workshop, engagement_plan,
-                 raci, executive_status, risk_assessment):
+                 raci, executive_status, risk_assessment, issue_summary):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
