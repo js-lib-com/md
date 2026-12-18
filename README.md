@@ -123,53 +123,54 @@ Set `docx.template` in `conf/defaults.properties` to change the template for all
 
 Built-in templates, all A4 except `hello-world`, which is US Letter:
 
-| Template               | Look                                                                                                     | Revisions table |
-|------------------------|----------------------------------------------------------------------------------------------------------|-----------------|
-| `default`              | Cover page with title block, revisions table and table of contents; company header, page footer          | yes             |
-| `report`               | Teal business report: cover page, revisions, table of contents; running header, page X of Y              | yes             |
-| `manual`               | User manual: cover, table of contents, chapters on new pages, chapter title in header; note boxes        | no              |
-| `specification`        | Technical specification: cover with document control table, revisions, table of contents                 | yes             |
-| `requirements`         | Business requirements: owner, sponsor, status and must, should, could and won't have tiles               | no              |
-| `business-plan`        | Business plan: cover with plan period, key figure tiles and contacts, table of contents                  | no              |
-| `proposal`             | Project proposal: cover with prepared for and by, number and validity; running header, page X of Y       | no              |
-| `status-report`        | Project status report: details block and overall, schedule, budget and scope status tiles                | no              |
-| `dashboard`            | Status dashboard on landscape pages: dark header band, status tiles and figure tiles                     | no              |
-| `charter`              | Project charter: title block and project facts table with sponsor, manager, dates and budget             | no              |
-| `kickoff`              | Project kickoff: title banner, meeting details and start, finish, budget and team tiles                  | no              |
-| `schedule`             | Project schedule on landscape pages: details and start, finish, progress and milestone tiles             | no              |
-| `roadmap`              | Project roadmap on landscape pages: details line and now, next and later horizon blocks                  | no              |
-| `risk-register`        | Risk register on landscape pages: owner, review date and high, medium and low risk tiles                 | no              |
-| `stakeholder-register` | Stakeholder register on landscape pages: owner, review date and power and interest grid tiles            | no              |
-| `issue-log`            | Issue log on landscape pages: owner, review date and open, high priority, overdue and closed tiles       | no              |
-| `communication-plan`   | Communication plan: owner, approval, distribution and next review facts table                            | no              |
-| `budget`               | Project budget: owner, period and currency, approved budget, actual, forecast and variance tiles         | no              |
-| `resource-plan`        | Project resource plan: title block with accent bar, people, peak FTE, internal and external effort tiles | no              |
-| `quality-plan`         | Project quality plan: owner, approval, standards facts table and quality target tiles                    | no              |
-| `change-request`       | Change request: request facts table and schedule, cost, scope and risk impact tiles                      | no              |
-| `lessons-learned`      | Lessons learned: review details and schedule, budget, scope and quality outcome tiles                    | no              |
-| `retrospective`        | Sprint retrospective: period, facilitator, sprint goal and committed, completed, velocity and mood tiles | no              |
-| `closure-report`       | Project closure report: closure facts and planned versus actual finish, budget and scope                 | no              |
-| `handover`             | Project handover: from and to parties with arrow, handover date, service and warranty end                | no              |
-| `release-notes`        | Release notes: product, version, release date, build, previous version and support end                   | no              |
-| `minimal`              | No cover: compact title, subtitle and author, date, version line; centered page number                   | no              |
-| `academic`             | Serif, justified paper: centered title, author, company, date and abstract; small caps headings          | no              |
-| `letter`               | Business letter: letterhead, recipient address, place and date, subject; continuation header             | no              |
-| `invoice`              | Invoice: seller, number, dates and reference; bill to and payment details; items as Markdown             | no              |
-| `proforma-invoice`     | Proforma invoice: invoice with validity date and not a tax invoice notice                                | no              |
-| `memo`                 | Memorandum header with from, date and subject lines; company and page X / Y footer                       | no              |
-| `agenda`               | Meeting agenda: date and time block beside location, join link, chair, attendees and papers due          | no              |
-| `minutes`              | Meeting minutes: meeting name, details block with date, chair, attendees, next meeting; agenda flows     | no              |
-| `quotation`            | Price quotation: seller, number, validity; prepared for and by, delivery and payment terms               | no              |
-| `purchase-order`       | Purchase order: buyer, number, delivery date; supplier and ship to address, payment terms                | no              |
-| `delivery-note`        | Delivery note: shipper, number, customer order; deliver to address and shipment details                  | no              |
-| `credit-note`          | Credit note: seller, number, original invoice; credit to customer and refund details                     | no              |
-| `receipt`              | Payment receipt: seller, number, paid invoice; received from payer and payment details                   | no              |
-| `statement`            | Statement of account: period, customer account; statement for and balance summary                        | no              |
-| `payment-reminder`     | Payment reminder: overdue invoice and due date; customer, amount due and pay by date                     | no              |
-| `timesheet`            | Timesheet: number, period and project; client, consultant, total hours, rate and approver                | no              |
-| `hello-world`          | Title banner with subtitle, author, date and version line                                                | no              |
-| `contract`             | Contract: parties with representatives, clauses numbered by headings, no page breaks; initials footer    | no              |
-| `nda`                  | Non-disclosure agreement: contract in navy, with purpose, effective date and confidentiality period      | no              |
+| Template               | Look                                                                                                        | Revisions table |
+|------------------------|-------------------------------------------------------------------------------------------------------------|-----------------|
+| `default`              | Cover page with title block, revisions table and table of contents; company header, page footer             | yes             |
+| `report`               | Teal business report: cover page, revisions, table of contents; running header, page X of Y                 | yes             |
+| `manual`               | User manual: cover, table of contents, chapters on new pages, chapter title in header; note boxes           | no              |
+| `specification`        | Technical specification: cover with document control table, revisions, table of contents                    | yes             |
+| `requirements`         | Business requirements: owner, sponsor, status and must, should, could and won't have tiles                  | no              |
+| `business-plan`        | Business plan: cover with plan period, key figure tiles and contacts, table of contents                     | no              |
+| `proposal`             | Project proposal: cover with prepared for and by, number and validity; running header, page X of Y          | no              |
+| `status-report`        | Project status report: details block and overall, schedule, budget and scope status tiles                   | no              |
+| `dashboard`            | Status dashboard on landscape pages: dark header band, status tiles and figure tiles                        | no              |
+| `charter`              | Project charter: title block and project facts table with sponsor, manager, dates and budget                | no              |
+| `kickoff`              | Project kickoff: title banner, meeting details and start, finish, budget and team tiles                     | no              |
+| `schedule`             | Project schedule on landscape pages: details and start, finish, progress and milestone tiles                | no              |
+| `roadmap`              | Project roadmap on landscape pages: details line and now, next and later horizon blocks                     | no              |
+| `risk-register`        | Risk register on landscape pages: owner, review date and high, medium and low risk tiles                    | no              |
+| `stakeholder-register` | Stakeholder register on landscape pages: owner, review date and power and interest grid tiles               | no              |
+| `issue-log`            | Issue log on landscape pages: owner, review date and open, high priority, overdue and closed tiles          | no              |
+| `communication-plan`   | Communication plan: owner, approval, distribution and next review facts table                               | no              |
+| `budget`               | Project budget: owner, period and currency, approved budget, actual, forecast and variance tiles            | no              |
+| `resource-plan`        | Project resource plan: title block with accent bar, people, peak FTE, internal and external effort tiles    | no              |
+| `procurement-plan`     | Project procurement plan: details beside packages, estimated value, contracted value and open tenders tiles | no              |
+| `quality-plan`         | Project quality plan: owner, approval, standards facts table and quality target tiles                       | no              |
+| `change-request`       | Change request: request facts table and schedule, cost, scope and risk impact tiles                         | no              |
+| `lessons-learned`      | Lessons learned: review details and schedule, budget, scope and quality outcome tiles                       | no              |
+| `retrospective`        | Sprint retrospective: period, facilitator, sprint goal and committed, completed, velocity and mood tiles    | no              |
+| `closure-report`       | Project closure report: closure facts and planned versus actual finish, budget and scope                    | no              |
+| `handover`             | Project handover: from and to parties with arrow, handover date, service and warranty end                   | no              |
+| `release-notes`        | Release notes: product, version, release date, build, previous version and support end                      | no              |
+| `minimal`              | No cover: compact title, subtitle and author, date, version line; centered page number                      | no              |
+| `academic`             | Serif, justified paper: centered title, author, company, date and abstract; small caps headings             | no              |
+| `letter`               | Business letter: letterhead, recipient address, place and date, subject; continuation header                | no              |
+| `invoice`              | Invoice: seller, number, dates and reference; bill to and payment details; items as Markdown                | no              |
+| `proforma-invoice`     | Proforma invoice: invoice with validity date and not a tax invoice notice                                   | no              |
+| `memo`                 | Memorandum header with from, date and subject lines; company and page X / Y footer                          | no              |
+| `agenda`               | Meeting agenda: date and time block beside location, join link, chair, attendees and papers due             | no              |
+| `minutes`              | Meeting minutes: meeting name, details block with date, chair, attendees, next meeting; agenda flows        | no              |
+| `quotation`            | Price quotation: seller, number, validity; prepared for and by, delivery and payment terms                  | no              |
+| `purchase-order`       | Purchase order: buyer, number, delivery date; supplier and ship to address, payment terms                   | no              |
+| `delivery-note`        | Delivery note: shipper, number, customer order; deliver to address and shipment details                     | no              |
+| `credit-note`          | Credit note: seller, number, original invoice; credit to customer and refund details                        | no              |
+| `receipt`              | Payment receipt: seller, number, paid invoice; received from payer and payment details                      | no              |
+| `statement`            | Statement of account: period, customer account; statement for and balance summary                           | no              |
+| `payment-reminder`     | Payment reminder: overdue invoice and due date; customer, amount due and pay by date                        | no              |
+| `timesheet`            | Timesheet: number, period and project; client, consultant, total hours, rate and approver                   | no              |
+| `hello-world`          | Title banner with subtitle, author, date and version line                                                   | no              |
+| `contract`             | Contract: parties with representatives, clauses numbered by headings, no page breaks; initials footer       | no              |
+| `nda`                  | Non-disclosure agreement: contract in navy, with purpose, effective date and confidentiality period         | no              |
 
 Tables of contents are filled when Word updates fields, e.g. by `update-fields.ps1`.
 
@@ -343,6 +344,12 @@ left out, label included, when its value is not set. Resource tiles show `resour
 `resource.internal` and `resource.external` effort, e.g. `420 days`. Roles, allocation by month and gaps are `#`
 headings in `document.md`, numbered and without page breaks; right aligned columns line up percentages.
 
+`procurement-plan`, a project procurement plan, shows `document.title` and `document.subtitle`, then details beside
+tiles: `procure.owner`, `procure.approver`, `procure.policy`, `document.version`, `document.date` and `procure.review`
+(next review), each line left out, label included, when its value is not set. Tiles show `procure.packages`,
+`procure.value` (estimated), `procure.contracted` and `procure.open` (open tenders). Packages, make or buy, selection
+criteria and contract management are `#` headings in `document.md`, numbered and without page breaks.
+
 `quality-plan`, a project quality plan, shows `document.title` as project name, `document.subtitle` and a plan facts
 table: `quality.owner`, `document.version`, `quality.approver`, `document.date`, `quality.standards` and
 `quality.review` (next review); a cell keeps its label, with an empty value, when its property is not set. Quality
@@ -407,12 +414,12 @@ its label, and has "Confidential" in every page footer. Definitions, obligations
 
 `report`, `manual`, `specification`, `business-plan`, `proposal`, `status-report`, `dashboard`, `charter`,
 `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`, `issue-log`,
-`communication-plan`, `budget`, `resource-plan`, `quality-plan`, `change-request`, `lessons-learned`, `retrospective`,
-`closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `letter`, `invoice`,
-`quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
-`payment-reminder`, `timesheet`, `contract` and `nda` are generated by `docx/tools/make_templates.py`; edit the script
-and run it, with no arguments, to change them, instead of editing them in Word. `default` and `hello-world` are edited
-in Word.
+`communication-plan`, `budget`, `resource-plan`, `procurement-plan`, `quality-plan`, `change-request`,
+`lessons-learned`, `retrospective`, `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`,
+`agenda`, `minutes`, `letter`, `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`,
+`proforma-invoice`, `receipt`, `statement`, `payment-reminder`, `timesheet`, `contract` and `nda` are generated by
+`docx/tools/make_templates.py`; edit the script and run it, with no arguments, to change them, instead of editing them
+in Word. `default` and `hello-world` are edited in Word.
 
 [docx/tools/README.md](docx/tools/README.md) is a step by step guide to converting an ordinary Word document into a
 template: variables, styles, revisions table, table of contents, repacking and testing.
@@ -451,9 +458,10 @@ the template `heading 1` style has the Word *Page break before* option, from Par
 `default`, `report`, `manual`, `specification`, `business-plan`, `hello-world`, `letter` and the commercial templates
 have it, so their chapters start on a new page, while `proposal`, `status-report`, `dashboard`, `charter`,
 `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`, `issue-log`,
-`communication-plan`, `budget`, `resource-plan`, `quality-plan`, `change-request`, `lessons-learned`, `retrospective`,
-`closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract` and `nda`
-flow continuously. A template without lists, thus without numbering part, is accepted too.
+`communication-plan`, `budget`, `resource-plan`, `procurement-plan`, `quality-plan`, `change-request`,
+`lessons-learned`, `retrospective`, `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`,
+`agenda`, `minutes`, `contract` and `nda` flow continuously. A template without lists, thus without numbering part, is
+accepted too.
 
 `revisions.md` rows are added to the template table whose Alt Text title, from Word Table Properties, is `revisions`.
 Templates without table titles, e.g. derived from the built-in one before it had the title, use their second table. A

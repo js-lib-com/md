@@ -118,7 +118,7 @@ public class DocxGeneratorTest {
 
 	@Test
 	public void GivenBuiltInTemplate_WhenExecute_ThenGenerateDocumentWithTemplateVariablesAndContent() throws Exception {
-		for (String template : new String[] { "default", "hello-world", "report", "minimal", "academic", "memo", "letter", "invoice", "quotation", "purchase-order", "delivery-note", "credit-note", "proforma-invoice", "receipt", "statement", "payment-reminder", "contract", "nda", "timesheet", "minutes", "proposal", "status-report", "release-notes", "manual", "specification", "business-plan", "charter", "risk-register", "lessons-learned", "change-request", "closure-report", "schedule", "stakeholder-register", "communication-plan", "agenda", "budget", "issue-log", "quality-plan", "handover", "kickoff", "retrospective", "requirements", "roadmap", "dashboard", "resource-plan" }) {
+		for (String template : new String[] { "default", "hello-world", "report", "minimal", "academic", "memo", "letter", "invoice", "quotation", "purchase-order", "delivery-note", "credit-note", "proforma-invoice", "receipt", "statement", "payment-reminder", "contract", "nda", "timesheet", "minutes", "proposal", "status-report", "release-notes", "manual", "specification", "business-plan", "charter", "risk-register", "lessons-learned", "change-request", "closure-report", "schedule", "stakeholder-register", "communication-plan", "agenda", "budget", "issue-log", "quality-plan", "handover", "kickoff", "retrospective", "requirements", "roadmap", "dashboard", "resource-plan", "procurement-plan" }) {
 			// GIVEN
 			write("document.properties", "docx.template=" + template + "\ndocument.title=Template Title\n");
 			write("document.md", "# Intro\n\nBody text.\n\n|A|B|\n|-|-|\n|1|2|\n");
