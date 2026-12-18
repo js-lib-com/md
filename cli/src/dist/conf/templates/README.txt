@@ -5,8 +5,8 @@ property, in document.properties or defaults.properties, or by
 "mdt docx --template <name>". A template here replaces the built-in one with
 the same name: default, report, manual, specification, business-plan,
 proposal, status-report, charter, risk-register, change-request,
-lessons-learned, release-notes, minimal, academic, memo, minutes, letter,
-invoice, quotation, purchase-order, delivery-note, credit-note,
-proforma-invoice, receipt, statement, payment-reminder, timesheet, contract,
-nda or hello-world.
+lessons-learned, closure-report, release-notes, minimal, academic, memo,
+minutes, letter, invoice, quotation, purchase-order, delivery-note,
+credit-note, proforma-invoice, receipt, statement, payment-reminder,
+timesheet, contract, nda or hello-world.
 See "mdt docx --help" for template authoring notes.

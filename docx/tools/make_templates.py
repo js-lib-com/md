@@ -1,8 +1,8 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
-release-notes, manual, specification, business-plan, charter, risk-register, lessons-learned
-and change-request.
+release-notes, manual, specification, business-plan, charter, risk-register,
+lessons-learned, change-request and closure-report.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -714,6 +714,74 @@ def change_request(out):
     write_docx(out / 'change-request.docx', t, body, None, footer)
 
 
+def closure_report(out):
+    """Project closure report: project closure label, title and subtitle; closure facts table with sponsor, manager,
+    closure date and acceptance; planned versus actual table for finish date, budget and scope. Summary, objectives,
+    deliverables, open items and sign-off are document content, as top level headings that flow continuously.
+    Company, title and page X / Y footer."""
+    accent, dark, muted, light, rule = 'A16207', '1F2937', '6B7280', 'FBF6E6', 'EBD9A6'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="44"/><w:szCs w:val="44"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    label_w = CONTENT_W * 18 // 100
+    value_w = CONTENT_W // 2 - label_w
+    facts = facts_table('closure facts', [label_w, value_w, label_w, CONTENT_W - 2 * label_w - value_w], [
+        [('Sponsor', '{{closure.sponsor}}', {}), ('Closure date', '{{document.date}}', {})],
+        [('Project manager', '{{closure.manager}}', {}), ('Acceptance', '{{closure.acceptance}}',
+                                                          dict(bold=True, color=accent))]],
+        light, rule, muted)
+    # planned versus actual table: header row in accent, measure cells shaded; captioned, so that it is not taken for
+    # the revisions table
+    widths = [label_w, (CONTENT_W - label_w) // 2]
+    widths.append(CONTENT_W - sum(widths))
+    border = f'w:val="single" w:sz="4" w:space="0" w:color="{rule}"'
+    cell_mar = '<w:tcMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/></w:tcMar>'
+    cell_ppr = '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
+
+    def cell(width, text, fill=None, **p):
+        shd = f'<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/>' if fill else ''
+        return (f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/>{shd}{cell_mar}</w:tcPr>'
+                + para(run(text, **p), 'NoSpacing', cell_ppr) + '</w:tc>')
+
+    def row(measure, planned, actual):
+        return ('<w:tr>' + cell(widths[0], measure, light, bold=True, color=muted, size=20)
+                + cell(widths[1], planned) + cell(widths[2], actual, bold=True) + '</w:tr>')
+
+    baseline = ('<w:tbl><w:tblPr>'
+                f'<w:tblW w:w="{CONTENT_W}" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
+                f'<w:tblBorders><w:top {border}/><w:left {border}/><w:bottom {border}/><w:right {border}/>'
+                f'<w:insideH {border}/><w:insideV {border}/></w:tblBorders>'
+                '<w:tblCellMar><w:left w:w="115" w:type="dxa"/><w:right w:w="115" w:type="dxa"/></w:tblCellMar>'
+                '<w:tblLook w:val="0000"/><w:tblCaption w:val="planned versus actual"/></w:tblPr>'
+                + ''.join(f'<w:gridCol w:w="{w}"/>' for w in widths).join(('<w:tblGrid>', '</w:tblGrid>'))
+                + '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>'
+                + ''.join(cell(w, text, accent, bold=True, color='FFFFFF', size=20)
+                          for w, text in zip(widths, ['', 'Planned', 'Actual'])) + '</w:tr>'
+                + row('Finish date', '{{closure.finish.planned}}', '{{closure.finish.actual}}')
+                + row('Budget', '{{closure.budget.planned}}', '{{closure.budget.actual}}')
+                + row('Scope', '{{closure.scope.planned}}', '{{closure.scope.actual}}')
+                + '</w:tbl>')
+    body = (para(run('Project closure report', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + facts
+            + spacer(200)
+            + baseline
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'closure-report.docx', t, body, None, footer)
+
+
 def proposal(out):
     """Project proposal: cover page with project proposal label, title and subtitle, prepared for customer and prepared
     by author and company, side by side, and proposal number, date and validity lines, each hidden when its value is
@@ -1325,6 +1393,6 @@ if __name__ == '__main__':
                  delivery_note, credit_note, proforma_invoice, receipt,
                  statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report,
                  release_notes, manual, specification, business_plan, charter, risk_register,
-                 lessons_learned, change_request):
+                 lessons_learned, change_request, closure_report):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
