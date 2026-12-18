@@ -7,8 +7,8 @@ shell tools, can do the conversion without reading the generator source. Facts b
 
 `make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo`, `letter`,
 `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
-`payment-reminder`, `timesheet`, `contract` and `nda` templates from scratch and is a working reference for every rule
-below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with
+`payment-reminder`, `timesheet`, `contract`, `nda` and `minutes` templates from scratch and is a working reference for
+every rule below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with
 `document.properties` setting every variable of the template and `document.md` with the content it expects; a test
 generates every sample and fails on a missing sample or variable.
 
@@ -66,6 +66,7 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `statement.paid`, `statement.balance`, `reminder.number`, `reminder.invoice`, `reminder.due`, `reminder.amount`,
 `reminder.overdue`, `reminder.deadline`, `timesheet.number`, `timesheet.period`, `timesheet.project`,
 `timesheet.reference`, `timesheet.consultant`, `timesheet.hours`, `timesheet.rate`, `timesheet.approver`,
+`meeting.time`, `meeting.location`, `meeting.chair`, `meeting.attendees`, `meeting.absent`, `meeting.next`,
 `contract.number`, `contract.place`, `contract.party1`, `contract.party2`, `company.representative`, `company.role`,
 `recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when they fit, so
 that existing `document.properties` files work with the new template.
@@ -141,7 +142,7 @@ Notes:
   before*, Paragraph, Line and Page Breaks), every top level heading except the first one starts on a new page; the
   first one gets a direct `<w:pageBreakBefore w:val="0"/>` override, so it stays on the page of preceding template
   content. Without the property top level headings follow each other, as in the built-in `minimal`, `academic`, `memo`,
-  `contract` and `nda` templates. Keep the property of the source document unless asked otherwise.
+  `minutes`, `contract` and `nda` templates. Keep the property of the source document unless asked otherwise.
 - Generated tables use `tblLook` `04A0`: the table style `firstRow` and `firstCol` conditional formats apply, banded
   rows too; there is no last row or last column formatting.
 - Table columns width is computed from text length and the font size of the default paragraph style, or document
