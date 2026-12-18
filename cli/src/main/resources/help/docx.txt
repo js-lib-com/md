@@ -49,13 +49,13 @@ Templates:
   built-in template with the same name.
 
   Built-in templates: academic, business-plan, change-request, charter,
-  closure-report, contract, credit-note, default, delivery-note, hello-world,
-  invoice, lessons-learned, letter, manual, memo, minimal, minutes, nda,
-  payment-reminder, proforma-invoice, proposal, purchase-order, quotation,
-  receipt, release-notes, report, risk-register, schedule, specification,
-  stakeholder-register, statement, status-report and timesheet.
-  'mdt docx --list-templates' describes every template, built-in or user
-  defined, with the variables it uses. Optional variables are hidden with
+  closure-report, communication-plan, contract, credit-note, default,
+  delivery-note, hello-world, invoice, lessons-learned, letter, manual, memo,
+  minimal, minutes, nda, payment-reminder, proforma-invoice, proposal,
+  purchase-order, quotation, receipt, release-notes, report, risk-register,
+  schedule, specification, stakeholder-register, statement, status-report and
+  timesheet. 'mdt docx --list-templates' describes every template, built-in or
+  user defined, with the variables it uses. Optional variables are hidden with
   their labels when not set; commercial templates, e.g. invoice, expect line
   items and totals in document.md as tables, e.g. with |---:| amount columns.
   Every built-in template has a sample document showing what it expects:
