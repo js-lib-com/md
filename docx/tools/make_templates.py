@@ -4,7 +4,7 @@ statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status
 release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
-retrospective and requirements.
+retrospective, requirements and roadmap.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -1244,6 +1244,60 @@ def schedule(out):
     write_docx(out / 'schedule.docx', t, body, None, footer)
 
 
+def roadmap(out):
+    """Project roadmap on landscape pages: roadmap label, title and subtitle; details line with owner, version, date and
+    horizon, each part hidden when its value is missing; now, next and later blocks in three shades of the accent color,
+    each with its period. Themes and milestones are document content, as top level headings that flow continuously.
+    Company, title and page X / Y footer."""
+    accent, dark, muted, light = '115E59', '1F2937', '6B7280', 'E8F4F2'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=20, text=dark, accent=accent, muted=muted, light=light,
+             landscape=True, heading_page_break=False,
+             heading_sizes=[26, 22, 20, 20, 20, 20], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="120"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # details share one line; each part is its own text element, so that a missing value hides only its part, and the
+    # paragraph mark is 1 point, so that the line collapses when every part is empty
+    details = para(run('Owner: {{roadmap.owner}}', bold=True) + run('   ·   Version: {{document.version}}')
+                   + run('   ·   Date: {{document.date}}') + run('   ·   Horizon: {{roadmap.horizon}}'), 'NoSpacing',
+                   '<w:spacing w:after="0"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+
+    def block(label, value, fill, color, label_color):
+        # left and right borders in shading color pad block text inside the shading; empty exact height paragraphs
+        # give shaded space above and below, since space before and after a paragraph is not shaded
+        ppr = (f'<w:pBdr><w:left w:val="single" w:sz="4" w:space="8" w:color="{fill}"/>'
+               f'<w:right w:val="single" w:sz="4" w:space="8" w:color="{fill}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/><w:ind w:left="170" w:right="170"/>'
+               '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>')
+        pad = para('', 'NoSpacing', ppr.replace('w:line="240" w:lineRule="auto"', 'w:line="140" w:lineRule="exact"'))
+        return (pad + para(run(label, bold=True, caps=True, color=label_color, size=18, spacing=30), 'NoSpacing', ppr)
+                + para(run(value, bold=True, color=color, size=28), 'NoSpacing', ppr) + pad)
+
+    gap_w = 160
+    block_w = (LANDSCAPE_W - 2 * gap_w) // 3
+    gap = para('', 'NoSpacing')
+    body = (para(run('Roadmap', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + details
+            + spacer(200)
+            + layout_table('roadmap horizons',
+                           [block_w, gap_w, block_w, gap_w, LANDSCAPE_W - 2 * block_w - 2 * gap_w],
+                           [block('Now', '{{roadmap.now}}', accent, 'FFFFFF', 'A7D3CE'), gap,
+                            block('Next', '{{roadmap.next}}', '2A9D8F', 'FFFFFF', 'D2EEEA'), gap,
+                            block('Later', '{{roadmap.later}}', 'D5EEEA', dark, muted)])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'roadmap.docx', t, body, None, footer)
+
+
 def proposal(out):
     """Project proposal: cover page with project proposal label, title and subtitle, prepared for customer and prepared
     by author and company, side by side, and proposal number, date and validity lines, each hidden when its value is
@@ -1911,6 +1965,7 @@ if __name__ == '__main__':
                  lessons_learned, change_request, closure_report, schedule,
                  stakeholder_register, communication_plan, agenda,
                  budget, issue_log, quality_plan, handover,
-                 kickoff, retrospective, requirements):
+                 kickoff, retrospective, requirements,
+                 roadmap):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
