@@ -1,5 +1,6 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
-invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice and receipt.
+invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt and
+statement.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -628,11 +629,25 @@ def receipt(out):
                notice='Payment received with thanks.')
 
 
+def statement(out):
+    """Statement of account: number, date, period and customer account; statement for customer and account summary,
+    balance due in bold; document subtitle as subject line. Transactions, e.g. invoices, payments and running balance,
+    are document content."""
+    commercial(out, 'statement', 'Statement of Account', '4D7C0F', 'F3F8EA',
+               meta=[('No. {{statement.number}}', {}), ('Date {{document.date}}', {}),
+                     ('Period {{statement.period}}', {}), ('Account {{statement.account}}', dict(color='muted'))],
+               customer_label='Statement for', side_label='Account summary',
+               side=[('Opening balance {{statement.opening}}', {}), ('Invoiced {{statement.invoiced}}', {}),
+                     ('Paid {{statement.paid}}', {}), ('Balance due {{statement.balance}}', dict(bold=True))],
+               subject='{{document.subtitle}}', heading_size=28)
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
-                 delivery_note, credit_note, proforma_invoice, receipt):
+                 delivery_note, credit_note, proforma_invoice, receipt,
+                 statement):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
