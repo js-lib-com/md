@@ -3,7 +3,7 @@ invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
 release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
-communication-plan, agenda, budget and issue-log.
+communication-plan, agenda, budget, issue-log and quality-plan.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -779,6 +779,60 @@ def budget(out):
     footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
                   + field('NUMPAGES'), 'Footer')
     write_docx(out / 'budget.docx', t, body, None, footer)
+
+
+def quality_plan(out):
+    """Project quality plan: quality plan label, title and subtitle; plan facts table with quality owner, version,
+    approver, date, standards and next review, a missing value leaving its cell empty; quality target tiles for test
+    pass rate, open defects at release, availability and customer satisfaction. Standards, acceptance criteria,
+    reviews and testing are document content, as top level headings that flow continuously. Company, title and
+    page X / Y footer."""
+    accent, dark, muted, light, rule = '7C2D12', '1F2937', '6B7280', 'FBF3EF', 'EBCFC2'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    label_w = CONTENT_W * 18 // 100
+    value_w = CONTENT_W // 2 - label_w
+    facts = facts_table('quality plan facts', [label_w, value_w, label_w, CONTENT_W - 2 * label_w - value_w], [
+        [('Quality owner', '{{quality.owner}}', dict(bold=True)), ('Version', '{{document.version}}', {})],
+        [('Approved by', '{{quality.approver}}', {}), ('Date', '{{document.date}}', {})],
+        [('Standards', '{{quality.standards}}', {}), ('Next review', '{{quality.review}}', dict(bold=True))]],
+        light, rule, muted)
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+                '<w:spacing w:after="0"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', tile_ppr)
+                + para(run(value, bold=True, size=24), 'NoSpacing', tile_ppr))
+
+    tile_w = CONTENT_W // 4
+    body = (para(run('Quality plan', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + facts
+            + spacer(240)
+            + para(run('Quality targets', bold=True, caps=True, color=muted, size=18, spacing=20), 'NoSpacing',
+                   '<w:spacing w:after="80"/>')
+            + layout_table('quality targets', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('Test pass rate', '{{quality.tests}}'), tile('Open defects', '{{quality.defects}}'),
+                            tile('Availability', '{{quality.availability}}'),
+                            tile('Satisfaction', '{{quality.satisfaction}}')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'quality-plan.docx', t, body, None, footer)
 
 
 def change_request(out):
@@ -1620,6 +1674,6 @@ if __name__ == '__main__':
                  release_notes, manual, specification, business_plan, charter, risk_register,
                  lessons_learned, change_request, closure_report, schedule,
                  stakeholder_register, communication_plan, agenda,
-                 budget, issue_log):
+                 budget, issue_log, quality_plan):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
