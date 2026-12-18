@@ -7,7 +7,7 @@ communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
-escalation, lessons-workshop and engagement-plan.
+escalation, lessons-workshop, engagement-plan and raci.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -605,6 +605,61 @@ def register(out, file_name, label, caption, accent, light, details, tiles):
     footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
                   + field('NUMPAGES'), 'Footer')
     write_docx(out / file_name, t, body, None, footer)
+
+
+def raci(out):
+    """RACI matrix on landscape pages: RACI matrix label, title and subtitle; details with owner, approver, version,
+    date and next review, each line hidden when its value is missing, beside a legend of the four RACI letters, each
+    with its meaning. Responsibilities, as a table of activities by roles, and roles are document content, as top level
+    headings that flow continuously. Company, title and page X / Y footer."""
+    accent, dark, muted, light = '3730A3', '1E293B', '64748B', 'EEF0FA'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=20, text=dark, accent=accent, muted=muted, light=light,
+             landscape=True, heading_page_break=False,
+             heading_sizes=[26, 22, 20, 20, 20, 20], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="160"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = ('<w:spacing w:after="0" w:line="264" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
+
+    def letter(code, name, text, color):
+        # left border in shading color pads legend text inside the shading
+        ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{color}"/>'
+               f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+               '<w:spacing w:after="0"/>')
+        return (para(run(code, bold=True, size=32, color=color) + run('  ') + run(name, bold=True, caps=True,
+                                                                               color=dark, size=16, spacing=20),
+                     'NoSpacing', ppr)
+                + para(run(text, color=muted, size=16), 'NoSpacing', ppr))
+
+    details_w = LANDSCAPE_W * 32 // 100
+    letter_w = (LANDSCAPE_W - details_w) // 4
+    body = (para(run('RACI matrix', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + layout_table('raci legend', [details_w, letter_w, letter_w, letter_w,
+                                           LANDSCAPE_W - details_w - 3 * letter_w],
+                           [detail('Owner: {{raci.owner}}', bold=True) + detail('Approved by: {{raci.approver}}')
+                            + detail('Version: {{document.version}}') + detail('Date: {{document.date}}')
+                            + detail('Next review: {{raci.review}}'),
+                            letter('R', 'Responsible', 'Does the work', '2563EB'),
+                            letter('A', 'Accountable', 'Owns the result; exactly one', 'DC2626'),
+                            letter('C', 'Consulted', 'Asked before, two-way', 'F59E0B'),
+                            letter('I', 'Informed', 'Told after, one-way', '94A3B8')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'raci.docx', t, body, None, footer)
 
 
 def risk_register(out):
@@ -2602,6 +2657,7 @@ if __name__ == '__main__':
                  assumptions_log, dependency_log,
                  benefits_register, action_log,
                  resource_request, test_plan, test_report,
-                 risk_response, escalation, lessons_workshop, engagement_plan):
+                 risk_response, escalation, lessons_workshop, engagement_plan,
+                 raci):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

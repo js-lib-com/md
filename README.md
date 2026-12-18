@@ -151,6 +151,7 @@ Built-in templates, all A4 except `hello-world`, which is US Letter:
 | `dependency-log`       | Dependency log on landscape pages: details beside tracked, met, at risk and late tiles                      | no              |
 | `benefits-register`    | Benefits register on landscape pages: details beside benefits, expected and realized a year, at risk tiles  | no              |
 | `action-log`           | Action log on landscape pages: details beside open, due this week, overdue and done tiles                   | no              |
+| `raci`                 | RACI matrix on landscape pages: details beside the responsible, accountable, consulted, informed legend     | no              |
 | `communication-plan`   | Communication plan: owner, approval, distribution and next review facts table                               | no              |
 | `budget`               | Project budget: owner, period and currency, approved budget, actual, forecast and variance tiles            | no              |
 | `resource-plan`        | Project resource plan: title block with accent bar, people, peak FTE, internal and external effort tiles    | no              |
@@ -406,6 +407,12 @@ project.
 headings with tables in `document.md`, each action with the meeting or review it comes from; where `minutes` record one
 meeting, the action log follows actions across meetings.
 
+`raci`, a RACI matrix on landscape pages, shows `document.title` and `document.subtitle`, then details `raci.owner`,
+`raci.approver`, `document.version`, `document.date` and `raci.review`, each line left out when its value is not set,
+beside a legend of the four RACI letters: R responsible, does the work; A accountable, owns the result, exactly one per
+activity; C consulted, asked before; I informed, told after. The legend is part of the template. Responsibilities, a
+table of activities by roles with RACI letters in its cells, and roles are `#` headings in `document.md`.
+
 `communication-plan` shows `document.title` as project name, `document.subtitle` and a plan facts table: `comms.owner`,
 `document.version`, `comms.approver`, `document.date`, `comms.distribution` and `comms.review` (next review); a cell
 keeps its label, with an empty value, when its property is not set. Objectives, audiences, communication matrix and
@@ -522,7 +529,7 @@ its label, and has "Confidential" in every page footer. Definitions, obligations
 `report`, `manual`, `specification`, `business-plan`, `proposal`, `status-report`, `dashboard`, `charter`,
 `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-response`, `stakeholder-register`,
 `engagement-plan`, `issue-log`, `escalation`, `change-log`, `decision-log`, `lessons-register`, `assumptions-log`,
-`dependency-log`, `benefits-register`, `action-log`, `communication-plan`, `budget`, `resource-plan`,
+`dependency-log`, `benefits-register`, `action-log`, `raci`, `communication-plan`, `budget`, `resource-plan`,
 `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`, `test-report`, `change-request`, `lessons-learned`,
 `lessons-workshop`, `retrospective`, `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`,
 `agenda`, `minutes`, `letter`, `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`,
@@ -569,7 +576,7 @@ the template `heading 1` style has the Word *Page break before* option, from Par
 have it, so their chapters start on a new page, while `proposal`, `status-report`, `dashboard`, `charter`,
 `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-response`, `stakeholder-register`,
 `engagement-plan`, `issue-log`, `escalation`, `change-log`, `decision-log`, `lessons-register`, `assumptions-log`,
-`dependency-log`, `benefits-register`, `action-log`, `communication-plan`, `budget`, `resource-plan`,
+`dependency-log`, `benefits-register`, `action-log`, `raci`, `communication-plan`, `budget`, `resource-plan`,
 `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`, `test-report`, `change-request`, `lessons-learned`,
 `lessons-workshop`, `retrospective`, `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`,
 `agenda`, `minutes`, `contract` and `nda` flow continuously. A template without lists, thus without numbering part, is
