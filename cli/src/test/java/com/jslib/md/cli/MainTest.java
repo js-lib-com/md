@@ -439,4 +439,38 @@ public class MainTest {
 		assertThat(output.matches("(?s).*\\n  report +\\S.*"), equalTo(true));
 		assertThat(output, containsString("User defined templates:"));
 	}
+
+	@Test
+	public void GivenListTemplates_WhenRun_ThenPrintVariablesOfEveryTemplate() {
+		// WHEN
+		run("docx", "--list-templates");
+
+		// THEN
+		String output = out();
+		assertThat(output, containsString("Variables: "));
+		assertThat(output, containsString("invoice.number"));
+		assertThat(output, containsString("letter.place"));
+		for (String line : output.split("\\R")) {
+			if (line.strip().startsWith("Variables:")) {
+				assertThat(line, line.length() <= 80, equalTo(true));
+			}
+		}
+	}
+
+	@Test
+	public void GivenWords_WhenWrap_ThenWrapAtListWidthWithHangingIndent() {
+		// GIVEN
+		java.util.List<String> words = java.util.Collections.nCopies(20, "company.registration");
+
+		// WHEN
+		String[] lines = Main.wrap("    ", "Variables: ", words).split("\\R");
+
+		// THEN
+		assertThat(lines[0], startsWith("    Variables: company.registration, "));
+		assertThat(lines[1], startsWith("    company.registration"));
+		for (String line : lines) {
+			assertThat(line, line.length() <= 80, equalTo(true));
+		}
+		assertThat(Main.wrap("", "Variables: ", java.util.List.of()), startsWith("Variables: none"));
+	}
 }

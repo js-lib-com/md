@@ -50,35 +50,11 @@ Templates:
 
   Built-in templates: academic, credit-note, default, delivery-note,
   hello-world, invoice, letter, memo, minimal, proforma-invoice,
-  purchase-order, quotation, receipt, report and statement; 'mdt docx
-  --list-templates' describes them and lists user defined templates. letter
-  uses company.address, company.phone, company.email, company.website,
-  company.registration, recipient.name, recipient.company, recipient.address,
-  recipient.city and letter.place variables; write salutation, body and
-  closing in document.md. invoice uses the same company and recipient
-  variables plus company.vat, company.bank, company.iban, company.swift,
-  recipient.vat, invoice.number, invoice.due, invoice.reference and
-  invoice.terms; write line items and totals in document.md as tables, e.g.
-  with |---:| amount columns. quotation is laid out like invoice, with
-  quote.number, quote.valid, quote.reference, quote.delivery and quote.terms
-  variables; document.author is the preparer and document.subtitle the subject
-  line. purchase-order is laid out like invoice too, with recipient variables
-  as supplier and order.number, order.delivery, order.reference, order.terms,
-  shipping.name, shipping.address and shipping.city variables. delivery-note
-  is laid out like invoice, with recipient variables as deliver to address and
-  delivery.number, delivery.order, delivery.reference, delivery.carrier,
-  delivery.tracking, delivery.packages and delivery.weight variables.
-  credit-note is laid out like invoice, with recipient variables as the
-  credited customer and credit.number, credit.invoice, credit.reference,
-  credit.method, recipient.iban and credit.reason variables. proforma-invoice
-  is invoice with proforma.number, proforma.valid, proforma.reference and
-  proforma.terms variables and a not a tax invoice notice. receipt is laid out
-  like invoice, with recipient variables as payer and receipt.number,
-  receipt.invoice, receipt.reference, receipt.amount, receipt.method,
-  receipt.transaction and receipt.paid variables. statement, a statement of
-  account, is laid out like invoice, with recipient variables as customer and
-  statement.number, statement.period, statement.account, statement.opening,
-  statement.invoiced, statement.paid and statement.balance variables.
+  purchase-order, quotation, receipt, report and statement. 'mdt docx
+  --list-templates' describes every template, built-in or user defined, with
+  the variables it uses. Optional variables are hidden with their labels when
+  not set; commercial templates, e.g. invoice, expect line items and totals in
+  document.md as tables, e.g. with |---:| amount columns.
 
 Options:
   -R, --recursive
@@ -88,8 +64,9 @@ Options:
   -t, --template <name|file.docx>
                  Word template; overrides docx.template project property
   -T, --list-templates
-                 List built-in and user defined templates and exit; no
-                 working directory is needed
+                 List built-in and user defined templates, with the
+                 variables each one uses, and exit; no working directory is
+                 needed
   -l, --language <lang>[,<lang>...]
                  Only documents of these translation languages, e.g. ro;
                  default language document is excluded; languages must be

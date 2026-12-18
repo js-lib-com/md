@@ -326,4 +326,25 @@ public class DocxTemplateTest {
 		assertThat(templates.keySet(), contains("custom"));
 		assertThat(templates.get("custom").getName(), equalTo("custom.docx"));
 	}
+
+	@Test
+	public void GivenBuiltInTemplate_WhenBuiltInVariables_ThenReturnVariablesFromTemplateParts() throws IOException {
+		// WHEN
+		Set<String> invoice = DocxTemplate.builtInVariables("invoice");
+		Set<String> report = DocxTemplate.builtInVariables("report");
+
+		// THEN
+		assertThat(invoice.contains("invoice.number"), equalTo(true));
+		assertThat(invoice.contains("company.iban"), equalTo(true));
+		// footer and document properties variables are found too
+		assertThat(invoice.contains("company.registration"), equalTo(true));
+		assertThat(report.contains("document.title"), equalTo(true));
+		assertThat(report.contains("invoice.number"), equalTo(false));
+	}
+
+	@Test
+	public void GivenMissingBuiltInTemplate_WhenBuiltInVariables_ThenThrow() {
+		assertThrows(IOException.class, () -> DocxTemplate.builtInVariables("missing"));
+		assertThrows(IllegalArgumentException.class, () -> DocxTemplate.builtInVariables("../default"));
+	}
 }

@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
 import java.util.SortedMap;
+import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -160,6 +162,49 @@ public class DocxTemplate {
 			}
 		}
 		return templates;
+	}
+
+	/**
+	 * Variable names used by a built-in template, sorted. Read from the built-in template itself, beside built-in
+	 * templates index, even if a user defined template with the same name replaces it.
+	 *
+	 * @throws IllegalArgumentException if template name is not valid.
+	 * @throws FileNotFoundException if there is no built-in template with this name.
+	 */
+	public static SortedSet<String> builtInVariables(String name) throws IOException {
+		if (!TEMPLATE_NAME.matcher(name).matches()) {
+			throw new IllegalArgumentException("Invalid DOCX template name " + name);
+		}
+		URL index = DocxTemplate.class.getResource(BUILT_IN_INDEX);
+		if (index == null) {
+			throw new IOException("Missing built-in templates index " + BUILT_IN_INDEX);
+		}
+		// built-in templates directory is beside index, inside the same jar or classes directory
+		String base = index.toString().substring(0, index.toString().length() - BUILT_IN_INDEX.length() + 1);
+		URL template = URI.create(base + TEMPLATES_DIR.substring(1) + name + ".docx").toURL();
+		try (InputStream stream = template.openStream()) {
+			return variables(stream);
+		}
+	}
+
+	/**
+	 * Variable names used by template, sorted: variables from every XML part, including headers, footers and document
+	 * properties, with variables split by Word over runs of a paragraph merged first, as for injection.
+	 */
+	public static SortedSet<String> variables(InputStream templateStream) throws IOException {
+		SortedSet<String> variables = new TreeSet<>();
+		try (ZipInputStream zipInput = new ZipInputStream(templateStream)) {
+			ZipEntry entry;
+			while ((entry = zipInput.getNextEntry()) != null) {
+				if (isXml(entry.getName())) {
+					Matcher matcher = VARIABLE.matcher(mergeSplitVariables(new String(zipInput.readAllBytes(), UTF_8)));
+					while (matcher.find()) {
+						variables.add(matcher.group(1));
+					}
+				}
+			}
+		}
+		return variables;
 	}
 
 	/** Built-in templates directory if built-in templates are files, e.g. while testing, otherwise null. */

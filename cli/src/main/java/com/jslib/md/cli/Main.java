@@ -3,11 +3,15 @@ package com.jslib.md.cli;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
@@ -112,33 +116,73 @@ public class Main {
 		}
 	}
 
+	/** Width of template listing lines; variables lists are wrapped to it. */
+	private static final int LIST_WIDTH = 80;
+
 	/**
-	 * Print built-in and user defined Word templates, by name; a user defined template replaces the built-in one with the
-	 * same name.
+	 * Print built-in and user defined Word templates, by name, each with the variables it uses; a user defined template
+	 * replaces the built-in one with the same name.
 	 */
 	private static int listTemplates(PrintStream out, PrintStream err, Arguments arguments) {
 		Map<String, String> builtIn;
 		Map<String, File> user;
+		Map<String, Set<String>> builtInVariables = new TreeMap<>();
+		Map<String, Set<String>> userVariables = new TreeMap<>();
 		try {
 			builtIn = DocxTemplate.builtInTemplates();
 			user = DocxTemplate.userTemplates();
+			for (String name : builtIn.keySet()) {
+				builtInVariables.put(name, DocxTemplate.builtInVariables(name));
+			}
+			for (Map.Entry<String, File> entry : user.entrySet()) {
+				try (InputStream stream = new FileInputStream(entry.getValue())) {
+					userVariables.put(entry.getKey(), DocxTemplate.variables(stream));
+				}
+			}
 		} catch (Exception e) {
 			return error(err, arguments, null, e);
 		}
 		int width = Stream.concat(builtIn.keySet().stream(), user.keySet().stream()).mapToInt(String::length).max().orElse(0) + 2;
+		String indent = " ".repeat(2 + width);
 
 		out.println("Built-in templates:");
 		builtIn.forEach((name, description) -> {
 			String replaced = user.containsKey(name) ? " (replaced by user template)" : "";
 			out.printf("  %-" + width + "s%s%s%n", name, description, replaced);
+			out.print(wrap(indent, "Variables: ", builtInVariables.get(name)));
 		});
 		out.println();
 		out.println("User defined templates:");
 		if (user.isEmpty()) {
 			out.println("  none; add <name>.docx files to installation conf/templates directory");
 		}
-		user.forEach((name, file) -> out.printf("  %-" + width + "s%s%n", name, file));
+		user.forEach((name, file) -> {
+			out.printf("  %-" + width + "s%s%n", name, file);
+			out.print(wrap(indent, "Variables: ", userVariables.get(name)));
+		});
 		return EXIT_SUCCESS;
+	}
+
+	/**
+	 * Comma separated words after label, wrapped to {@link #LIST_WIDTH}; every line is indented, continuation lines are
+	 * not aligned with label, to keep them long. Words are never split. Empty words are printed as <code>none</code>.
+	 */
+	static String wrap(String indent, String label, Collection<String> words) {
+		StringBuilder text = new StringBuilder();
+		StringBuilder line = new StringBuilder(indent).append(label);
+		// line start, after indent and label on first line and after indent on continuation lines
+		int start = line.length();
+		List<String> items = words.isEmpty() ? List.of("none") : List.copyOf(words);
+		for (int i = 0; i < items.size(); ++i) {
+			String word = items.get(i) + (i < items.size() - 1 ? "," : "");
+			if (line.length() > start && line.length() + 1 + word.length() > LIST_WIDTH) {
+				text.append(line).append(System.lineSeparator());
+				line = new StringBuilder(indent);
+				start = line.length();
+			}
+			line.append(line.length() > start ? " " : "").append(word);
+		}
+		return text.append(line).append(System.lineSeparator()).toString();
 	}
 
 	private static int error(PrintStream err, Arguments arguments, File context, Exception e) {

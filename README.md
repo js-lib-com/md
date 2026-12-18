@@ -194,7 +194,8 @@ edited in Word.
 template: variables, styles, revisions table, table of contents, repacking and testing.
 
 `mdt docx --list-templates`, or `-T`, lists built-in templates with descriptions and user defined templates from
-`conf/templates` with their files; a built-in template replaced by a user defined one is marked as such.
+`conf/templates` with their files, each with the variables it uses, read from the template itself; a built-in template
+replaced by a user defined one is marked as such.
 
 A template is a Word document; its body content, e.g. title page, headers, footers and page setup are kept and the
 generated content is added at its end. `{{name}}` variables are replaced in any text, including headers, footers and

@@ -32,7 +32,8 @@ Options:
   -t, --template <name|file.docx>
                  docx: Word template, overrides docx.template project property
   -T, --list-templates
-                 docx: list built-in and user defined Word templates
+                 docx: list built-in and user defined Word templates with
+                 their variables
   -h, --help     Show this help; use 'mdt <command> --help' for command help
   -V, --version  Show version
   -v, --verbose  Show debug messages and error stack traces
