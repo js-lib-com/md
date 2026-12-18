@@ -1,5 +1,5 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
-invoice, quotation, purchase-order, delivery-note and credit-note.
+invoice, quotation, purchase-order, delivery-note, credit-note and proforma-invoice.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -486,12 +486,15 @@ def letter(out):
     write_docx(out / 'letter.docx', t, body, header, None, title_page=True, first_footer=first_footer)
 
 
-def commercial(out, name, heading, accent, light, meta, customer_label, side_label, side, subject=None):
+def commercial(out, name, heading, accent, light, meta, customer_label, side_label, side, subject=None, notice=None,
+               heading_size=44):
     """Commercial document shared by invoice and quotation: seller block beside document heading and meta lines,
     customer beside a side block, then optional subject line. Line items, totals and notes are document content, as
     Markdown tables with right aligned amount columns.
 
-    meta and side are lists of (text, run properties) lines; first meta line is the document number, in bold."""
+    meta and side are lists of (text, run properties) lines; first meta line is the document number, in bold. Notice,
+    if any, is a fixed muted line under the document heading block, e.g. a legal statement. Heading size, in half
+    points, is smaller for long headings, so that they fit the meta column on one line."""
     dark, muted = '1F2937', '6B7280'
     t = dict(body_font='Calibri', heading_font='Calibri', body_size=21, text=dark, accent=accent, muted=muted, light=light,
              heading_sizes=[26, 23, 21, 21, 21, 21], heading_colors=[accent, dark, dark, dark, muted, muted],
@@ -515,7 +518,7 @@ def commercial(out, name, heading, accent, light, meta, customer_label, side_lab
               + line(run('{{company.address}}', **small))
               + line(run('{{company.phone}}', **small) + run(' · {{company.email}}', **small))
               + line(run('VAT {{company.vat}}', **small)))
-    meta_block = para(run(heading, bold=True, caps=True, color=accent, size=44, spacing=30), 'NoSpacing',
+    meta_block = para(run(heading, bold=True, caps=True, color=accent, size=heading_size, spacing=30), 'NoSpacing',
                       end + '<w:spacing w:after="120"/>')
     for i, (text, props) in enumerate(meta):
         meta_block += line(run(text, **(dict(bold=True, size=24) if i == 0 else muted_line(props))), end)
@@ -530,6 +533,8 @@ def commercial(out, name, heading, accent, light, meta, customer_label, side_lab
             + para('', 'NoSpacing', f'<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="{accent}"/></w:pBdr>'
                    '<w:spacing w:before="240" w:after="360"/>')
             + layout_table(f'{name} parties', [left, right], [customer, side_block]))
+    if notice:
+        body += para(run(notice, italic=True, color=muted, size=19), 'NoSpacing', '<w:spacing w:before="240" w:after="0"/>')
     if subject:
         body += para(run(subject, bold=True, size=24), 'NoSpacing', '<w:spacing w:before="480" w:after="0"/>') + spacer(200)
     else:
@@ -597,11 +602,24 @@ def credit_note(out):
                subject='{{document.subtitle}}')
 
 
+def proforma_invoice(out):
+    """Proforma invoice: number, date, validity and reference; bill to and payment details; document subtitle as
+    subject line and a not a tax invoice notice. Items and totals are document content, as for invoice."""
+    commercial(out, 'proforma-invoice', 'Proforma Invoice', '86198F', 'FAEEFB',
+               meta=[('No. {{proforma.number}}', {}), ('Date {{document.date}}', {}),
+                     ('Valid until {{proforma.valid}}', {}), ('Reference {{proforma.reference}}', dict(color='muted'))],
+               customer_label='Bill to', side_label='Payment details',
+               side=[('Bank {{company.bank}}', {}), ('IBAN {{company.iban}}', {}), ('SWIFT {{company.swift}}', {}),
+                     ('Terms {{proforma.terms}}', dict(color='muted'))],
+               subject='{{document.subtitle}}',
+               notice='This proforma invoice is not a tax invoice.', heading_size=34)
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
-                 delivery_note, credit_note):
+                 delivery_note, credit_note, proforma_invoice):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
