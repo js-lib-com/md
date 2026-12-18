@@ -4,8 +4,8 @@ statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status
 release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
-retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan and
-change-log.
+retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan, change-log
+and decision-log.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -649,6 +649,18 @@ def change_log(out):
               ('Next review: {{changes.review}}', {})],
              [('Raised', '{{changes.raised}}', '475569'), ('Approved', '{{changes.approved}}', '16A34A'),
               ('Rejected', '{{changes.rejected}}', 'DC2626'), ('Pending', '{{changes.pending}}', 'F59E0B')])
+
+
+def decision_log(out):
+    """Decision log on landscape pages: details with owner, decision body, version, date and next review beside summary
+    tiles for decided, pending, overdue and revisited decisions. Pending and taken decisions tables are document
+    content."""
+    register(out, 'decision-log.docx', 'Decision log', 'decision summary', '57534E', 'F5F5F4',
+             [('Owner: {{decisions.owner}}', dict(bold=True)), ('Decided by: {{decisions.body}}', {}),
+              ('Version: {{document.version}}', {}), ('Date: {{document.date}}', {}),
+              ('Next review: {{decisions.review}}', {})],
+             [('Decided', '{{decisions.decided}}', '16A34A'), ('Pending', '{{decisions.pending}}', 'F59E0B'),
+              ('Overdue', '{{decisions.overdue}}', 'DC2626'), ('Revisited', '{{decisions.revisited}}', '475569')])
 
 
 def retrospective(out):
@@ -2155,6 +2167,7 @@ if __name__ == '__main__':
                  budget, issue_log, quality_plan, handover,
                  kickoff, retrospective, requirements,
                  roadmap, dashboard, resource_plan,
-                 procurement_plan, change_log):
+                 procurement_plan, change_log,
+                 decision_log):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

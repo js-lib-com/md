@@ -50,17 +50,18 @@ Templates:
 
   Built-in templates: academic, agenda, budget, business-plan, change-log,
   change-request, charter, closure-report, communication-plan, contract,
-  credit-note, dashboard, default, delivery-note, handover, hello-world,
-  invoice, issue-log, kickoff, lessons-learned, letter, manual, memo, minimal,
-  minutes, nda, payment-reminder, procurement-plan, proforma-invoice,
-  proposal, purchase-order, quality-plan, quotation, receipt, release-notes,
-  report, requirements, resource-plan, retrospective, risk-register, roadmap,
-  schedule, specification, stakeholder-register, statement, status-report and
-  timesheet. 'mdt docx --list-templates' describes every template, built-in or
-  user defined, with the variables it uses. Optional variables are hidden with
-  their labels when not set; commercial templates, e.g. invoice, expect line
-  items and totals in document.md as tables, e.g. with |---:| amount columns.
-  Every built-in template has a sample document showing what it expects:
+  credit-note, dashboard, decision-log, default, delivery-note, handover,
+  hello-world, invoice, issue-log, kickoff, lessons-learned, letter, manual,
+  memo, minimal, minutes, nda, payment-reminder, procurement-plan,
+  proforma-invoice, proposal, purchase-order, quality-plan, quotation,
+  receipt, release-notes, report, requirements, resource-plan, retrospective,
+  risk-register, roadmap, schedule, specification, stakeholder-register,
+  statement, status-report and timesheet. 'mdt docx --list-templates'
+  describes every template, built-in or user defined, with the variables it
+  uses. Optional variables are hidden with their labels when not set;
+  commercial templates, e.g. invoice, expect line items and totals in
+  document.md as tables, e.g. with |---:| amount columns. Every built-in
+  template has a sample document showing what it expects:
   'mdt docx --sample invoice my-invoice' writes the invoice sample to
   my-invoice; run 'mdt docx my-invoice' to generate it.
 
