@@ -50,7 +50,7 @@ Templates:
 
   Built-in templates: academic, credit-note, default, delivery-note,
   hello-world, invoice, letter, memo, minimal, proforma-invoice,
-  purchase-order, quotation and report; 'mdt docx --list-templates'
+  purchase-order, quotation, receipt and report; 'mdt docx --list-templates'
   describes them and lists user defined templates. letter uses company.address, company.phone,
   company.email, company.website, company.registration, recipient.name,
   recipient.company, recipient.address, recipient.city and letter.place
@@ -73,7 +73,10 @@ Templates:
   credit.method, recipient.iban and credit.reason variables.
   proforma-invoice is invoice with proforma.number, proforma.valid,
   proforma.reference and proforma.terms variables and a not a tax invoice
-  notice.
+  notice. receipt is laid out like invoice, with recipient variables as
+  payer and receipt.number, receipt.invoice, receipt.reference,
+  receipt.amount, receipt.method, receipt.transaction and receipt.paid
+  variables.
 
 Options:
   -R, --recursive

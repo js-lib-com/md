@@ -1,5 +1,5 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
-invoice, quotation, purchase-order, delivery-note, credit-note and proforma-invoice.
+invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice and receipt.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -615,11 +615,24 @@ def proforma_invoice(out):
                notice='This proforma invoice is not a tax invoice.', heading_size=34)
 
 
+def receipt(out):
+    """Receipt: number, date, paid invoice and reference; received from customer and payment details, amount in bold;
+    document subtitle as subject line and a payment received notice. Paid items, if any, are document content."""
+    commercial(out, 'receipt', 'Receipt', '334155', 'EEF1F5',
+               meta=[('No. {{receipt.number}}', {}), ('Date {{document.date}}', {}),
+                     ('Invoice {{receipt.invoice}}', {}), ('Reference {{receipt.reference}}', dict(color='muted'))],
+               customer_label='Received from', side_label='Payment',
+               side=[('Amount {{receipt.amount}}', dict(bold=True)), ('Method {{receipt.method}}', {}),
+                     ('Transaction {{receipt.transaction}}', {}), ('Paid on {{receipt.paid}}', dict(color='muted'))],
+               subject='{{document.subtitle}}',
+               notice='Payment received with thanks.')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
-                 delivery_note, credit_note, proforma_invoice):
+                 delivery_note, credit_note, proforma_invoice, receipt):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
