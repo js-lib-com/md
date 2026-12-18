@@ -4,7 +4,7 @@ statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status
 release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
-retrospective, requirements and roadmap.
+retrospective, requirements, roadmap and dashboard.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -1567,6 +1567,68 @@ def minutes(out):
     write_docx(out / 'minutes.docx', t, body, None, footer)
 
 
+def dashboard(out):
+    """Project status dashboard on landscape pages: dark header band with status dashboard label, title, subtitle and
+    a details line with period, project manager and date, each part hidden when its value is missing; status tiles for
+    overall, schedule, budget and scope, and figure tiles for progress, spent, open risks and open issues. Highlights,
+    milestones and risks are document content, as top level headings that flow continuously. Company, title and
+    page X / Y footer."""
+    accent, band, dark, muted, light = '0F4C81', '0F172A', '1F2937', '6B7280', 'EEF3F8'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=20, text=dark, accent=accent, muted=muted, light=light,
+             landscape=True, heading_page_break=False,
+             heading_sizes=[24, 22, 20, 20, 20, 20], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(280, 80), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="20" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="36"/><w:szCs w:val="36"/>',
+             subtitle_ppr='<w:spacing w:after="80"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # left and right borders in shading color pad the band text inside the shading; empty exact height paragraphs
+    # give shaded space above and below, since space before and after a paragraph is not shaded
+    band_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="4" w:space="12" w:color="{band}"/>'
+                f'<w:right w:val="single" w:sz="4" w:space="12" w:color="{band}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{band}"/><w:ind w:left="250" w:right="250"/>')
+    band_pad = para('', 'NoSpacing', band_ppr + '<w:spacing w:after="0" w:line="200" w:lineRule="exact"/>')
+    # details share one line; each part is its own text element, so that a missing value hides only its part
+    header = (band_pad
+              + para(run('Status dashboard', bold=True, caps=True, color='8FB3D9', size=18, spacing=30), 'NoSpacing',
+                     band_ppr + '<w:spacing w:after="40"/>')
+              + para(run('{{document.title}}', color='FFFFFF'), 'Title', band_ppr)
+              + para(run('{{document.subtitle}}', color='CBD5E1'), 'Subtitle', band_ppr)
+              + para(run('Period: {{dash.period}}', bold=True, color='FFFFFF', size=20)
+                     + run('   ·   Project manager: {{dash.manager}}', color='CBD5E1', size=20)
+                     + run('   ·   Date: {{document.date}}', color='CBD5E1', size=20), 'NoSpacing',
+                     band_ppr + '<w:spacing w:after="0"/>')
+              + band_pad)
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+                '<w:spacing w:after="0"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', tile_ppr)
+                + para(run(value, bold=True, size=28), 'NoSpacing', tile_ppr))
+
+    tile_w = LANDSCAPE_W // 4
+    widths = [tile_w, tile_w, tile_w, LANDSCAPE_W - 3 * tile_w]
+    body = (header
+            + spacer(200)
+            + layout_table('project status', widths,
+                           [tile('Overall', '{{dash.overall}}'), tile('Schedule', '{{dash.schedule}}'),
+                            tile('Budget', '{{dash.budget}}'), tile('Scope', '{{dash.scope}}')])
+            + spacer(160)
+            + layout_table('project figures', widths,
+                           [tile('Progress', '{{dash.progress}}'), tile('Spent', '{{dash.spent}}'),
+                            tile('Open risks', '{{dash.risks}}'), tile('Open issues', '{{dash.issues}}')])
+            + spacer(80))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'dashboard.docx', t, body, None, footer)
+
+
 def status_report(out):
     """Project status report: status report label, document title as project name and subtitle; details block with
     report number, period, date, author and sponsor, each line hidden when its value is missing; status at a glance
@@ -1966,6 +2028,6 @@ if __name__ == '__main__':
                  stakeholder_register, communication_plan, agenda,
                  budget, issue_log, quality_plan, handover,
                  kickoff, retrospective, requirements,
-                 roadmap):
+                 roadmap, dashboard):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

@@ -10,8 +10,8 @@ shell tools, can do the conversion without reading the generator source. Facts b
 `payment-reminder`, `timesheet`, `contract`, `nda`, `minutes`, `proposal`, `status-report`, `release-notes`, `manual`,
 `specification`, `business-plan`, `charter`, `risk-register`, `lessons-learned`, `change-request`, `closure-report`,
 `schedule`, `stakeholder-register`, `communication-plan`, `agenda`, `budget`, `issue-log`, `quality-plan`, `handover`,
-`kickoff`, `retrospective`, `requirements` and `roadmap` templates from scratch and is a working reference for every
-rule below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with
+`kickoff`, `retrospective`, `requirements`, `roadmap` and `dashboard` templates from scratch and is a working reference
+for every rule below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with
 `document.properties` setting every variable of the template and `document.md` with the content it expects; a test
 generates every sample and fails on a missing sample or variable.
 
@@ -39,7 +39,7 @@ Consequences:
 - Generated content uses page setup, i.e. page size and margins, of the **final** body `<w:sectPr>`; it must have
   `<w:pgSz>`, otherwise generation fails with "Missing page size section properties". Headers and footers of that
   section apply to the generated pages. Landscape pages work as well: table widths follow page width and margins, as in
-  the built-in `risk-register`, `stakeholder-register`, `issue-log`, `schedule` and `roadmap`.
+  the built-in `risk-register`, `stakeholder-register`, `issue-log`, `schedule`, `roadmap` and `dashboard`.
 
 ## Variables
 
@@ -92,9 +92,11 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `kickoff.finish`, `kickoff.budget`, `kickoff.team`, `retro.period`, `retro.facilitator`, `retro.participants`,
 `retro.goal`, `retro.committed`, `retro.completed`, `retro.velocity`, `retro.mood`, `req.owner`, `req.sponsor`,
 `req.status`, `req.must`, `req.should`, `req.could`, `req.wont`, `roadmap.owner`, `roadmap.horizon`, `roadmap.now`,
-`roadmap.next`, `roadmap.later`, `contract.number`, `contract.place`, `contract.party1`, `contract.party2`,
-`company.representative`, `company.role`, `recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`,
-`nda.term`. Reuse them when they fit, so that existing `document.properties` files work with the new template.
+`roadmap.next`, `roadmap.later`, `dash.period`, `dash.manager`, `dash.overall`, `dash.schedule`, `dash.budget`,
+`dash.scope`, `dash.progress`, `dash.spent`, `dash.risks`, `dash.issues`, `contract.number`, `contract.place`,
+`contract.party1`, `contract.party2`, `company.representative`, `company.role`, `recipient.registration`,
+`recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when they fit, so that existing
+`document.properties` files work with the new template.
 
 ### Missing values hide their text element
 
@@ -167,8 +169,8 @@ Notes:
   before*, Paragraph, Line and Page Breaks), every top level heading except the first one starts on a new page; the
   first one gets a direct `<w:pageBreakBefore w:val="0"/>` override, so it stays on the page of preceding template
   content. Without the property top level headings follow each other, as in the built-in `proposal`, `status-report`,
-  `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`, `issue-log`,
-  `communication-plan`, `budget`, `quality-plan`, `change-request`, `lessons-learned`, `retrospective`,
+  `dashboard`, `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`,
+  `issue-log`, `communication-plan`, `budget`, `quality-plan`, `change-request`, `lessons-learned`, `retrospective`,
   `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract` and
   `nda` templates. Keep the property of the source document unless asked otherwise.
 - Generated tables use `tblLook` `04A0`: the table style `firstRow` and `firstCol` conditional formats apply, banded
