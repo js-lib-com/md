@@ -2,8 +2,8 @@
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
 release-notes, manual,
-specification, business-plan and
-charter.
+specification, business-plan,
+charter and risk-register.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -28,6 +28,12 @@ XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 # A4 portrait, 2.5 cm margins
 PAGE_W, PAGE_H, MARGIN = 11906, 16838, 1418
 CONTENT_W = PAGE_W - 2 * MARGIN
+# content width of landscape pages, for templates with landscape theme option
+LANDSCAPE_W = PAGE_H - 2 * MARGIN
+
+
+def content_w(t):
+    return LANDSCAPE_W if t.get('landscape') else CONTENT_W
 
 
 # ---------------------------------------------------------------- run / paragraph helpers
@@ -270,14 +276,16 @@ def styles_xml(t):
             '<w:left w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="auto"/>'
             '<w:right w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="auto"/>'
             '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="auto"/></w:tblBorders></w:tblPr></w:style>'
-            + pstyle('Header', 'header', f'<w:tabs><w:tab w:val="center" w:pos="{CONTENT_W // 2}"/>'
-                     f'<w:tab w:val="right" w:pos="{CONTENT_W}"/></w:tabs><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
+            + pstyle('Header', 'header', f'<w:tabs><w:tab w:val="center" w:pos="{content_w(t) // 2}"/>'
+                     f'<w:tab w:val="right" w:pos="{content_w(t)}"/></w:tabs>'
+                     '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
                      '<w:jc w:val="left"/>', f'<w:color w:val="{muted}"/><w:sz w:val="16"/><w:szCs w:val="16"/>')
-            + pstyle('Footer', 'footer', f'<w:tabs><w:tab w:val="center" w:pos="{CONTENT_W // 2}"/>'
-                     f'<w:tab w:val="right" w:pos="{CONTENT_W}"/></w:tabs><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
+            + pstyle('Footer', 'footer', f'<w:tabs><w:tab w:val="center" w:pos="{content_w(t) // 2}"/>'
+                     f'<w:tab w:val="right" w:pos="{content_w(t)}"/></w:tabs>'
+                     '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
                      '<w:jc w:val="left"/>', f'<w:color w:val="{muted}"/><w:sz w:val="16"/><w:szCs w:val="16"/>')
             + ''.join(pstyle(f'TOC{i}', f'toc {i}',
-                             f'<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{CONTENT_W}"/></w:tabs>'
+                             f'<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{content_w(t)}"/></w:tabs>'
                              f'<w:spacing w:after="60"/><w:ind w:left="{(i - 1) * 220}"/><w:jc w:val="left"/>',
                              '<w:b/><w:bCs/>' if i == 1 else '', extra='<w:uiPriority w:val="39"/><w:unhideWhenUsed/>')
                       for i in range(1, 4))
@@ -299,7 +307,9 @@ def sect_pr(t, has_header, has_footer, title_page, has_first_footer=False):
         refs += '<w:headerReference w:type="default" r:id="rIdHeader"/>'
     if has_footer:
         refs += '<w:footerReference w:type="default" r:id="rIdFooter"/>'
-    return (f'<w:sectPr>{refs}<w:pgSz w:w="{PAGE_W}" w:h="{PAGE_H}" w:code="9"/>'
+    size = (f'w:w="{PAGE_H}" w:h="{PAGE_W}" w:orient="landscape"' if t.get('landscape')
+            else f'w:w="{PAGE_W}" w:h="{PAGE_H}"')
+    return (f'<w:sectPr>{refs}<w:pgSz {size} w:code="9"/>'
             f'<w:pgMar w:top="{MARGIN}" w:right="{MARGIN}" w:bottom="{MARGIN}" w:left="{MARGIN}" '
             'w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="708"/>'
             + ('<w:titlePg/>' if title_page else '') + '<w:docGrid w:linePitch="360"/></w:sectPr>')
@@ -546,6 +556,57 @@ def charter(out):
     footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
                   + field('NUMPAGES'), 'Footer')
     write_docx(out / 'charter.docx', t, body, None, footer)
+
+
+def risk_register(out):
+    """Risk register on landscape pages: risk register label, title and subtitle; details with owner, version, date and
+    next review, each line hidden when its value is missing, beside summary tiles for total, high, medium and low
+    risks. Register table, scoring and closed risks are document content, as top level headings that flow
+    continuously. Company, title and page X / Y footer."""
+    accent, dark, muted, light = '334155', '1E293B', '64748B', 'F1F5F9'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=20, text=dark, accent=accent, muted=muted, light=light,
+             landscape=True, heading_page_break=False,
+             heading_sizes=[26, 22, 20, 20, 20, 20], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="160"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = ('<w:spacing w:after="0" w:line="264" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
+
+    def tile(label, value, color):
+        # left border in shading color pads tile text inside the shading
+        ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{color}"/>'
+               f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+               '<w:spacing w:after="0"/>')
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', ppr)
+                + para(run(value, bold=True, size=32, color=dark), 'NoSpacing', ppr))
+
+    details_w = LANDSCAPE_W * 40 // 100
+    tile_w = (LANDSCAPE_W - details_w) // 4
+    details = (detail('Owner: {{risk.owner}}', bold=True)
+               + detail('Version: {{document.version}}')
+               + detail('Date: {{document.date}}')
+               + detail('Next review: {{risk.review}}'))
+    body = (para(run('Risk register', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + layout_table('risk summary', [details_w, tile_w, tile_w, tile_w, LANDSCAPE_W - details_w - 3 * tile_w],
+                           [details, tile('Total', '{{risk.total}}', accent), tile('High', '{{risk.high}}', 'DC2626'),
+                            tile('Medium', '{{risk.medium}}', 'F59E0B'), tile('Low', '{{risk.low}}', '16A34A')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'risk-register.docx', t, body, None, footer)
 
 
 def proposal(out):
@@ -1158,6 +1219,6 @@ if __name__ == '__main__':
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
                  statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report,
-                 release_notes, manual, specification, business_plan, charter):
+                 release_notes, manual, specification, business_plan, charter, risk_register):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
