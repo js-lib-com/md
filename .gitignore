@@ -54,3 +54,7 @@ desktop.ini
 /cli/runtime/
 /docx/work/
 /script/
+
+### Documents generated from built-in samples, e.g. by mdt docx in a sample directory, and Word lock files ###
+/docx/src/main/resources/samples/*/*.docx
+/docx/src/main/resources/samples/*/~$*
