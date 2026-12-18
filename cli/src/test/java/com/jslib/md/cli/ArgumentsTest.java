@@ -418,4 +418,27 @@ public class ArgumentsTest {
 		// THEN
 		assertThat(message, equalTo("option --list-templates is not supported by xlsx command"));
 	}
+
+	@Test
+	public void GivenSampleOption_WhenParse_ThenSetSampleWithWorkingDirectoryThatMayNotExist() throws UsageException {
+		// WHEN
+		Arguments longArguments = Arguments.parse("docx", "--sample", "invoice", "new-invoice");
+		Arguments equalsArguments = Arguments.parse("docx", "--sample=report");
+		Arguments shortArguments = Arguments.parse("-S", "nda", "docx");
+
+		// THEN
+		assertThat(longArguments.sample, equalTo("invoice"));
+		assertThat(longArguments.documentDir, equalTo(new java.io.File("new-invoice")));
+		assertThat(equalsArguments.sample, equalTo("report"));
+		assertThat(equalsArguments.documentDir, equalTo(new java.io.File(".")));
+		assertThat(shortArguments.sample, equalTo("nda"));
+	}
+
+	@Test
+	public void GivenInvalidSampleOption_WhenParse_ThenThrow() {
+		assertThat(usageMessage("xlsx", "--sample", "invoice"), equalTo("option --sample is not supported by xlsx command"));
+		assertThat(usageMessage("docx", "--sample"), equalTo("option --sample requires a template name, e.g. --sample invoice"));
+		assertThat(usageMessage("docx", "--sample", "invoice", "--recursive"), equalTo("option --sample cannot be used with other options"));
+		assertThat(usageMessage("docx", "-S", "invoice", "-t", "report"), equalTo("option --sample cannot be used with other options"));
+	}
 }

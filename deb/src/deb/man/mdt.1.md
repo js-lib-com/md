@@ -12,6 +12,7 @@ mdt
 **mdt translate** [*options*] *file*\
 **mdt man** [**--gzip**] [**--set-version** *version*] [*working-dir*|*file*]\
 **mdt docx --list-templates**\
+**mdt docx --sample** *template* [*working-dir*]\
 **mdt update**\
 **mdt** *command* **--help**
 
@@ -60,6 +61,9 @@ A command works on a document directory, by default the current directory. With 
 
 **-T**, **--list-templates**
 : docx command only: list built-in templates, with descriptions, and user defined templates from */etc/mdt/templates*, with their files, each with the variables it uses, then exit; no working directory is needed.
+
+**-S**, **--sample** *template*
+: docx command only: write the sample document of a built-in template, e.g. *invoice*, to the working directory, created if missing, then exit; existing files are never overwritten. Samples set every variable of their template and show the content it expects.
 
 **-h**, **--help**
 : Show help; use **mdt** *command* **--help** for command help, including project properties.
@@ -133,7 +137,7 @@ Generated content uses template styles, matched by built-in style name, so templ
 
 Rows of `revisions.md` are added to the template table with Alt Text title `revisions`, or, if no table has an Alt Text title, to the second table, as in templates derived from the built-in one. A template without revisions table is valid: revisions are ignored, with a warning.
 
-Built-in templates are `default` and `report`, with cover page, revisions table and table of contents, `minimal`, with a compact title block, `academic`, a serif paper with abstract, `memo`, a memorandum, `letter`, a business letter, the commercial documents `invoice`, `proforma-invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `receipt`, `statement` and `payment-reminder`, `contract`, with parties and numbered clauses, `nda`, a non-disclosure agreement, and `hello-world`, a title banner. Only `default` and `report` have a revisions table. **mdt docx --list-templates** describes every template with the variables it uses. Top level headings, except the first one, start on a new page if the template *heading 1* style has the *Page break before* option; all built-in templates but `contract` and `nda` have it. Commercial documents expect line items and totals in the document sources as tables, e.g. with right aligned amount columns.
+Built-in templates are `default` and `report`, with cover page, revisions table and table of contents, `minimal`, with a compact title block, `academic`, a serif paper with abstract, `memo`, a memorandum, `letter`, a business letter, the commercial documents `invoice`, `proforma-invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `receipt`, `statement` and `payment-reminder`, `contract`, with parties and numbered clauses, `nda`, a non-disclosure agreement, and `hello-world`, a title banner. Only `default` and `report` have a revisions table. **mdt docx --list-templates** describes every template with the variables it uses, and **mdt docx --sample** *template* writes a sample document for it. Top level headings, except the first one, start on a new page if the template *heading 1* style has the *Page break before* option; `default`, `report`, `hello-world`, `letter` and the commercial templates have it, while `minimal`, `academic`, `memo`, `contract` and `nda` flow continuously. Commercial documents expect line items and totals in the document sources as tables, e.g. with right aligned amount columns.
 
 Named templates are installed in */etc/mdt/templates*; a template there replaces the built-in template with the same name, e.g. *default.docx*.
 

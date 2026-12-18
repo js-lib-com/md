@@ -34,6 +34,8 @@ Options:
   -T, --list-templates
                  docx: list built-in and user defined Word templates with
                  their variables
+  -S, --sample <template>
+                 docx: write built-in template sample to working directory
   -h, --help     Show this help; use 'mdt <command> --help' for command help
   -V, --version  Show version
   -v, --verbose  Show debug messages and error stack traces

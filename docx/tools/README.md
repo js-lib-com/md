@@ -7,7 +7,10 @@ shell tools, can do the conversion without reading the generator source. Facts b
 
 `make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo`, `letter`,
 `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
-`payment-reminder`, `contract` and `nda` templates from scratch and is a working reference for every rule below.
+`payment-reminder`, `contract` and `nda` templates from scratch and is a working reference for every rule below. Every
+built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with `document.properties` setting
+every variable of the template and `document.md` with the content it expects; a test generates every sample and fails on
+a missing sample or variable.
 
 ## How the generator uses a template
 
@@ -135,8 +138,8 @@ Notes:
 - **Page breaks between chapters come from `heading 1` style**: if it has `<w:pageBreakBefore/>` (Word *Page break
   before*, Paragraph, Line and Page Breaks), every top level heading except the first one starts on a new page; the
   first one gets a direct `<w:pageBreakBefore w:val="0"/>` override, so it stays on the page of preceding template
-  content. Without the property top level headings follow each other, as for contract clauses. Keep the property of the
-  source document unless asked otherwise.
+  content. Without the property top level headings follow each other, as in the built-in `minimal`, `academic`, `memo`,
+  `contract` and `nda` templates. Keep the property of the source document unless asked otherwise.
 - Generated tables use `tblLook` `04A0`: the table style `firstRow` and `firstCol` conditional formats apply, banded
   rows too; there is no last row or last column formatting.
 - Table columns width is computed from text length and the font size of the default paragraph style, or document

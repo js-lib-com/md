@@ -221,6 +221,20 @@ template: variables, styles, revisions table, table of contents, repacking and t
 `conf/templates` with their files, each with the variables it uses, read from the template itself; a built-in template
 replaced by a user defined one is marked as such.
 
+Every built-in template has a sample document, with every variable it uses set and the content it expects, e.g. line
+items tables for commercial documents or numbered clauses and signatures for agreements. `mdt docx --sample <template>
+[working-dir]`, or `-S`, writes it to the working directory, created if missing, as a starting point; existing files
+are never overwritten:
+
+```
+mdt docx --sample invoice my-invoice
+mdt docx my-invoice
+```
+
+Samples are in [docx/src/main/resources/samples](docx/src/main/resources/samples), one directory per template, with
+`document.properties`, `document.md` and, for templates with a revisions table, `revisions.md`. Notes in
+`document.md` are HTML comments, which are not rendered.
+
 A template is a Word document; its body content, e.g. title page, headers, footers and page setup are kept and the
 generated content is added at its end. `{{name}}` variables are replaced in any text, including headers, footers and
 document metadata, by document properties. Word may split a typed variable over several runs, e.g. after spell
@@ -231,9 +245,10 @@ Generated content uses template styles, found by style ID or by built-in style n
 Word, with style IDs like `Titlu1`, keep their look: `heading 1` to `heading 6`, `List Paragraph`, `No Spacing`, `Quote`
 and its linked character style, `Intense Quote`, `Hyperlink` and `Light Shading Accent 1` table style. Styles missing
 from template are added with built-in definitions. Top level headings, except the first one, start on a new page only if
-the template `heading 1` style has the Word *Page break before* option, from Paragraph, Line and Page Breaks; all
-built-in templates but `contract` and `nda` have it. A template without lists, thus without numbering part, is accepted
-too.
+the template `heading 1` style has the Word *Page break before* option, from Paragraph, Line and Page Breaks; built-in
+`default`, `report`, `hello-world`, `letter` and the commercial templates have it, so their chapters start on a new
+page, while `minimal`, `academic`, `memo`, `contract` and `nda` flow continuously. A template without lists, thus
+without numbering part, is accepted too.
 
 `revisions.md` rows are added to the template table whose Alt Text title, from Word Table Properties, is `revisions`.
 Templates without table titles, e.g. derived from the built-in one before it had the title, use their second table. A

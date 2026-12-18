@@ -347,4 +347,29 @@ public class DocxTemplateTest {
 		assertThrows(IOException.class, () -> DocxTemplate.builtInVariables("missing"));
 		assertThrows(IllegalArgumentException.class, () -> DocxTemplate.builtInVariables("../default"));
 	}
+
+	/**
+	 * Heading 1 style breaks page before, so a template page break paragraph with heading 1 style, e.g. after table of
+	 * contents, would add a blank page.
+	 */
+	@Test
+	public void GivenBuiltInTemplates_WhenReadBody_ThenNoHeading1PageBreakParagraph() throws IOException {
+		java.util.regex.Pattern paragraph = java.util.regex.Pattern.compile("<w:p[ >](?:(?!</w:p>).)*</w:p>", java.util.regex.Pattern.DOTALL);
+		for (String template : DocxTemplate.builtInTemplates().keySet()) {
+			String xml = null;
+			try (ZipInputStream zip = new ZipInputStream(getClass().getResourceAsStream("/templates/" + template + ".docx"))) {
+				for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+					if (entry.getName().equals("word/document.xml")) {
+						xml = new String(zip.readAllBytes(), UTF_8);
+					}
+				}
+			}
+			assertThat(template, xml, notNullValue());
+			java.util.regex.Matcher matcher = paragraph.matcher(xml);
+			while (matcher.find()) {
+				String p = matcher.group();
+				assertThat(template, p.contains("w:val=\"Heading1\"") && p.contains("w:type=\"page\""), equalTo(false));
+			}
+		}
+	}
 }

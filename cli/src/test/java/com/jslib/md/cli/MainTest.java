@@ -473,4 +473,27 @@ public class MainTest {
 		}
 		assertThat(Main.wrap("", "Variables: ", java.util.List.of()), startsWith("Variables: none"));
 	}
+
+	@Test
+	public void GivenSampleOption_WhenRun_ThenWriteSampleToNewDirectory() {
+		// GIVEN
+		File sampleDir = new File(dir, "my-invoice");
+
+		// WHEN
+		int exitCode = run("docx", "--sample", "invoice", sampleDir.getPath());
+
+		// THEN
+		assertThat(exitCode, equalTo(0));
+		assertThat(out(), startsWith("Sample of invoice template written to "));
+		assertThat(out(), containsString("  document.properties\n  document.md\n"));
+		assertThat(new File(sampleDir, "document.properties").isFile(), equalTo(true));
+		assertThat(new File(sampleDir, "document.md").isFile(), equalTo(true));
+
+		// WHEN
+		exitCode = run("docx", "--sample", "invoice", sampleDir.getPath());
+
+		// THEN
+		assertThat(exitCode, equalTo(1));
+		assertThat(err(), containsString("already exists"));
+	}
 }

@@ -21,6 +21,7 @@ import com.jslib.md.CommandHandler;
 import com.jslib.md.DocumentSources;
 import com.jslib.md.cli.Arguments.Command;
 import com.jslib.md.cli.Arguments.UsageException;
+import com.jslib.md.docx.template.DocxSamples;
 import com.jslib.md.docx.template.DocxTemplate;
 
 /**
@@ -73,6 +74,9 @@ public class Main {
 		if (arguments.listTemplates) {
 			return listTemplates(out, err, arguments);
 		}
+		if (arguments.sample != null) {
+			return writeSample(out, err, arguments);
+		}
 
 		if (!arguments.recursive) {
 			return execute(err, arguments, arguments.documentDir, null);
@@ -113,6 +117,21 @@ public class Main {
 			return EXIT_SUCCESS;
 		} catch (Exception e) {
 			return error(err, arguments, context, e);
+		}
+	}
+
+	/** Write built-in template sample to working directory, ready to be generated. */
+	private static int writeSample(PrintStream out, PrintStream err, Arguments arguments) {
+		try {
+			List<File> files = DocxSamples.write(arguments.sample, arguments.documentDir);
+			out.printf("Sample of %s template written to %s:%n", arguments.sample, arguments.documentDir.getAbsoluteFile().toPath().normalize());
+			for (File file : files) {
+				out.printf("  %s%n", file.getName());
+			}
+			out.printf("Edit them, then run '%s docx' in that directory to generate the document.%n", PROGRAM);
+			return EXIT_SUCCESS;
+		} catch (Exception e) {
+			return error(err, arguments, null, e);
 		}
 	}
 

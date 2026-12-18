@@ -373,6 +373,7 @@ def minimal(out):
     """Minimal document: title block on first page, no cover, no revisions; centered page number."""
     dark, muted, light = '111827', '6B7280', 'F3F4F6'
     t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent='374151', muted=muted, light=light,
+             heading_page_break=False,
              link='2563EB', heading_sizes=[30, 26, 23, 22, 22, 22], heading_colors=[dark, dark, dark, dark, muted, muted],
              heading_bold=[True, True, True, True, True, False], heading_italic=(6,),
              heading_spacing=[(400, 120), (320, 100), (240, 80), (200, 60), (160, 40), (160, 40)],
@@ -397,6 +398,7 @@ def academic(out):
     """Academic paper: serif, justified, centered title block with abstract; centered page number."""
     dark, muted, light = '000000', '404040', 'F2F2F2'
     t = dict(body_font='Cambria', heading_font='Cambria', body_size=23, text=dark, accent='1F3864', muted=muted, light=light,
+             heading_page_break=False,
              link='1F3864', justify=True, line=264, after=120,
              heading_sizes=[26, 24, 23, 23, 23, 23], heading_colors=[dark] * 6,
              heading_bold=[True, True, True, False, False, False], heading_italic=(3, 4, 6), heading_smallcaps=(1, 5),
@@ -423,6 +425,7 @@ def memo(out):
     """Memorandum: heading block with from, date and subject lines; company and page number in footer."""
     accent, dark, muted, light = '9F1239', '1F2937', '6B7280', 'FDF2F4'
     t = dict(body_font='Arial', heading_font='Arial', body_size=21, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
              heading_sizes=[26, 23, 21, 21, 21, 21], heading_colors=[accent, dark, dark, dark, muted, muted],
              heading_bold=[True] * 6, heading_italic=(5, 6),
              heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
