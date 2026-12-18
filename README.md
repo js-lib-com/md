@@ -106,6 +106,9 @@ Project properties are set in `document.properties`, beside document properties.
 language file and are left out of translations, so `document_<lang>.properties` holds only translated document
 properties.
 
+A Markdown table header row repeats on every page the table spans and stays on the same page as the first body row, so
+a page break never leaves it alone at page bottom.
+
 ## Word templates
 
 `docx.template` project property, or `--template` / `-t` option, selects the Word template:

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 
 import org.commonmark.ext.gfm.tables.TableBlock;
+import org.commonmark.ext.gfm.tables.TableHead;
 import org.commonmark.ext.gfm.tables.TableCell;
 import org.commonmark.ext.gfm.tables.TableRow;
 import org.commonmark.node.BlockQuote;
@@ -320,9 +321,18 @@ public class DocxVisitor extends CustomVisitor {
 		Wml.property(Wml.rPr(Wml.add(space, "r")), "sz", 0);
 	}
 
+	/**
+	 * Header row repeats on every page the table spans, is not split across pages and is kept on the same page as the
+	 * first body row, so that a page break never leaves a header row alone at page bottom.
+	 */
 	@Override
 	public void visit(TableRow row) {
 		currentTableRow = Wml.add(currentTable, "tr");
+		if (row.getParent() instanceof TableHead) {
+			Element trPr = Wml.add(currentTableRow, "trPr");
+			Wml.add(trPr, "cantSplit");
+			Wml.add(trPr, "tblHeader");
+		}
 		visitChildren(row);
 	}
 
@@ -330,6 +340,9 @@ public class DocxVisitor extends CustomVisitor {
 	public void visit(TableCell cell) {
 		startInlineContent();
 		currentParagraph = Wml.add(Wml.add(currentTableRow, "tc"), "p");
+		if (cell.isHeader()) {
+			Wml.property(Wml.pPr(currentParagraph), "keepNext");
+		}
 		if (cell.getAlignment() != null) {
 			Wml.property(Wml.pPr(currentParagraph), "jc", cell.getAlignment().name().toLowerCase(Locale.ROOT));
 		}

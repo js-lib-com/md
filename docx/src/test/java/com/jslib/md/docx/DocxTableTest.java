@@ -19,6 +19,7 @@ import org.apache.poi.xwpf.usermodel.XWPFTableCell;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
 import org.junit.Before;
 import org.junit.Test;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPPr;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTSectPr;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblGridCol;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTcPr;
@@ -135,6 +136,31 @@ public class DocxTableTest {
 
 		// THEN
 		assertThat(exception.getMessage(), notNullValue());
+	}
+
+	@Test
+	public void GivenTableWithHeader_WhenVisitTable_ThenHeaderRowRepeatsAndKeepsWithFirstBodyRow() throws Exception {
+		// GIVEN
+		String markdown = TABLE;
+
+		// WHEN
+		XWPFTable table = table(markdown);
+
+		// THEN
+		XWPFTableRow header = table.getRow(0);
+		assertThat(header.isRepeatHeader(), equalTo(true));
+		assertThat(header.isCantSplitRow(), equalTo(true));
+		for (XWPFTableCell cell : header.getTableCells()) {
+			assertThat(cell.getParagraphs().get(0).getCTP().getPPr().isSetKeepNext(), equalTo(true));
+		}
+
+		XWPFTableRow body = table.getRow(1);
+		assertThat(body.isRepeatHeader(), equalTo(false));
+		assertThat(body.isCantSplitRow(), equalTo(false));
+		for (XWPFTableCell cell : body.getTableCells()) {
+			CTPPr pPr = cell.getParagraphs().get(0).getCTP().getPPr();
+			assertThat(pPr != null && pPr.isSetKeepNext(), equalTo(false));
+		}
 	}
 
 	private XWPFTable table(String markdown) throws IOException {
