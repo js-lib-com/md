@@ -5,7 +5,7 @@ property, in document.properties or defaults.properties, or by
 "mdt docx --template <name>". A template here replaces the built-in one with
 the same name: default, report, manual, specification, business-plan,
 proposal, status-report, executive-status, dashboard, charter, requirements,
-kickoff, schedule, roadmap, risk-register, risk-response,
+kickoff, schedule, roadmap, risk-register, risk-assessment, risk-response,
 stakeholder-register, engagement-plan, issue-log, escalation, change-log,
 decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, raci, communication-plan, budget,

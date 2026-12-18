@@ -7,7 +7,7 @@ communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
-escalation, lessons-workshop, engagement-plan, raci and executive-status.
+escalation, lessons-workshop, engagement-plan, raci, executive-status and risk-assessment.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -1575,6 +1575,107 @@ def test_report(out):
                    ('Open defects', '{{test.defects}}')])
 
 
+def risk_assessment(out):
+    """Risk assessment: risk assessment label, title and subtitle; assessment facts table with owner, version, scope,
+    date, risk appetite and next review, a missing value leaving its cell empty; tiles for assessed, above appetite,
+    highest score and new risks; scoring matrix of probability by impact, each cell shaded by its score band, with a
+    band legend. Scope and method, assessed risks and conclusions are document content, as top level headings that
+    flow continuously. Company, title and page X / Y footer."""
+    accent, dark, muted, light, rule = '991B1B', '1F2937', '6B7280', 'FBF1F1', 'F1D0D0'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    label_w = CONTENT_W * 18 // 100
+    value_w = CONTENT_W // 2 - label_w
+    facts = facts_table('assessment facts', [label_w, value_w, label_w, CONTENT_W - 2 * label_w - value_w], [
+        [('Owner', '{{assessment.owner}}', dict(bold=True)), ('Version', '{{document.version}}', {})],
+        [('Scope', '{{assessment.scope}}', {}), ('Date', '{{document.date}}', {})],
+        [('Risk appetite', '{{assessment.appetite}}', dict(bold=True, color=accent)),
+         ('Next review', '{{assessment.review}}', dict(bold=True))]],
+        light, rule, muted)
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+                '<w:spacing w:after="0"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', tile_ppr)
+                + para(run(value, bold=True, size=24), 'NoSpacing', tile_ppr))
+
+    # score bands: low 1 to 4, medium 5 to 9, high 10 to 14, very high 15 to 25
+    bands = [(4, 'Low', 'DCFCE7'), (9, 'Medium', 'FEF3C7'), (14, 'High', 'FED7AA'), (25, 'Very high', 'FECACA')]
+    band = lambda score: next(b for b in bands if score <= b[0])
+    cell_ppr = '<w:jc w:val="center"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
+    label_ppr = '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
+
+    def cell(width, content, fill=None):
+        shd = f'<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/>' if fill else ''
+        return (f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/>{shd}<w:vAlign w:val="center"/></w:tcPr>'
+                f'{content}</w:tc>')
+
+    head_w = CONTENT_W * 22 // 100
+    score_w = (CONTENT_W - head_w) // 5
+    widths = [head_w] + [score_w] * 4 + [CONTENT_W - head_w - 4 * score_w]
+    impacts = ['Very low', 'Low', 'Medium', 'High', 'Very high']
+    probabilities = ['Almost certain', 'Likely', 'Possible', 'Unlikely', 'Rare']
+    row = lambda cells, height: (f'<w:tr><w:trPr><w:trHeight w:val="{height}"/></w:trPr>{cells}</w:tr>')
+    rows = [row(cell(head_w, para(run('Probability / impact', bold=True, color=muted, size=16), 'NoSpacing',
+                                  label_ppr))
+                + ''.join(cell(w, para(run(f'{i + 1} {name}', bold=True, color=muted, size=16), 'NoSpacing', cell_ppr))
+                          for i, (w, name) in enumerate(zip(widths[1:], impacts))), 300)]
+    for k, name in enumerate(probabilities):
+        p = 5 - k
+        rows.append(row(cell(head_w, para(run(f'{p} {name}', bold=True, color=muted, size=16), 'NoSpacing',
+                                          label_ppr))
+                        + ''.join(cell(w, para(run(str(p * (i + 1)), color=dark, size=18), 'NoSpacing', cell_ppr),
+                                       band(p * (i + 1))[2])
+                                  for i, w in enumerate(widths[1:])), 340))
+    white = 'w:val="single" w:sz="18" w:space="0" w:color="FFFFFF"'
+    matrix = ('<w:tbl><w:tblPr>'
+              f'<w:tblW w:w="{CONTENT_W}" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
+              f'<w:tblBorders><w:top {white}/><w:left {white}/><w:bottom {white}/><w:right {white}/>'
+              f'<w:insideH {white}/><w:insideV {white}/></w:tblBorders>'
+              '<w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar>'
+              '<w:tblLook w:val="0000"/><w:tblCaption w:val="scoring matrix"/></w:tblPr>'
+              '<w:tblGrid>' + ''.join(f'<w:gridCol w:w="{w}"/>' for w in widths) + '</w:tblGrid>'
+              + ''.join(rows) + '</w:tbl>')
+    # legend swatch: spaces shaded in band color
+    swatch = lambda fill: (f'<w:r><w:rPr><w:sz w:val="16"/><w:szCs w:val="16"/>'
+                           f'<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/></w:rPr>'
+                           '<w:t xml:space="preserve">      </w:t></w:r>')
+    legend = ''.join(swatch(b[2]) + run(f' {b[1]} {lo} to {b[0]}      ', color=muted, size=16)
+                     for lo, b in zip([1, 5, 10, 15], bands))
+    tile_w = CONTENT_W // 4
+    body = (para(run('Risk assessment', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + facts
+            + spacer(240)
+            + layout_table('assessment summary', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('Assessed', '{{assessment.assessed}}'), tile('Above appetite', '{{assessment.above}}'),
+                            tile('Highest score', '{{assessment.highest}}'), tile('New risks', '{{assessment.new}}')])
+            + spacer(240)
+            + para(run('Scoring matrix', bold=True, caps=True, color=accent, size=16, spacing=20)
+                   + run('  ·  score = probability × impact', color=muted, size=16), 'NoSpacing',
+                   '<w:spacing w:after="80"/>')
+            + matrix
+            + para(legend, 'NoSpacing', '<w:spacing w:before="80" w:after="0"/>')
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'risk-assessment.docx', t, body, None, footer)
+
+
 def risk_response(out):
     """Risk response plan: risk response plan label, title and subtitle; details with owner, approver, version, date,
     next review and contingency, the last in bold accent color, each line hidden when its value is missing; tiles for
@@ -2733,6 +2834,6 @@ if __name__ == '__main__':
                  benefits_register, action_log,
                  resource_request, test_plan, test_report,
                  risk_response, escalation, lessons_workshop, engagement_plan,
-                 raci, executive_status):
+                 raci, executive_status, risk_assessment):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

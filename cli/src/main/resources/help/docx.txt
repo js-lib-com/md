@@ -58,15 +58,15 @@ Templates:
   payment-reminder, procurement-plan, proforma-invoice, proposal,
   purchase-order, quality-plan, quotation, raci, receipt, release-notes,
   report, requirements, resource-plan, resource-request, retrospective,
-  risk-register, risk-response, roadmap, schedule, specification,
-  stakeholder-register, statement, status-report, test-plan, test-report and
-  timesheet. 'mdt docx --list-templates' describes every template, built-in or
-  user defined, with the variables it uses. Optional variables are hidden with
-  their labels when not set; commercial templates, e.g. invoice, expect line
-  items and totals in document.md as tables, e.g. with |---:| amount columns.
-  Every built-in template has a sample document showing what it expects:
-  'mdt docx --sample invoice my-invoice' writes the invoice sample to
-  my-invoice; run 'mdt docx my-invoice' to generate it.
+  risk-assessment, risk-register, risk-response, roadmap, schedule,
+  specification, stakeholder-register, statement, status-report, test-plan,
+  test-report and timesheet. 'mdt docx --list-templates' describes every
+  template, built-in or user defined, with the variables it uses. Optional
+  variables are hidden with their labels when not set; commercial templates,
+  e.g. invoice, expect line items and totals in document.md as tables, e.g.
+  with |---:| amount columns. Every built-in template has a sample document
+  showing what it expects: 'mdt docx --sample invoice my-invoice' writes the
+  invoice sample to my-invoice; run 'mdt docx my-invoice' to generate it.
 
 Options:
   -R, --recursive
