@@ -6,7 +6,7 @@ lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
-benefits-register and action-log.
+benefits-register, action-log and resource-request.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -1260,6 +1260,58 @@ def procurement_plan(out):
     write_docx(out / 'procurement-plan.docx', t, body, None, footer)
 
 
+def resource_request(out):
+    """Resource request: resource request label with request number on the right, title as role and subtitle as
+    project; request facts table with project, requester, resource manager, date, priority and status; tiles for
+    people, allocation, start and end. Role, reason, options and decision are document content, as top level headings
+    that flow continuously. Company, request number and page X / Y footer."""
+    accent, dark, muted, light, rule = '7A2E5C', '1F2937', '6B7280', 'F8EEF4', 'E4C3D6'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    label_w = CONTENT_W * 20 // 100
+    value_w = CONTENT_W // 2 - label_w
+    facts = facts_table('resource request facts', [label_w, value_w, label_w, CONTENT_W - 2 * label_w - value_w], [
+        [('Project', '{{request.project}}', {}), ('Date', '{{document.date}}', {})],
+        [('Requested by', '{{request.requester}}', {}), ('Priority', '{{request.priority}}', dict(bold=True))],
+        [('Resource manager', '{{request.manager}}', {}),
+         ('Status', '{{request.status}}', dict(bold=True, color=accent))]],
+        light, rule, muted)
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+                '<w:spacing w:after="0"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', tile_ppr)
+                + para(run(value, bold=True, size=24), 'NoSpacing', tile_ppr))
+
+    tile_w = CONTENT_W // 4
+    body = (para(run('Resource request', bold=True, caps=True, color=accent, size=20, spacing=30) + tab()
+                 + run('{{request.number}}', bold=True, color=accent, size=24), 'NoSpacing',
+                 '<w:tabs><w:tab w:val="right" w:pos="' + str(CONTENT_W) + '"/></w:tabs><w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + facts
+            + spacer(240)
+            + layout_table('resource request summary', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('People', '{{request.people}}'), tile('Allocation', '{{request.allocation}}'),
+                            tile('Start', '{{request.start}}'), tile('End', '{{request.end}}')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · Resource request ') + run('{{request.number}}') + tab() + tab()
+                  + field('PAGE') + run(' / ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'resource-request.docx', t, body, None, footer)
+
+
 def change_request(out):
     """Change request: change request label, title and subtitle; request facts table with number, project, requester,
     date, priority and status; impact tiles for schedule, cost, scope and risk. Description, reason, impact,
@@ -2221,6 +2273,7 @@ if __name__ == '__main__':
                  procurement_plan, change_log,
                  decision_log, lessons_register,
                  assumptions_log, dependency_log,
-                 benefits_register, action_log):
+                 benefits_register, action_log,
+                 resource_request):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

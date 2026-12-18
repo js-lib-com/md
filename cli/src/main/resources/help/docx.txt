@@ -56,8 +56,8 @@ Templates:
   letter, manual, memo, minimal, minutes, nda, payment-reminder,
   procurement-plan, proforma-invoice, proposal, purchase-order, quality-plan,
   quotation, receipt, release-notes, report, requirements, resource-plan,
-  retrospective, risk-register, roadmap, schedule, specification,
-  stakeholder-register, statement, status-report and timesheet.
+  resource-request, retrospective, risk-register, roadmap, schedule,
+  specification, stakeholder-register, statement, status-report and timesheet.
   'mdt docx --list-templates' describes every template, built-in or user
   defined, with the variables it uses. Optional variables are hidden with
   their labels when not set; commercial templates, e.g. invoice, expect line
