@@ -1,7 +1,8 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
-release-notes and manual.
+release-notes, manual and
+specification.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -372,6 +373,73 @@ def report(out):
     footer = para(run('Version {{document.version}}') + tab() + tab()
                   + run('Page ') + field('PAGE', bold=True, color=accent) + run(' of ') + field('NUMPAGES'), 'Footer')
     write_docx(out / 'report.docx', t, body, header, footer, title_page=True)
+
+
+def specification(out):
+    """Technical specification: cover page with company, technical specification label, title and subtitle, and a
+    document control table with document ID, version, status, author, date, approver and classification; revisions
+    and table of contents on second page. Chapters start on a new page; header with document ID, title and
+    classification, and version, status and page X of Y footer."""
+    accent, dark, muted, light, rule = '4338CA', '1E293B', '64748B', 'EEF0FB', 'C7CBE8'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_sizes=[32, 26, 23, 22, 22, 22], heading_colors=[accent, accent, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5,),
+             heading_spacing=[(240, 200), (320, 120), (240, 80), (200, 60), (160, 40), (160, 40)],
+             h1_rule=rule, table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="120" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:kern w:val="28"/><w:sz w:val="56"/><w:szCs w:val="56"/>',
+             subtitle_ppr='<w:spacing w:after="600"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="30"/><w:szCs w:val="30"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="32"/><w:szCs w:val="32"/>')
+    # document control table: label cells shaded, thin rules; captioned, so that it is not taken for revisions table
+    widths = [CONTENT_W * 30 // 100]
+    widths.append(CONTENT_W - widths[0])
+    border = f'w:val="single" w:sz="4" w:space="0" w:color="{rule}"'
+    cell_mar = '<w:tcMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/></w:tcMar>'
+    cell_ppr = '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
+
+    def control_row(label, value, **p):
+        return ('<w:tr>'
+                f'<w:tc><w:tcPr><w:tcW w:w="{widths[0]}" w:type="dxa"/>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/>{cell_mar}</w:tcPr>'
+                + para(run(label, bold=True, color=muted, size=20), 'NoSpacing', cell_ppr) + '</w:tc>'
+                f'<w:tc><w:tcPr><w:tcW w:w="{widths[1]}" w:type="dxa"/>{cell_mar}</w:tcPr>'
+                + para(run(value, **p), 'NoSpacing', cell_ppr) + '</w:tc></w:tr>')
+
+    control = ('<w:tbl><w:tblPr>'
+               f'<w:tblW w:w="{CONTENT_W}" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
+               f'<w:tblBorders><w:top {border}/><w:left {border}/><w:bottom {border}/><w:right {border}/>'
+               f'<w:insideH {border}/><w:insideV {border}/></w:tblBorders>'
+               '<w:tblCellMar><w:left w:w="115" w:type="dxa"/><w:right w:w="115" w:type="dxa"/></w:tblCellMar>'
+               '<w:tblLook w:val="0000"/><w:tblCaption w:val="document control"/></w:tblPr>'
+               + ''.join(f'<w:gridCol w:w="{w}"/>' for w in widths).join(('<w:tblGrid>', '</w:tblGrid>'))
+               + control_row('Document ID', '{{spec.id}}', bold=True)
+               + control_row('Version', '{{document.version}}')
+               + control_row('Status', '{{spec.status}}', bold=True, color=accent)
+               + control_row('Author', '{{document.author}}')
+               + control_row('Date', '{{document.date}}')
+               + control_row('Approved by', '{{spec.approver}}')
+               + control_row('Classification', '{{spec.classification}}')
+               + '</w:tbl>')
+    body = (para(run('{{company.name}}', caps=True, bold=True, spacing=20, color=muted), 'NoSpacing')
+            + spacer(2880)
+            + para(run('Technical specification', bold=True, caps=True, color=accent, size=22, spacing=40), 'NoSpacing',
+                   '<w:spacing w:after="120"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + control
+            + page_break()
+            + para(run('Document Revisions'), 'FrontMatterHeading')
+            + revisions_table(t)
+            + spacer(480)
+            + toc('FrontMatterHeading')
+            + page_break())
+    header = para(run('{{spec.id}}', bold=True, color=accent) + run('  ') + run('{{document.title}}') + tab() + tab()
+                  + run('{{spec.classification}}', caps=True, bold=True, spacing=10, color=muted), 'Header',
+                  f'<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>')
+    footer = para(run('Version {{document.version}}') + run('  ·  ') + run('{{spec.status}}') + tab() + tab()
+                  + run('Page ') + field('PAGE', bold=True, color=accent) + run(' of ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'specification.docx', t, body, header, footer, title_page=True)
 
 
 def proposal(out):
@@ -983,6 +1051,6 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report, release_notes, manual):
+                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report, release_notes, manual, specification):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
