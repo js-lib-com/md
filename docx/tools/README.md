@@ -9,10 +9,11 @@ shell tools, can do the conversion without reading the generator source. Facts b
 `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
 `payment-reminder`, `timesheet`, `contract`, `nda`, `minutes`, `proposal`, `status-report`, `release-notes`, `manual`,
 `specification`, `business-plan`, `charter`, `risk-register`, `lessons-learned`, `change-request`, `closure-report`,
-`schedule`, `stakeholder-register`, `communication-plan`, `agenda`, `budget`, `issue-log`, `quality-plan`, `handover`
-and `kickoff` templates from scratch and is a working reference for every rule below. Every built-in template also needs
-a sample, `docx/src/main/resources/samples/<name>/`, with `document.properties` setting every variable of the template
-and `document.md` with the content it expects; a test generates every sample and fails on a missing sample or variable.
+`schedule`, `stakeholder-register`, `communication-plan`, `agenda`, `budget`, `issue-log`, `quality-plan`, `handover`,
+`kickoff` and `retrospective` templates from scratch and is a working reference for every rule below. Every built-in
+template also needs a sample, `docx/src/main/resources/samples/<name>/`, with `document.properties` setting every
+variable of the template and `document.md` with the content it expects; a test generates every sample and fails on a
+missing sample or variable.
 
 ## How the generator uses a template
 
@@ -88,10 +89,11 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `quality.owner`, `quality.approver`, `quality.standards`, `quality.review`, `quality.tests`, `quality.defects`,
 `quality.availability`, `quality.satisfaction`, `handover.from`, `handover.to`, `handover.date`, `handover.service`,
 `handover.warranty`, `kickoff.time`, `kickoff.location`, `kickoff.sponsor`, `kickoff.manager`, `kickoff.start`,
-`kickoff.finish`, `kickoff.budget`, `kickoff.team`, `contract.number`, `contract.place`, `contract.party1`,
-`contract.party2`, `company.representative`, `company.role`, `recipient.registration`, `recipient.role`, `nda.purpose`,
-`nda.effective`, `nda.term`. Reuse them when they fit, so that existing `document.properties` files work with the new
-template.
+`kickoff.finish`, `kickoff.budget`, `kickoff.team`, `retro.period`, `retro.facilitator`, `retro.participants`,
+`retro.goal`, `retro.committed`, `retro.completed`, `retro.velocity`, `retro.mood`, `contract.number`, `contract.place`,
+`contract.party1`, `contract.party2`, `company.representative`, `company.role`, `recipient.registration`,
+`recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when they fit, so that existing
+`document.properties` files work with the new template.
 
 ### Missing values hide their text element
 
@@ -165,9 +167,9 @@ Notes:
   first one gets a direct `<w:pageBreakBefore w:val="0"/>` override, so it stays on the page of preceding template
   content. Without the property top level headings follow each other, as in the built-in `proposal`, `status-report`,
   `charter`, `kickoff`, `schedule`, `risk-register`, `stakeholder-register`, `issue-log`, `communication-plan`,
-  `budget`, `quality-plan`, `change-request`, `lessons-learned`, `closure-report`, `handover`, `release-notes`,
-  `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract` and `nda` templates. Keep the property of the source
-  document unless asked otherwise.
+  `budget`, `quality-plan`, `change-request`, `lessons-learned`, `retrospective`, `closure-report`, `handover`,
+  `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract` and `nda` templates. Keep the property
+  of the source document unless asked otherwise.
 - Generated tables use `tblLook` `04A0`: the table style `firstRow` and `firstCol` conditional formats apply, banded
   rows too; there is no last row or last column formatting.
 - Table columns width is computed from text length and the font size of the default paragraph style, or document

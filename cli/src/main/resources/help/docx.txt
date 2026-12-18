@@ -53,10 +53,10 @@ Templates:
   delivery-note, handover, hello-world, invoice, issue-log, kickoff,
   lessons-learned, letter, manual, memo, minimal, minutes, nda,
   payment-reminder, proforma-invoice, proposal, purchase-order, quality-plan,
-  quotation, receipt, release-notes, report, risk-register, schedule,
-  specification, stakeholder-register, statement, status-report and timesheet.
-  'mdt docx --list-templates' describes every template, built-in or user
-  defined, with the variables it uses. Optional variables are hidden with
+  quotation, receipt, release-notes, report, retrospective, risk-register,
+  schedule, specification, stakeholder-register, statement, status-report and
+  timesheet. 'mdt docx --list-templates' describes every template, built-in or
+  user defined, with the variables it uses. Optional variables are hidden with
   their labels when not set; commercial templates, e.g. invoice, expect line
   items and totals in document.md as tables, e.g. with |---:| amount columns.
   Every built-in template has a sample document showing what it expects:
