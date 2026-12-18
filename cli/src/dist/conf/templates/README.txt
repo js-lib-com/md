@@ -6,10 +6,10 @@ property, in document.properties or defaults.properties, or by
 the same name: default, report, manual, specification, business-plan,
 proposal, status-report, dashboard, charter, requirements, kickoff,
 schedule, roadmap, risk-register, stakeholder-register, issue-log,
-communication-plan, budget, resource-plan, procurement-plan, quality-plan,
-change-request, lessons-learned, retrospective, closure-report, handover,
-release-notes, minimal, academic, memo, agenda, minutes, letter, invoice,
-quotation, purchase-order, delivery-note, credit-note, proforma-invoice,
-receipt, statement, payment-reminder, timesheet, contract, nda or
-hello-world.
+change-log, communication-plan, budget, resource-plan, procurement-plan,
+quality-plan, change-request, lessons-learned, retrospective,
+closure-report, handover, release-notes, minimal, academic, memo, agenda,
+minutes, letter, invoice, quotation, purchase-order, delivery-note,
+credit-note, proforma-invoice, receipt, statement, payment-reminder,
+timesheet, contract, nda or hello-world.
 See "mdt docx --help" for template authoring notes.

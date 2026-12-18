@@ -141,6 +141,7 @@ Built-in templates, all A4 except `hello-world`, which is US Letter:
 | `risk-register`        | Risk register on landscape pages: owner, review date and high, medium and low risk tiles                    | no              |
 | `stakeholder-register` | Stakeholder register on landscape pages: owner, review date and power and interest grid tiles               | no              |
 | `issue-log`            | Issue log on landscape pages: owner, review date and open, high priority, overdue and closed tiles          | no              |
+| `change-log`           | Change log on landscape pages: details beside raised, approved, rejected and pending change tiles           | no              |
 | `communication-plan`   | Communication plan: owner, approval, distribution and next review facts table                               | no              |
 | `budget`               | Project budget: owner, period and currency, approved budget, actual, forecast and variance tiles            | no              |
 | `resource-plan`        | Project resource plan: title block with accent bar, people, peak FTE, internal and external effort tiles    | no              |
@@ -326,6 +327,12 @@ and `issue.review` (next review), each line left out when its value is not set. 
 priority, overdue and closed issues from `issue.open`, `issue.high`, `issue.overdue` and `issue.closed`. Open and
 closed issues tables are `#` headings in `document.md`, numbered and without page breaks.
 
+`change-log`, a project change log on landscape pages, has the same layout as `issue-log`: details `changes.owner`,
+`changes.board` (change board), `document.version`, `document.date` and `changes.review` (next review), each line left
+out when its value is not set, beside tiles for `changes.raised`, `changes.approved`, `changes.rejected` and
+`changes.pending`. Pending and decided changes are `#` headings with tables in `document.md`; where `change-request`
+details one change, the change log keeps the history of all of them.
+
 `communication-plan` shows `document.title` as project name, `document.subtitle` and a plan facts table: `comms.owner`,
 `document.version`, `comms.approver`, `document.date`, `comms.distribution` and `comms.review` (next review); a cell
 keeps its label, with an empty value, when its property is not set. Objectives, audiences, communication matrix and
@@ -413,7 +420,7 @@ its label, and has "Confidential" in every page footer. Definitions, obligations
 `document.md`.
 
 `report`, `manual`, `specification`, `business-plan`, `proposal`, `status-report`, `dashboard`, `charter`,
-`requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`, `issue-log`,
+`requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`, `issue-log`, `change-log`,
 `communication-plan`, `budget`, `resource-plan`, `procurement-plan`, `quality-plan`, `change-request`,
 `lessons-learned`, `retrospective`, `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`,
 `agenda`, `minutes`, `letter`, `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`,
@@ -457,7 +464,7 @@ from template are added with built-in definitions. Top level headings, except th
 the template `heading 1` style has the Word *Page break before* option, from Paragraph, Line and Page Breaks; built-in
 `default`, `report`, `manual`, `specification`, `business-plan`, `hello-world`, `letter` and the commercial templates
 have it, so their chapters start on a new page, while `proposal`, `status-report`, `dashboard`, `charter`,
-`requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`, `issue-log`,
+`requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`, `issue-log`, `change-log`,
 `communication-plan`, `budget`, `resource-plan`, `procurement-plan`, `quality-plan`, `change-request`,
 `lessons-learned`, `retrospective`, `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`,
 `agenda`, `minutes`, `contract` and `nda` flow continuously. A template without lists, thus without numbering part, is
