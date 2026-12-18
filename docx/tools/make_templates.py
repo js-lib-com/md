@@ -2,7 +2,8 @@
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
 release-notes, manual,
-specification and business-plan.
+specification, business-plan and
+charter.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -121,6 +122,33 @@ def layout_table(caption, widths, cells):
             '<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>'
             f'<w:tblLook w:val="0000"/><w:tblCaption w:val="{caption}"/></w:tblPr>'
             f'<w:tblGrid>{grid}</w:tblGrid><w:tr>{row}</w:tr></w:tbl>')
+
+
+def facts_table(caption, widths, rows, fill, rule, label_color):
+    """Table of label and value cells, label cells shaded, thin rules; each row is a list of (label, value, run
+    properties) pairs and widths alternate label and value columns. Captioned, so that it is not taken for the
+    revisions table; a missing value leaves its cell empty, label kept."""
+    border = f'w:val="single" w:sz="4" w:space="0" w:color="{rule}"'
+    cell_mar = '<w:tcMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/></w:tcMar>'
+    cell_ppr = '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
+
+    def cells(label, value, props, label_w, value_w):
+        return (f'<w:tc><w:tcPr><w:tcW w:w="{label_w}" w:type="dxa"/>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/>{cell_mar}</w:tcPr>'
+                + para(run(label, bold=True, color=label_color, size=20), 'NoSpacing', cell_ppr) + '</w:tc>'
+                f'<w:tc><w:tcPr><w:tcW w:w="{value_w}" w:type="dxa"/>{cell_mar}</w:tcPr>'
+                + para(run(value, **props), 'NoSpacing', cell_ppr) + '</w:tc>')
+
+    return ('<w:tbl><w:tblPr>'
+            f'<w:tblW w:w="{sum(widths)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
+            f'<w:tblBorders><w:top {border}/><w:left {border}/><w:bottom {border}/><w:right {border}/>'
+            f'<w:insideH {border}/><w:insideV {border}/></w:tblBorders>'
+            '<w:tblCellMar><w:left w:w="115" w:type="dxa"/><w:right w:w="115" w:type="dxa"/></w:tblCellMar>'
+            f'<w:tblLook w:val="0000"/><w:tblCaption w:val="{caption}"/></w:tblPr>'
+            + ''.join(f'<w:gridCol w:w="{w}"/>' for w in widths).join(('<w:tblGrid>', '</w:tblGrid>'))
+            + ''.join('<w:tr>' + ''.join(cells(*pair, widths[2 * k], widths[2 * k + 1]) for k, pair in enumerate(row))
+                      + '</w:tr>' for row in rows)
+            + '</w:tbl>')
 
 
 def right_tab():
@@ -391,36 +419,16 @@ def specification(out):
              subtitle_ppr='<w:spacing w:after="600"/>',
              subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="30"/><w:szCs w:val="30"/>',
              front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="32"/><w:szCs w:val="32"/>')
-    # document control table: label cells shaded, thin rules; captioned, so that it is not taken for revisions table
     widths = [CONTENT_W * 30 // 100]
     widths.append(CONTENT_W - widths[0])
-    border = f'w:val="single" w:sz="4" w:space="0" w:color="{rule}"'
-    cell_mar = '<w:tcMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/></w:tcMar>'
-    cell_ppr = '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'
-
-    def control_row(label, value, **p):
-        return ('<w:tr>'
-                f'<w:tc><w:tcPr><w:tcW w:w="{widths[0]}" w:type="dxa"/>'
-                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/>{cell_mar}</w:tcPr>'
-                + para(run(label, bold=True, color=muted, size=20), 'NoSpacing', cell_ppr) + '</w:tc>'
-                f'<w:tc><w:tcPr><w:tcW w:w="{widths[1]}" w:type="dxa"/>{cell_mar}</w:tcPr>'
-                + para(run(value, **p), 'NoSpacing', cell_ppr) + '</w:tc></w:tr>')
-
-    control = ('<w:tbl><w:tblPr>'
-               f'<w:tblW w:w="{CONTENT_W}" w:type="dxa"/><w:tblLayout w:type="fixed"/>'
-               f'<w:tblBorders><w:top {border}/><w:left {border}/><w:bottom {border}/><w:right {border}/>'
-               f'<w:insideH {border}/><w:insideV {border}/></w:tblBorders>'
-               '<w:tblCellMar><w:left w:w="115" w:type="dxa"/><w:right w:w="115" w:type="dxa"/></w:tblCellMar>'
-               '<w:tblLook w:val="0000"/><w:tblCaption w:val="document control"/></w:tblPr>'
-               + ''.join(f'<w:gridCol w:w="{w}"/>' for w in widths).join(('<w:tblGrid>', '</w:tblGrid>'))
-               + control_row('Document ID', '{{spec.id}}', bold=True)
-               + control_row('Version', '{{document.version}}')
-               + control_row('Status', '{{spec.status}}', bold=True, color=accent)
-               + control_row('Author', '{{document.author}}')
-               + control_row('Date', '{{document.date}}')
-               + control_row('Approved by', '{{spec.approver}}')
-               + control_row('Classification', '{{spec.classification}}')
-               + '</w:tbl>')
+    control = facts_table('document control', widths, [
+        [('Document ID', '{{spec.id}}', dict(bold=True))],
+        [('Version', '{{document.version}}', {})],
+        [('Status', '{{spec.status}}', dict(bold=True, color=accent))],
+        [('Author', '{{document.author}}', {})],
+        [('Date', '{{document.date}}', {})],
+        [('Approved by', '{{spec.approver}}', {})],
+        [('Classification', '{{spec.classification}}', {})]], light, rule, muted)
     body = (para(run('{{company.name}}', caps=True, bold=True, spacing=20, color=muted), 'NoSpacing')
             + spacer(2880)
             + para(run('Technical specification', bold=True, caps=True, color=accent, size=22, spacing=40), 'NoSpacing',
@@ -502,6 +510,42 @@ def business_plan(out):
     footer = para(run('{{document.title}}') + tab() + tab()
                   + run('Page ') + field('PAGE', bold=True, color=accent) + run(' of ') + field('NUMPAGES'), 'Footer')
     write_docx(out / 'business-plan.docx', t, body, header, footer, title_page=True)
+
+
+def charter(out):
+    """Project charter: project charter label, title and subtitle; project facts table with sponsor, manager, start
+    and end dates, budget, version, date and approval status. Purpose, objectives, scope, milestones, stakeholders and
+    approval are document content, as top level headings that flow continuously. Company, title and page X / Y
+    footer."""
+    accent, dark, muted, light, rule = '0369A1', '1F2937', '6B7280', 'EAF4FA', 'BFDCEC'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[27, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(360, 120), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             h1_rule=rule, table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="60" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="44"/><w:szCs w:val="44"/>',
+             subtitle_ppr='<w:spacing w:after="280"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="27"/><w:szCs w:val="27"/>')
+    label_w = CONTENT_W * 18 // 100
+    value_w = CONTENT_W // 2 - label_w
+    facts = facts_table('project facts', [label_w, value_w, label_w, CONTENT_W - 2 * label_w - value_w], [
+        [('Sponsor', '{{charter.sponsor}}', dict(bold=True)), ('Start', '{{charter.start}}', {})],
+        [('Project manager', '{{charter.manager}}', dict(bold=True)), ('End', '{{charter.end}}', {})],
+        [('Budget', '{{charter.budget}}', {}), ('Version', '{{document.version}}', {})],
+        [('Status', '{{charter.status}}', dict(bold=True, color=accent)), ('Date', '{{document.date}}', {})]],
+        light, rule, muted)
+    body = (para(run('Project charter', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + facts
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'charter.docx', t, body, None, footer)
 
 
 def proposal(out):
@@ -1113,6 +1157,7 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report, release_notes, manual, specification, business_plan):
+                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report,
+                 release_notes, manual, specification, business_plan, charter):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

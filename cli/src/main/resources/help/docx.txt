@@ -48,9 +48,9 @@ Templates:
   revisions table, revisions are ignored. conf/templates/<name>.docx replaces
   built-in template with the same name.
 
-  Built-in templates: academic, business-plan, contract, credit-note, default,
-  delivery-note, hello-world, invoice, letter, manual, memo, minimal, minutes,
-  nda, payment-reminder, proforma-invoice, proposal, purchase-order,
+  Built-in templates: academic, business-plan, charter, contract, credit-note,
+  default, delivery-note, hello-world, invoice, letter, manual, memo, minimal,
+  minutes, nda, payment-reminder, proforma-invoice, proposal, purchase-order,
   quotation, receipt, release-notes, report, specification, statement,
   status-report and timesheet. 'mdt docx --list-templates' describes every
   template, built-in or user defined, with the variables it uses. Optional
