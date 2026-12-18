@@ -133,6 +133,7 @@ Built-in templates, all A4 except `hello-world`, which is US Letter:
 | `business-plan`        | Business plan: cover with plan period, key figure tiles and contacts, table of contents                     | no              |
 | `proposal`             | Project proposal: cover with prepared for and by, number and validity; running header, page X of Y          | no              |
 | `status-report`        | Project status report: details block and overall, schedule, budget and scope status tiles                   | no              |
+| `executive-status`     | Executive status report: period, overall status and trend, summary box and key figure tiles                 | no              |
 | `dashboard`            | Status dashboard on landscape pages: dark header band, status tiles and figure tiles                        | no              |
 | `charter`              | Project charter: title block and project facts table with sponsor, manager, dates and budget                | no              |
 | `kickoff`              | Project kickoff: title banner, meeting details and start, finish, budget and team tiles                     | no              |
@@ -292,6 +293,14 @@ breaks; pages after the cover have a running header and a page X of Y footer.
 `status.sponsor`, each line left out, label included, when its value is not set. Status at a glance tiles show
 `status.overall`, `status.schedule`, `status.budget` and `status.scope`, e.g. `On track` or `At risk`. Highlights,
 milestones and risks tables and next steps are `#` headings in `document.md`, numbered and without page breaks.
+
+`executive-status`, an executive status report for sponsors and boards, puts the message first: `executive.period` on
+the right of the label line, `document.title` as project name and `document.subtitle`, then details `executive.sponsor`,
+`executive.manager` and `document.date`, each line left out when its value is not set, beside an overall status box with
+`executive.overall` and `executive.trend`, the trend line left out when not set. A summary box, shaded with a thick left
+bar, shows `executive.summary`; its label is kept when the summary is not set. Tiles show `executive.complete`,
+`executive.spent`, `executive.forecast` and `executive.golive`. Status by area, decisions needed and top risks are `#`
+headings in `document.md`.
 
 `dashboard`, a one page project status dashboard, uses A4 landscape pages and shows `document.title`,
 `document.subtitle` and a details line, `dash.period`, `dash.manager` and `document.date`, on a dark header band; each
@@ -526,8 +535,8 @@ decisions and an action items table, e.g. action, owner and due date columns, be
 its label, and has "Confidential" in every page footer. Definitions, obligations and other clauses belong in
 `document.md`.
 
-`report`, `manual`, `specification`, `business-plan`, `proposal`, `status-report`, `dashboard`, `charter`,
-`requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-response`, `stakeholder-register`,
+`report`, `manual`, `specification`, `business-plan`, `proposal`, `status-report`, `executive-status`, `dashboard`,
+`charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-response`, `stakeholder-register`,
 `engagement-plan`, `issue-log`, `escalation`, `change-log`, `decision-log`, `lessons-register`, `assumptions-log`,
 `dependency-log`, `benefits-register`, `action-log`, `raci`, `communication-plan`, `budget`, `resource-plan`,
 `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`, `test-report`, `change-request`, `lessons-learned`,
@@ -573,8 +582,8 @@ and its linked character style, `Intense Quote`, `Hyperlink` and `Light Shading 
 from template are added with built-in definitions. Top level headings, except the first one, start on a new page only if
 the template `heading 1` style has the Word *Page break before* option, from Paragraph, Line and Page Breaks; built-in
 `default`, `report`, `manual`, `specification`, `business-plan`, `hello-world`, `letter` and the commercial templates
-have it, so their chapters start on a new page, while `proposal`, `status-report`, `dashboard`, `charter`,
-`requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-response`, `stakeholder-register`,
+have it, so their chapters start on a new page, while `proposal`, `status-report`, `executive-status`, `dashboard`,
+`charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-response`, `stakeholder-register`,
 `engagement-plan`, `issue-log`, `escalation`, `change-log`, `decision-log`, `lessons-register`, `assumptions-log`,
 `dependency-log`, `benefits-register`, `action-log`, `raci`, `communication-plan`, `budget`, `resource-plan`,
 `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`, `test-report`, `change-request`, `lessons-learned`,

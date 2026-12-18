@@ -12,10 +12,11 @@ shell tools, can do the conversion without reading the generator source. Facts b
 `schedule`, `stakeholder-register`, `communication-plan`, `agenda`, `budget`, `issue-log`, `quality-plan`, `handover`,
 `kickoff`, `retrospective`, `requirements`, `roadmap`, `dashboard`, `resource-plan`, `procurement-plan`, `change-log`,
 `decision-log`, `lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`,
-`resource-request`, `test-plan`, `test-report`, `risk-response`, `escalation`, `lessons-workshop`, `engagement-plan` and
-`raci` templates from scratch and is a working reference for every rule below. Every built-in template also needs a
-sample, `docx/src/main/resources/samples/<name>/`, with `document.properties` setting every variable of the template and
-`document.md` with the content it expects; a test generates every sample and fails on a missing sample or variable.
+`resource-request`, `test-plan`, `test-report`, `risk-response`, `escalation`, `lessons-workshop`, `engagement-plan`,
+`raci` and `executive-status` templates from scratch and is a working reference for every rule below. Every built-in
+template also needs a sample, `docx/src/main/resources/samples/<name>/`, with `document.properties` setting every
+variable of the template and `document.md` with the content it expects; a test generates every sample and fails on a
+missing sample or variable.
 
 ## How the generator uses a template
 
@@ -117,6 +118,8 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `workshop.participants`, `workshop.goal`, `workshop.duration`, `workshop.people`, `workshop.topics`, `workshop.output`,
 `engagement.owner`, `engagement.approver`, `engagement.register`, `engagement.review`, `engagement.stakeholders`,
 `engagement.target`, `engagement.gaps`, `engagement.resistant`, `raci.owner`, `raci.approver`, `raci.review`,
+`executive.period`, `executive.sponsor`, `executive.manager`, `executive.overall`, `executive.trend`,
+`executive.summary`, `executive.complete`, `executive.spent`, `executive.forecast`, `executive.golive`,
 `contract.number`, `contract.place`, `contract.party1`, `contract.party2`, `company.representative`, `company.role`,
 `recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when they fit, so
 that existing `document.properties` files work with the new template.
@@ -192,8 +195,8 @@ Notes:
   before*, Paragraph, Line and Page Breaks), every top level heading except the first one starts on a new page; the
   first one gets a direct `<w:pageBreakBefore w:val="0"/>` override, so it stays on the page of preceding template
   content. Without the property top level headings follow each other, as in the built-in `proposal`, `status-report`,
-  `dashboard`, `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-response`,
-  `stakeholder-register`, `issue-log`, `escalation`, `change-log`, `decision-log`, `lessons-register`,
+  `executive-status`, `dashboard`, `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`,
+  `risk-response`, `stakeholder-register`, `issue-log`, `escalation`, `change-log`, `decision-log`, `lessons-register`,
   `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`, `raci`, `communication-plan`, `budget`,
   `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`, `test-report`, `change-request`,
   `lessons-learned`, `lessons-workshop`, `engagement-plan`, `retrospective`, `closure-report`, `handover`,

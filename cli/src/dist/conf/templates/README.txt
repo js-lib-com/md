@@ -4,15 +4,15 @@ A template <name>.docx here is selected by docx.template=<name> project
 property, in document.properties or defaults.properties, or by
 "mdt docx --template <name>". A template here replaces the built-in one with
 the same name: default, report, manual, specification, business-plan,
-proposal, status-report, dashboard, charter, requirements, kickoff,
-schedule, roadmap, risk-register, risk-response, stakeholder-register,
-engagement-plan, issue-log, escalation, change-log, decision-log,
-lessons-register, assumptions-log, dependency-log, benefits-register,
-action-log, raci, communication-plan, budget, resource-plan,
-resource-request, procurement-plan, quality-plan, test-plan, test-report,
-change-request, lessons-learned, lessons-workshop, retrospective,
-closure-report, handover, release-notes, minimal, academic, memo, agenda,
-minutes, letter, invoice, quotation, purchase-order, delivery-note,
-credit-note, proforma-invoice, receipt, statement, payment-reminder,
-timesheet, contract, nda or hello-world.
+proposal, status-report, executive-status, dashboard, charter, requirements,
+kickoff, schedule, roadmap, risk-register, risk-response,
+stakeholder-register, engagement-plan, issue-log, escalation, change-log,
+decision-log, lessons-register, assumptions-log, dependency-log,
+benefits-register, action-log, raci, communication-plan, budget,
+resource-plan, resource-request, procurement-plan, quality-plan, test-plan,
+test-report, change-request, lessons-learned, lessons-workshop,
+retrospective, closure-report, handover, release-notes, minimal, academic,
+memo, agenda, minutes, letter, invoice, quotation, purchase-order,
+delivery-note, credit-note, proforma-invoice, receipt, statement,
+payment-reminder, timesheet, contract, nda or hello-world.
 See "mdt docx --help" for template authoring notes.

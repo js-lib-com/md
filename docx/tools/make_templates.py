@@ -7,7 +7,7 @@ communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
-escalation, lessons-workshop, engagement-plan and raci.
+escalation, lessons-workshop, engagement-plan, raci and executive-status.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -2190,6 +2190,81 @@ def minutes(out):
     write_docx(out / 'minutes.docx', t, body, None, footer)
 
 
+def executive_status(out):
+    """Executive status report: executive status label with report period on the right, title as project name and
+    subtitle; details with sponsor, project manager and date, each line hidden when its value is missing, beside an
+    overall status box with rating and trend; summary box, shaded with a thick left bar, its label kept when the
+    summary is missing; tiles for complete, spent, forecast and go-live. Status by area, decisions needed and top
+    risks are document content, as top level headings that flow continuously. Company, title and page X / Y footer."""
+    accent, dark, muted, light = '1E3A5F', '1F2937', '6B7280', 'EEF2F7'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="200"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
+    # thick top bar in accent color; left and right borders in shading color pad text inside the shading
+    overall_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="6" w:color="{accent}"/>'
+                   f'<w:left w:val="single" w:sz="4" w:space="8" w:color="{light}"/>'
+                   f'<w:right w:val="single" w:sz="4" w:space="8" w:color="{light}"/></w:pBdr>'
+                   f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="170" w:right="170"/>')
+    overall = (para(run('Overall status', bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing',
+                    overall_ppr + '<w:spacing w:before="0" w:after="20"/>')
+               + para(run('{{executive.overall}}', bold=True, size=36, color=accent), 'NoSpacing',
+                      overall_ppr + '<w:spacing w:after="0"/>')
+               + para(run('Trend: {{executive.trend}}', color=dark, size=20), 'NoSpacing',
+                      overall_ppr + '<w:spacing w:after="0"/>' + '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+               + para('', 'NoSpacing', overall_ppr + '<w:spacing w:after="0" w:line="100" w:lineRule="exact"/>'))
+    # summary box: thick left bar, shaded; right border in shading color pads the text
+    summary_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="48" w:space="10" w:color="{accent}"/>'
+                   f'<w:right w:val="single" w:sz="4" w:space="8" w:color="{light}"/></w:pBdr>'
+                   f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="260" w:right="180"/>')
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+                '<w:spacing w:after="0"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', tile_ppr)
+                + para(run(value, bold=True, size=24), 'NoSpacing', tile_ppr))
+
+    details_w = CONTENT_W * 58 // 100
+    tile_w = CONTENT_W // 4
+    body = (para(run('Executive status report', bold=True, caps=True, color=accent, size=20, spacing=30) + tab()
+                 + run('{{executive.period}}', bold=True, color=accent, size=22), 'NoSpacing',
+                 '<w:tabs><w:tab w:val="right" w:pos="' + str(CONTENT_W) + '"/></w:tabs><w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + layout_table('executive details', [details_w, CONTENT_W - details_w],
+                           [detail('Sponsor: {{executive.sponsor}}', bold=True)
+                            + detail('Project manager: {{executive.manager}}')
+                            + detail('Date: {{document.date}}'), overall])
+            + spacer(200)
+            + para(run('Summary', bold=True, caps=True, color=accent, size=18, spacing=20), 'NoSpacing',
+                   summary_ppr + '<w:spacing w:before="0" w:after="0"/>')
+            + para(run('{{executive.summary}}', size=24), 'NoSpacing',
+                   summary_ppr + '<w:spacing w:before="0" w:after="0" w:line="264" w:lineRule="auto"/>')
+            + spacer(200)
+            + layout_table('executive summary', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('Complete', '{{executive.complete}}'), tile('Spent', '{{executive.spent}}'),
+                            tile('Forecast', '{{executive.forecast}}'), tile('Go-live', '{{executive.golive}}')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'executive-status.docx', t, body, None, footer)
+
+
 def dashboard(out):
     """Project status dashboard on landscape pages: dark header band with status dashboard label, title, subtitle and
     a details line with period, project manager and date, each part hidden when its value is missing; status tiles for
@@ -2658,6 +2733,6 @@ if __name__ == '__main__':
                  benefits_register, action_log,
                  resource_request, test_plan, test_report,
                  risk_response, escalation, lessons_workshop, engagement_plan,
-                 raci):
+                 raci, executive_status):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
