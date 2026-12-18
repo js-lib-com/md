@@ -48,8 +48,8 @@ Templates:
   revisions table, revisions are ignored. conf/templates/<name>.docx replaces
   built-in template with the same name.
 
-  Built-in templates: academic, agenda, assumptions-log, budget,
-  business-plan, change-log, change-request, charter, closure-report,
+  Built-in templates: academic, agenda, assumptions-log, benefits-register,
+  budget, business-plan, change-log, change-request, charter, closure-report,
   communication-plan, contract, credit-note, dashboard, decision-log,
   dependency-log, default, delivery-note, handover, hello-world, invoice,
   issue-log, kickoff, lessons-learned, lessons-register, letter, manual, memo,

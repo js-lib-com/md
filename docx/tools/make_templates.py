@@ -5,7 +5,8 @@ release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
-change-log, decision-log, lessons-register, assumptions-log and dependency-log.
+change-log, decision-log, lessons-register, assumptions-log, dependency-log and
+benefits-register.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -691,6 +692,16 @@ def dependency_log(out):
               ('Date: {{document.date}}', {}), ('Next review: {{dependencies.review}}', {})],
              [('Tracked', '{{dependencies.tracked}}', '475569'), ('Met', '{{dependencies.met}}', '16A34A'),
               ('At risk', '{{dependencies.risk}}', 'F59E0B'), ('Late', '{{dependencies.late}}', 'DC2626')])
+
+
+def benefits_register(out):
+    """Benefits register on landscape pages: details with owner, version, date and next review beside summary tiles for
+    benefits, expected and realized value a year and benefits at risk. Benefits tables are document content."""
+    register(out, 'benefits-register.docx', 'Benefits register', 'benefits summary', '8C6D1F', 'F8F4EA',
+             [('Owner: {{benefits.owner}}', dict(bold=True)), ('Version: {{document.version}}', {}),
+              ('Date: {{document.date}}', {}), ('Next review: {{benefits.review}}', {})],
+             [('Benefits', '{{benefits.count}}', '475569'), ('Expected a year', '{{benefits.expected}}', '2563EB'),
+              ('Realized a year', '{{benefits.realized}}', '16A34A'), ('At risk', '{{benefits.risk}}', 'F59E0B')])
 
 
 def retrospective(out):
@@ -2199,6 +2210,7 @@ if __name__ == '__main__':
                  roadmap, dashboard, resource_plan,
                  procurement_plan, change_log,
                  decision_log, lessons_register,
-                 assumptions_log, dependency_log):
+                 assumptions_log, dependency_log,
+                 benefits_register):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
