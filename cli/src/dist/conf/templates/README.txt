@@ -8,9 +8,10 @@ proposal, status-report, dashboard, charter, requirements, kickoff,
 schedule, roadmap, risk-register, stakeholder-register, issue-log,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, communication-plan, budget, resource-plan,
-resource-request, procurement-plan, quality-plan, test-plan, change-request,
-lessons-learned, retrospective, closure-report, handover, release-notes,
-minimal, academic, memo, agenda, minutes, letter, invoice, quotation,
-purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
-statement, payment-reminder, timesheet, contract, nda or hello-world.
+resource-request, procurement-plan, quality-plan, test-plan, test-report,
+change-request, lessons-learned, retrospective, closure-report, handover,
+release-notes, minimal, academic, memo, agenda, minutes, letter, invoice,
+quotation, purchase-order, delivery-note, credit-note, proforma-invoice,
+receipt, statement, payment-reminder, timesheet, contract, nda or
+hello-world.
 See "mdt docx --help" for template authoring notes.

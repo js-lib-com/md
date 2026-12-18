@@ -6,7 +6,7 @@ lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
-benefits-register, action-log, resource-request and test-plan.
+benefits-register, action-log, resource-request, test-plan and test-report.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -1312,12 +1312,12 @@ def resource_request(out):
     write_docx(out / 'resource-request.docx', t, body, None, footer)
 
 
-def test_plan(out):
-    """Project test plan: test plan label, title and subtitle; details with owner, release under test, environment,
-    version and date, each line hidden when its value is missing; tiles with a left bar for test cases, cycles, start
-    and finish. Scope, approach, criteria, schedule and defects are document content, as top level headings that flow
-    continuously. Company, title and page X / Y footer."""
-    accent, dark, muted, light = '9B2C2C', '1F2937', '6B7280', 'FBF0F0'
+def test_document(out, file_name, label, caption, accent, light, details, tiles):
+    """Test document, e.g. test plan or test report: label, title and subtitle; details lines, each a (text, run
+    properties) tuple hidden when its value is missing; four tiles, each a (label, value) tuple, with a thick left bar.
+    Sections are document content, as top level headings that flow continuously. Company, title and page X / Y
+    footer."""
+    dark, muted = '1F2937', '6B7280'
     t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
              heading_page_break=False,
              heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
@@ -1333,7 +1333,6 @@ def test_plan(out):
     # so that a line left empty collapses
     detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
                   '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
-    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
     # tiles have a thick left bar instead of a top bar; indent is wider than bar and its space, so that the bar is
     # drawn inside the layout cell; right border in shading color pads the text
     tile_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="36" w:space="8" w:color="{accent}"/>'
@@ -1346,23 +1345,43 @@ def test_plan(out):
                 + para(run(value, bold=True, size=24), 'NoSpacing', tile_ppr))
 
     tile_w = CONTENT_W // 4
-    body = (para(run('Test plan', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+    body = (para(run(label, bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
                  '<w:spacing w:after="60"/>')
             + para(run('{{document.title}}'), 'Title')
             + para(run('{{document.subtitle}}'), 'Subtitle')
-            + detail('Owner: {{test.owner}}', bold=True)
-            + detail('Release: {{test.release}}')
-            + detail('Environment: {{test.environment}}')
-            + detail('Version: {{document.version}}')
-            + detail('Date: {{document.date}}')
+            + ''.join(para(run(text, **props), 'NoSpacing', detail_ppr) for text, props in details)
             + spacer(240)
-            + layout_table('test summary', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
-                           [tile('Test cases', '{{test.cases}}'), tile('Cycles', '{{test.cycles}}'),
-                            tile('Start', '{{test.start}}'), tile('Finish', '{{test.finish}}')])
+            + layout_table(caption, [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile(*pair) for pair in tiles])
             + spacer(120))
     footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
                   + field('NUMPAGES'), 'Footer')
-    write_docx(out / 'test-plan.docx', t, body, None, footer)
+    write_docx(out / file_name, t, body, None, footer)
+
+
+def test_plan(out):
+    """Project test plan: details with owner, release under test, environment, version and date beside tiles for test
+    cases, cycles, start and finish. Scope, approach, criteria, schedule and defects are document content."""
+    test_document(out, 'test-plan.docx', 'Test plan', 'test summary', '9B2C2C', 'FBF0F0',
+                  [('Owner: {{test.owner}}', dict(bold=True)), ('Release: {{test.release}}', {}),
+                   ('Environment: {{test.environment}}', {}), ('Version: {{document.version}}', {}),
+                   ('Date: {{document.date}}', {})],
+                  [('Test cases', '{{test.cases}}'), ('Cycles', '{{test.cycles}}'), ('Start', '{{test.start}}'),
+                   ('Finish', '{{test.finish}}')])
+
+
+def test_report(out):
+    """Project test report: details with owner, release under test, test period, version, date and recommendation,
+    the last in bold accent color, beside tiles for passed, failed, blocked and open defects. Results, defects, open
+    issues and sign-off are document content."""
+    accent = '8E3B46'
+    test_document(out, 'test-report.docx', 'Test report', 'test results', accent, 'F9EFF1',
+                  [('Owner: {{test.owner}}', dict(bold=True)), ('Release: {{test.release}}', {}),
+                   ('Period: {{test.start}} to {{test.finish}}', {}), ('Version: {{document.version}}', {}),
+                   ('Date: {{document.date}}', {}),
+                   ('Recommendation: {{test.recommendation}}', dict(bold=True, color=accent))],
+                  [('Passed', '{{test.passed}}'), ('Failed', '{{test.failed}}'), ('Blocked', '{{test.blocked}}'),
+                   ('Open defects', '{{test.defects}}')])
 
 
 def change_request(out):
@@ -2327,6 +2346,6 @@ if __name__ == '__main__':
                  decision_log, lessons_register,
                  assumptions_log, dependency_log,
                  benefits_register, action_log,
-                 resource_request, test_plan):
+                 resource_request, test_plan, test_report):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
