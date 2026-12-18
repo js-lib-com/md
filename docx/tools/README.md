@@ -12,8 +12,8 @@ shell tools, can do the conversion without reading the generator source. Facts b
 `schedule`, `stakeholder-register`, `communication-plan`, `agenda`, `budget`, `issue-log`, `quality-plan`, `handover`,
 `kickoff`, `retrospective`, `requirements`, `roadmap`, `dashboard`, `resource-plan`, `procurement-plan`, `change-log`,
 `decision-log`, `lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`,
-`resource-request`, `test-plan` and `test-report` templates from scratch and is a working reference for every rule
-below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with
+`resource-request`, `test-plan`, `test-report` and `risk-response` templates from scratch and is a working reference for
+every rule below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with
 `document.properties` setting every variable of the template and `document.md` with the content it expects; a test
 generates every sample and fails on a missing sample or variable.
 
@@ -110,9 +110,10 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `request.requester`, `request.manager`, `request.priority`, `request.status`, `request.people`, `request.allocation`,
 `request.start`, `request.end`, `test.owner`, `test.release`, `test.environment`, `test.cases`, `test.cycles`,
 `test.start`, `test.finish`, `test.recommendation`, `test.passed`, `test.failed`, `test.blocked`, `test.defects`,
-`contract.number`, `contract.place`, `contract.party1`, `contract.party2`, `company.representative`, `company.role`,
-`recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when they fit, so
-that existing `document.properties` files work with the new template.
+`response.owner`, `response.approver`, `response.review`, `response.contingency`, `response.avoid`, `response.mitigate`,
+`response.transfer`, `response.accept`, `contract.number`, `contract.place`, `contract.party1`, `contract.party2`,
+`company.representative`, `company.role`, `recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`,
+`nda.term`. Reuse them when they fit, so that existing `document.properties` files work with the new template.
 
 ### Missing values hide their text element
 
@@ -185,12 +186,12 @@ Notes:
   before*, Paragraph, Line and Page Breaks), every top level heading except the first one starts on a new page; the
   first one gets a direct `<w:pageBreakBefore w:val="0"/>` override, so it stays on the page of preceding template
   content. Without the property top level headings follow each other, as in the built-in `proposal`, `status-report`,
-  `dashboard`, `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`,
-  `issue-log`, `change-log`, `decision-log`, `lessons-register`, `assumptions-log`, `dependency-log`,
-  `benefits-register`, `action-log`, `communication-plan`, `budget`, `resource-plan`, `resource-request`,
-  `procurement-plan`, `quality-plan`, `test-plan`, `test-report`, `change-request`, `lessons-learned`, `retrospective`,
-  `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract` and
-  `nda` templates. Keep the property of the source document unless asked otherwise.
+  `dashboard`, `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-response`,
+  `stakeholder-register`, `issue-log`, `change-log`, `decision-log`, `lessons-register`, `assumptions-log`,
+  `dependency-log`, `benefits-register`, `action-log`, `communication-plan`, `budget`, `resource-plan`,
+  `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`, `test-report`, `change-request`,
+  `lessons-learned`, `retrospective`, `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`,
+  `agenda`, `minutes`, `contract` and `nda` templates. Keep the property of the source document unless asked otherwise.
 - Generated tables use `tblLook` `04A0`: the table style `firstRow` and `firstCol` conditional formats apply, banded
   rows too; there is no last row or last column formatting.
 - Table columns width is computed from text length and the font size of the default paragraph style, or document

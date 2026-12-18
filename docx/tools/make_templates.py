@@ -6,7 +6,7 @@ lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
-benefits-register, action-log, resource-request, test-plan and test-report.
+benefits-register, action-log, resource-request, test-plan, test-report and risk-response.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -1384,6 +1384,62 @@ def test_report(out):
                    ('Open defects', '{{test.defects}}')])
 
 
+def risk_response(out):
+    """Risk response plan: risk response plan label, title and subtitle; details with owner, approver, version, date,
+    next review and contingency, the last in bold accent color, each line hidden when its value is missing; tiles for
+    risks answered by each strategy, avoid, mitigate, transfer and accept, each bar in its own color. Responses,
+    triggers and residual risk are document content, as top level headings that flow continuously. Company, title
+    and page X / Y footer."""
+    accent, dark, muted, light = '334E68', '1F2937', '6B7280', 'EEF2F6'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="160"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
+
+    def tile(label, value, color):
+        # left border in shading color pads tile text inside the shading
+        ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{color}"/>'
+               f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+               '<w:spacing w:after="0"/>')
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', ppr)
+                + para(run(value, bold=True, size=32, color=dark), 'NoSpacing', ppr))
+
+    tile_w = CONTENT_W // 4
+    body = (para(run('Risk response plan', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + detail('Owner: {{response.owner}}', bold=True)
+            + detail('Approved by: {{response.approver}}')
+            + detail('Version: {{document.version}}')
+            + detail('Date: {{document.date}}')
+            + detail('Next review: {{response.review}}')
+            + detail('Contingency: {{response.contingency}}', bold=True, color=accent)
+            + spacer(240)
+            + layout_table('responses by strategy', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('Avoid', '{{response.avoid}}', '2563EB'),
+                            tile('Mitigate', '{{response.mitigate}}', 'F59E0B'),
+                            tile('Transfer', '{{response.transfer}}', '7C3AED'),
+                            tile('Accept', '{{response.accept}}', '64748B')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'risk-response.docx', t, body, None, footer)
+
+
 def change_request(out):
     """Change request: change request label, title and subtitle; request facts table with number, project, requester,
     date, priority and status; impact tiles for schedule, cost, scope and risk. Description, reason, impact,
@@ -2346,6 +2402,7 @@ if __name__ == '__main__':
                  decision_log, lessons_register,
                  assumptions_log, dependency_log,
                  benefits_register, action_log,
-                 resource_request, test_plan, test_report):
+                 resource_request, test_plan, test_report,
+                 risk_response):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
