@@ -21,13 +21,17 @@ where java.exe >nul 2>nul || goto :noJava
 rem 'update' with no other arguments runs translate then docx, recursively
 if not "%~1"=="update" goto :run
 if not "%~2"=="" goto :run
-call "%~f0" --recursive translate || exit /b
-call "%~f0" --recursive docx || exit /b
+call "%~f0" --recursive translate || goto :fail
+call "%~f0" --recursive docx || goto :fail
 exit /b 0
 
 :run
 "%JAVA_EXE%" %MDT_JAVA_OPTS% -cp "%MDT_HOME%\conf;%MDT_HOME%\lib\*" com.jslib.md.cli.Main %*
-exit /b
+
+:fail
+rem a bare exit /b loses the exit code when the launcher runs as its own process, e.g. from PowerShell;
+rem ERRORLEVEL is expanded on its own line, after java or a failed call, so that it holds that command's code
+exit /b %ERRORLEVEL%
 
 :noJavaHome
 echo mdt: Java not found at "%JAVA_EXE%"; please check JAVA_HOME. 1>&2
