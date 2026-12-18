@@ -7,7 +7,7 @@ shell tools, can do the conversion without reading the generator source. Facts b
 
 `make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo`, `letter`,
 `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
-`payment-reminder` and `contract` templates from scratch and is a working reference for every rule below.
+`payment-reminder`, `contract` and `nda` templates from scratch and is a working reference for every rule below.
 
 ## How the generator uses a template
 
@@ -62,8 +62,8 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `receipt.paid`, `statement.number`, `statement.period`, `statement.account`, `statement.opening`, `statement.invoiced`,
 `statement.paid`, `statement.balance`, `reminder.number`, `reminder.invoice`, `reminder.due`, `reminder.amount`,
 `reminder.overdue`, `reminder.deadline`, `contract.number`, `contract.place`, `contract.party1`, `contract.party2`,
-`company.representative`, `company.role`, `recipient.registration`, `recipient.role`. Reuse them when they fit, so that
-existing `document.properties` files work with the new template.
+`company.representative`, `company.role`, `recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`,
+`nda.term`. Reuse them when they fit, so that existing `document.properties` files work with the new template.
 
 ### Missing values hide their text element
 

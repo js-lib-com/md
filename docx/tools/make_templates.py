@@ -1,6 +1,6 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
-statement, payment-reminder and contract.
+statement, payment-reminder, contract and nda.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -658,20 +658,23 @@ def payment_reminder(out):
                notice='If you have already paid, please disregard this reminder.', heading_size=34)
 
 
-def contract(out):
-    """Contract: centered title, contract number, place and date; parties stacked, each with registered office,
-    registration, VAT, representative and optional role name, e.g. Provider; clauses are document content, numbered by
-    heading numbering. Header with title, number and page from second page; initials line in every page footer.
-    Signatures follow the clauses, so they are document content too, e.g. a two column table."""
-    accent, dark, muted, light = '1F2937', '111827', '6B7280', 'F3F4F6'
+def agreement(out, name, opening, accent='1F2937', rule='9CA3AF', terms=(), footer_right='{{company.name}}'):
+    """Agreement shared by contract and non-disclosure agreement: centered title, number, place and date; parties
+    stacked, each with registered office, registration, VAT, representative and optional role name, e.g. Provider;
+    optional terms lines, with accent left border, after parties; clauses are document content, numbered by heading
+    numbering, without page breaks. Header with title, number and page from second page; initials line in every page
+    footer, with footer right text. Signatures follow the clauses, so they are document content too, e.g. a two column
+    table. Opening is the text before parties; terms are labeled variables, each hidden with its label when missing."""
+    dark, muted, light = '111827', '6B7280', 'F3F4F6'
+    title_color = f'<w:color w:val="{accent}"/>' if accent != '1F2937' else ''
     t = dict(body_font='Georgia', heading_font='Georgia', body_size=21, text=dark, accent=accent, muted=muted, light=light,
-             link='1F2937', justify=True, line=276, after=120, heading_page_break=False,
+             link=accent, justify=True, line=276, after=120, heading_page_break=False,
              heading_sizes=[24, 22, 21, 21, 21, 21], heading_colors=[dark] * 6,
              heading_bold=[True, True, True, False, False, False], heading_italic=(4, 5, 6), heading_smallcaps=(1,),
              heading_spacing=[(320, 120), (200, 80), (160, 60), (120, 40), (120, 40), (120, 40)],
              table_border=dark, table_bands=False,
              title_ppr='<w:spacing w:before="240" w:after="120" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/>',
-             title_rpr='<w:b/><w:bCs/><w:caps/><w:spacing w:val="40"/><w:sz w:val="36"/><w:szCs w:val="36"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:caps/>{title_color}<w:spacing w:val="40"/><w:sz w:val="36"/><w:szCs w:val="36"/>',
              subtitle_ppr='<w:spacing w:after="120"/><w:jc w:val="center"/>',
              subtitle_rpr=f'<w:i/><w:iCs/><w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
              front_rpr='<w:b/><w:bCs/><w:smallCaps/><w:sz w:val="24"/><w:szCs w:val="24"/>')
@@ -680,6 +683,8 @@ def contract(out):
     line = lambda content: para(content, 'NoSpacing', party_ppr)
     connector = lambda text: para(run(text, italic=True, color=muted), 'NoSpacing',
                                   '<w:spacing w:before="200" w:after="120"/><w:jc w:val="left"/>')
+    term_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="18" w:space="8" w:color="{accent}"/></w:pBdr>'
+                '<w:spacing w:after="20"/><w:ind w:left="567"/><w:jc w:val="left"/>')
 
     def party(name, address, city, registration, vat, representative, role, label):
         # every optional value with its label in its own text element, so that a missing value hides its label
@@ -693,9 +698,9 @@ def contract(out):
             + para(run('{{document.subtitle}}'), 'Subtitle')
             + para(run('No. {{contract.number}}', color=muted) + run(' · {{contract.place}}', color=muted)
                    + run(' · {{document.date}}', color=muted), 'NoSpacing',
-                   center + '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="12" w:color="9CA3AF"/></w:pBdr>'
+                   center + f'<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="12" w:color="{rule}"/></w:pBdr>'
                    '<w:spacing w:after="360"/>')
-            + connector('This agreement is made between:')
+            + connector(opening)
             + party('{{company.name}}', 'Registered office {{company.address}}', '',
                     'Registration no. {{company.registration}}', ' · VAT {{company.vat}}',
                     'Represented by {{company.representative}}', ', {{company.role}}',
@@ -705,14 +710,28 @@ def contract(out):
                     'Registration no. {{recipient.registration}}', ' · VAT {{recipient.vat}}',
                     'Represented by {{recipient.name}}', ', {{recipient.role}}',
                     'hereinafter the “{{contract.party2}}”')
+            + (spacer(160) + ''.join(para(run(term), 'NoSpacing', term_ppr) for term in terms) if terms else '')
             + connector('The parties agree as follows:')
             + spacer(120))
     header = para(run('{{document.title}}') + run(' · No. {{contract.number}}') + tab() + tab() + run('Page ') + field('PAGE')
                   + run(' of ') + field('NUMPAGES'), 'Header',
                   '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="6" w:color="D1D5DB"/></w:pBdr>')
-    initials = para(run('Initials') + run('  ________    ________') + tab() + tab() + run('{{company.name}}'), 'Footer')
-    write_docx(out / 'contract.docx', t, body, header, initials, title_page=True, first_footer=initials)
+    initials = para(run('Initials') + run('  ________    ________') + tab() + tab() + run(footer_right), 'Footer')
+    write_docx(out / f'{name}.docx', t, body, header, initials, title_page=True, first_footer=initials)
 
+
+def contract(out):
+    """Contract: agreement with company and customer parties; clauses and signatures are document content."""
+    agreement(out, 'contract', 'This agreement is made between:')
+
+
+def nda(out):
+    """Non-disclosure agreement: agreement in navy, with purpose, effective date and confidentiality period terms and
+    confidential mark in footer; obligations clauses and signatures are document content."""
+    agreement(out, 'nda', 'This non-disclosure agreement is made between:', accent='1E3A8A', rule='1E3A8A',
+              terms=('Purpose: {{nda.purpose}}', 'Effective date: {{nda.effective}}',
+                     'Confidentiality period: {{nda.term}}'),
+              footer_right='Confidential')
 
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
@@ -720,6 +739,6 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement, payment_reminder, contract):
+                 statement, payment_reminder, contract, nda):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

@@ -49,7 +49,7 @@ Templates:
   built-in template with the same name.
 
   Built-in templates: academic, contract, credit-note, default, delivery-note,
-  hello-world, invoice, letter, memo, minimal, payment-reminder,
+  hello-world, invoice, letter, memo, minimal, nda, payment-reminder,
   proforma-invoice, purchase-order, quotation, receipt, report and statement.
   'mdt docx --list-templates' describes every template, built-in or user
   defined, with the variables it uses. Optional variables are hidden with
