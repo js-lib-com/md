@@ -1,8 +1,8 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
-release-notes, manual, specification, business-plan, charter, risk-register and
-lessons-learned.
+release-notes, manual, specification, business-plan, charter, risk-register, lessons-learned
+and change-request.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -662,6 +662,58 @@ def lessons_learned(out):
     write_docx(out / 'lessons-learned.docx', t, body, None, footer)
 
 
+def change_request(out):
+    """Change request: change request label, title and subtitle; request facts table with number, project, requester,
+    date, priority and status; impact tiles for schedule, cost, scope and risk. Description, reason, impact,
+    alternatives and decision are document content, as top level headings that flow continuously. Company, change
+    number and page X / Y footer."""
+    accent, dark, muted, light, rule = 'C2410C', '1F2937', '6B7280', 'FFF3EB', 'F5CDB4'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    label_w = CONTENT_W * 18 // 100
+    value_w = CONTENT_W // 2 - label_w
+    facts = facts_table('change request facts', [label_w, value_w, label_w, CONTENT_W - 2 * label_w - value_w], [
+        [('Number', '{{change.number}}', dict(bold=True)), ('Date', '{{document.date}}', {})],
+        [('Project', '{{change.project}}', {}), ('Priority', '{{change.priority}}', dict(bold=True))],
+        [('Requested by', '{{change.requester}}', {}), ('Status', '{{change.status}}', dict(bold=True, color=accent))]],
+        light, rule, muted)
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+                '<w:spacing w:after="0"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', tile_ppr)
+                + para(run(value, bold=True, size=24), 'NoSpacing', tile_ppr))
+
+    tile_w = CONTENT_W // 4
+    body = (para(run('Change request', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + facts
+            + spacer(240)
+            + para(run('Impact', bold=True, caps=True, color=muted, size=18, spacing=20), 'NoSpacing',
+                   '<w:spacing w:after="80"/>')
+            + layout_table('change impact', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('Schedule', '{{change.schedule}}'), tile('Cost', '{{change.cost}}'),
+                            tile('Scope', '{{change.scope}}'), tile('Risk', '{{change.risk}}')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · Change request ') + run('{{change.number}}') + tab() + tab()
+                  + field('PAGE') + run(' / ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'change-request.docx', t, body, None, footer)
+
+
 def proposal(out):
     """Project proposal: cover page with project proposal label, title and subtitle, prepared for customer and prepared
     by author and company, side by side, and proposal number, date and validity lines, each hidden when its value is
@@ -1273,6 +1325,6 @@ if __name__ == '__main__':
                  delivery_note, credit_note, proforma_invoice, receipt,
                  statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report,
                  release_notes, manual, specification, business_plan, charter, risk_register,
-                 lessons_learned):
+                 lessons_learned, change_request):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
