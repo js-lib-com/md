@@ -7,7 +7,7 @@ communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
-escalation and lessons-workshop.
+escalation, lessons-workshop and engagement-plan.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -926,6 +926,77 @@ def communication_plan(out):
     footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
                   + field('NUMPAGES'), 'Footer')
     write_docx(out / 'communication-plan.docx', t, body, None, footer)
+
+
+def engagement_plan(out):
+    """Stakeholder engagement plan: engagement plan label, title and subtitle; plan facts table with owner, version,
+    approver, date, stakeholder register and next review, a missing value leaving its cell empty; tiles for
+    stakeholders, on target, gaps to close and resistant; engagement levels legend from unaware to leading, for the
+    current and desired markers of the engagement matrix. Engagement matrix and actions are document content, as top
+    level headings that flow continuously. Company, title and page X / Y footer."""
+    accent, dark, muted, light, rule = '86198F', '1F2937', '6B7280', 'FAF0FB', 'EBCFEE'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    label_w = CONTENT_W * 18 // 100
+    value_w = CONTENT_W // 2 - label_w
+    facts = facts_table('engagement plan facts', [label_w, value_w, label_w, CONTENT_W - 2 * label_w - value_w], [
+        [('Owner', '{{engagement.owner}}', dict(bold=True)), ('Version', '{{document.version}}', {})],
+        [('Approved by', '{{engagement.approver}}', {}), ('Date', '{{document.date}}', {})],
+        [('Register', '{{engagement.register}}', {}), ('Next review', '{{engagement.review}}', dict(bold=True))]],
+        light, rule, muted)
+
+    def box(color, right):
+        # left border in shading color pads text inside the shading; right indent leaves a gap to the next box
+        return (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{color}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="{right}"/>'
+                '<w:spacing w:after="0"/>')
+
+    def tile(label, value, color):
+        ppr = box(color, 170)
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', ppr)
+                + para(run(value, bold=True, size=26, color=dark), 'NoSpacing', ppr))
+
+    def level(name, text, color):
+        ppr = box(color, 100)
+        return (para(run(name, bold=True, size=18, color=dark), 'NoSpacing', ppr)
+                + para(run(text, color=muted, size=15), 'NoSpacing', ppr))
+
+    tile_w = CONTENT_W // 4
+    level_w = CONTENT_W // 5
+    levels = [('Unaware', 'Not aware of project', '94A3B8'), ('Resistant', 'Aware, resists change', 'DC2626'),
+              ('Neutral', 'Aware, neither way', 'F59E0B'), ('Supportive', 'Aware, supports change', '22C55E'),
+              ('Leading', 'Drives project success', '15803D')]
+    body = (para(run('Stakeholder engagement plan', bold=True, caps=True, color=accent, size=20, spacing=30),
+                 'NoSpacing', '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + facts
+            + spacer(240)
+            + layout_table('engagement summary', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('Stakeholders', '{{engagement.stakeholders}}', '475569'),
+                            tile('On target', '{{engagement.target}}', '16A34A'),
+                            tile('Gaps to close', '{{engagement.gaps}}', 'F59E0B'),
+                            tile('Resistant', '{{engagement.resistant}}', 'DC2626')])
+            + spacer(240)
+            + para(run('Engagement levels', bold=True, caps=True, color=accent, size=16, spacing=20)
+                   + run('  ·  C current, D desired in the engagement matrix', color=muted, size=16), 'NoSpacing',
+                   '<w:spacing w:after="80"/>')
+            + layout_table('engagement levels', [level_w] * 4 + [CONTENT_W - 4 * level_w],
+                           [level(*lv) for lv in levels])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'engagement-plan.docx', t, body, None, footer)
 
 
 def budget(out):
@@ -2531,6 +2602,6 @@ if __name__ == '__main__':
                  assumptions_log, dependency_log,
                  benefits_register, action_log,
                  resource_request, test_plan, test_report,
-                 risk_response, escalation, lessons_workshop):
+                 risk_response, escalation, lessons_workshop, engagement_plan):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
