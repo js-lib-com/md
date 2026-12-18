@@ -1,6 +1,6 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
-statement, payment-reminder, contract and nda.
+statement, payment-reminder, timesheet, contract and nda.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -661,6 +661,20 @@ def payment_reminder(out):
                notice='If you have already paid, please disregard this reminder.', heading_size=34)
 
 
+def timesheet(out):
+    """Timesheet: number, date, period, project and client purchase order; client and summary with consultant, total
+    hours in bold, rate and approver; document subtitle as subject line. Time entries and approval signatures are
+    document content."""
+    commercial(out, 'timesheet', 'Timesheet', '0F766E', 'E6F4F1',
+               meta=[('No. {{timesheet.number}}', {}), ('Date {{document.date}}', {}),
+                     ('Period {{timesheet.period}}', {}), ('Project {{timesheet.project}}', {}),
+                     ('Reference {{timesheet.reference}}', dict(color='muted'))],
+               customer_label='Client', side_label='Summary',
+               side=[('Consultant {{timesheet.consultant}}', {}), ('Total hours {{timesheet.hours}}', dict(bold=True)),
+                     ('Rate {{timesheet.rate}}', {}), ('Approver {{timesheet.approver}}', dict(color='muted'))],
+               subject='{{document.subtitle}}')
+
+
 def agreement(out, name, opening, accent='1F2937', rule='9CA3AF', terms=(), footer_right='{{company.name}}'):
     """Agreement shared by contract and non-disclosure agreement: centered title, number, place and date; parties
     stacked, each with registered office, registration, VAT, representative and optional role name, e.g. Provider;
@@ -742,6 +756,6 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement, payment_reminder, contract, nda):
+                 statement, payment_reminder, timesheet, contract, nda):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

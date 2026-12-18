@@ -7,10 +7,10 @@ shell tools, can do the conversion without reading the generator source. Facts b
 
 `make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo`, `letter`,
 `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
-`payment-reminder`, `contract` and `nda` templates from scratch and is a working reference for every rule below. Every
-built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with `document.properties` setting
-every variable of the template and `document.md` with the content it expects; a test generates every sample and fails on
-a missing sample or variable.
+`payment-reminder`, `timesheet`, `contract` and `nda` templates from scratch and is a working reference for every rule
+below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with
+`document.properties` setting every variable of the template and `document.md` with the content it expects; a test
+generates every sample and fails on a missing sample or variable.
 
 ## How the generator uses a template
 
@@ -64,9 +64,11 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `receipt.number`, `receipt.invoice`, `receipt.reference`, `receipt.amount`, `receipt.method`, `receipt.transaction`,
 `receipt.paid`, `statement.number`, `statement.period`, `statement.account`, `statement.opening`, `statement.invoiced`,
 `statement.paid`, `statement.balance`, `reminder.number`, `reminder.invoice`, `reminder.due`, `reminder.amount`,
-`reminder.overdue`, `reminder.deadline`, `contract.number`, `contract.place`, `contract.party1`, `contract.party2`,
-`company.representative`, `company.role`, `recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`,
-`nda.term`. Reuse them when they fit, so that existing `document.properties` files work with the new template.
+`reminder.overdue`, `reminder.deadline`, `timesheet.number`, `timesheet.period`, `timesheet.project`,
+`timesheet.reference`, `timesheet.consultant`, `timesheet.hours`, `timesheet.rate`, `timesheet.approver`,
+`contract.number`, `contract.place`, `contract.party1`, `contract.party2`, `company.representative`, `company.role`,
+`recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when they fit, so
+that existing `document.properties` files work with the new template.
 
 ### Missing values hide their text element
 
