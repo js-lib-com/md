@@ -33,6 +33,7 @@ import org.commonmark.node.ThematicBreak;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 
 import com.jslib.md.CustomVisitor;
 import com.jslib.md.HtmlText;
@@ -98,6 +99,8 @@ public class DocxVisitor extends CustomVisitor {
 	private final Deque<Integer> lists = new ArrayDeque<>();
 
 	private Element currentTable;
+	/** Empty paragraph after last table; Word requires a paragraph after a table that ends the document. */
+	private Element tableSpace;
 	private Element currentTableRow;
 
 	private String figureLabel = DEFAULT_FIGURE_LABEL;
@@ -153,6 +156,35 @@ public class DocxVisitor extends CustomVisitor {
 	 * Headings are numbered. If template heading 1 style has <i>Page break before</i> option, every top level heading,
 	 * except the first one, starts on a new page; the first one keeps the page of preceding template content.
 	 */
+	/**
+	 * Visit document content, then hide the mark of the empty paragraph after a table that ends the document and
+	 * collapse it to 1 point, so that a table filling the last page does not push it on a blank page.
+	 */
+	@Override
+	public void visit(org.commonmark.node.Document markdown) {
+		visitChildren(markdown);
+		if (tableSpace != null && isLastBlock(tableSpace)) {
+			Element pPr = Wml.pPr(tableSpace);
+			Element spacing = Wml.property(pPr, "spacing");
+			Wml.attr(spacing, "line", 20);
+			Wml.attr(spacing, "lineRule", "exact");
+			Element markRPr = Wml.property(pPr, "rPr");
+			Wml.property(markRPr, "vanish");
+			Wml.property(markRPr, "sz", 2);
+			Wml.property(markRPr, "szCs", 2);
+		}
+	}
+
+	/** Block is the last body element before final section properties. */
+	private static boolean isLastBlock(Element block) {
+		for (Node node = block.getNextSibling(); node != null; node = node.getNextSibling()) {
+			if (node instanceof Element) {
+				return Wml.is(node, "sectPr");
+			}
+		}
+		return true;
+	}
+
 	@Override
 	public void visit(Heading heading) {
 		startInlineContent();
@@ -314,11 +346,11 @@ public class DocxVisitor extends CustomVisitor {
 		DocxTables.setColumnsWidth(currentTable, contentPageWidth, tableCharWidth, projectProperties);
 
 		// empty paragraph without spacing after table
-		Element space = createParagraph();
-		Element spacing = Wml.property(Wml.pPr(space), "spacing");
+		tableSpace = createParagraph();
+		Element spacing = Wml.property(Wml.pPr(tableSpace), "spacing");
 		Wml.attr(spacing, "before", 0);
 		Wml.attr(spacing, "after", 0);
-		Wml.property(Wml.rPr(Wml.add(space, "r")), "sz", 0);
+		Wml.property(Wml.rPr(Wml.add(tableSpace, "r")), "sz", 0);
 	}
 
 	/**

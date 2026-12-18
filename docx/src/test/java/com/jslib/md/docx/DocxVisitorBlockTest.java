@@ -27,6 +27,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBr;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTLvl;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.STLineSpacingRule;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STBrType;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STNumberFormat;
 
@@ -308,6 +310,37 @@ public class DocxVisitorBlockTest {
 		assertThat(texts(generated).stream().filter(text -> !text.isEmpty()).collect(Collectors.toList()), contains("Figura 1 - missing", "Figura 2 - vector"));
 		svg.delete();
 		imagesDir.delete();
+	}
+
+	@Test
+	public void GivenDocumentEndingWithTable_WhenVisit_ThenHideAndCollapseParagraphAfterTable() throws IOException {
+		// GIVEN
+		String markdown = "Text.\n\n|a|b|\n|-|-|\n|1|2|\n";
+
+		// WHEN
+		List<XWPFParagraph> paragraphs = generate(markdown);
+
+		// THEN
+		CTPPr pPr = paragraphs.get(paragraphs.size() - 1).getCTP().getPPr();
+		assertThat(pPr.getSpacing().getLine(), equalTo(BigInteger.valueOf(20)));
+		assertThat(pPr.getSpacing().getLineRule(), equalTo(STLineSpacingRule.EXACT));
+		assertThat(((BigInteger) pPr.getRPr().getSzArray(0).getVal()).intValue(), equalTo(2));
+		assertThat(pPr.getRPr().sizeOfVanishArray(), equalTo(1));
+	}
+
+	@Test
+	public void GivenTableFollowedByText_WhenVisit_ThenKeepParagraphAfterTable() throws IOException {
+		// GIVEN
+		String markdown = "|a|b|\n|-|-|\n|1|2|\n\nText.";
+
+		// WHEN
+		List<XWPFParagraph> paragraphs = generate(markdown);
+
+		// THEN
+		XWPFParagraph space = paragraphs.get(paragraphs.size() - 2);
+		assertThat(space.getText(), equalTo(""));
+		assertThat(space.getCTP().getPPr().getSpacing().isSetLine(), equalTo(false));
+		assertThat(space.getCTP().getPPr().isSetRPr(), equalTo(false));
 	}
 
 	// --------------------------------------------------------------------------------------------
