@@ -154,6 +154,7 @@ Built-in templates, all A4 except `hello-world`, which is US Letter:
 | `resource-request`     | Resource request: number on the label line, request facts table, people, allocation, start and end tiles    | no              |
 | `procurement-plan`     | Project procurement plan: details beside packages, estimated value, contracted value and open tenders tiles | no              |
 | `quality-plan`         | Project quality plan: owner, approval, standards facts table and quality target tiles                       | no              |
+| `test-plan`            | Project test plan: details, test cases, cycles, start and finish tiles with a left bar                      | no              |
 | `change-request`       | Change request: request facts table and schedule, cost, scope and risk impact tiles                         | no              |
 | `lessons-learned`      | Lessons learned: review details and schedule, budget, scope and quality outcome tiles                       | no              |
 | `retrospective`        | Sprint retrospective: period, facilitator, sprint goal and committed, completed, velocity and mood tiles    | no              |
@@ -415,6 +416,13 @@ target tiles show `quality.tests` (test pass rate), `quality.defects` (open defe
 and `quality.satisfaction`. Objectives, acceptance criteria, reviews and defect management are `#` headings in
 `document.md`, numbered and without page breaks.
 
+`test-plan`, a project test plan, shows `document.title` and `document.subtitle`, then details `test.owner`,
+`test.release` (release under test), `test.environment`, `document.version` and `document.date`, each line left out,
+label included, when its value is not set. Tiles, with a thick left bar, show `test.cases`, `test.cycles`, `test.start`
+and `test.finish`. Scope, test levels, entry and exit criteria, schedule and defects are `#` headings in `document.md`,
+numbered and without page breaks; where `quality-plan` sets quality targets for the project, a test plan says how one
+release is tested.
+
 `change-request` shows `document.title` as change title, `document.subtitle` and a request facts table:
 `change.number`, `document.date`, `change.project`, `change.priority`, `change.requester` and `change.status`; a fact
 keeps its label, with an empty value, when its property is not set. Impact tiles show `change.schedule`,
@@ -473,7 +481,7 @@ its label, and has "Confidential" in every page footer. Definitions, obligations
 `report`, `manual`, `specification`, `business-plan`, `proposal`, `status-report`, `dashboard`, `charter`,
 `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`, `issue-log`, `change-log`,
 `decision-log`, `lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`,
-`communication-plan`, `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`,
+`communication-plan`, `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`,
 `change-request`, `lessons-learned`, `retrospective`, `closure-report`, `handover`, `release-notes`, `minimal`,
 `academic`, `memo`, `agenda`, `minutes`, `letter`, `invoice`, `quotation`, `purchase-order`, `delivery-note`,
 `credit-note`, `proforma-invoice`, `receipt`, `statement`, `payment-reminder`, `timesheet`, `contract` and `nda` are
@@ -518,7 +526,7 @@ the template `heading 1` style has the Word *Page break before* option, from Par
 have it, so their chapters start on a new page, while `proposal`, `status-report`, `dashboard`, `charter`,
 `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `stakeholder-register`, `issue-log`, `change-log`,
 `decision-log`, `lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`,
-`communication-plan`, `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`,
+`communication-plan`, `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`,
 `change-request`, `lessons-learned`, `retrospective`, `closure-report`, `handover`, `release-notes`, `minimal`,
 `academic`, `memo`, `agenda`, `minutes`, `contract` and `nda` flow continuously. A template without lists, thus without
 numbering part, is accepted too.
