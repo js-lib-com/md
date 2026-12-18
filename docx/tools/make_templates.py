@@ -4,7 +4,7 @@ statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status
 release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
-retrospective, requirements, roadmap and dashboard.
+retrospective, requirements, roadmap, dashboard and resource-plan.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -1071,6 +1071,60 @@ def requirements(out):
     write_docx(out / 'requirements.docx', t, body, None, footer)
 
 
+def resource_plan(out):
+    """Project resource plan: title block with a thick accent bar on the left, holding resource plan label, title,
+    subtitle and details with owner, period, version and date, each detail line hidden when its value is missing;
+    resource tiles for people, peak FTE, internal and external effort. Roles, allocation and gaps are document content,
+    as top level headings that flow continuously. Company, title and page X / Y footer."""
+    accent, dark, muted, light = '365314', '1F2937', '6B7280', 'F2F6EA'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="120"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # one left border over the whole title block draws a single bar, since adjacent paragraphs with the same border
+    # are bordered as a group
+    bar = f'<w:pBdr><w:left w:val="single" w:sz="48" w:space="14" w:color="{accent}"/></w:pBdr><w:ind w:left="300"/>'
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = (bar + '<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+                '<w:spacing w:after="0"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', tile_ppr)
+                + para(run(value, bold=True, size=24), 'NoSpacing', tile_ppr))
+
+    tile_w = CONTENT_W // 4
+    body = (para(run('Resource plan', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 bar + '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title', bar)
+            + para(run('{{document.subtitle}}'), 'Subtitle', bar)
+            + detail('Owner: {{resource.owner}}', bold=True)
+            + detail('Period: {{resource.period}}')
+            + detail('Version: {{document.version}}')
+            + detail('Date: {{document.date}}')
+            + spacer(240)
+            + layout_table('resource summary', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('People', '{{resource.people}}'), tile('Peak FTE', '{{resource.fte}}'),
+                            tile('Internal', '{{resource.internal}}'), tile('External', '{{resource.external}}')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'resource-plan.docx', t, body, None, footer)
+
+
 def change_request(out):
     """Change request: change request label, title and subtitle; request facts table with number, project, requester,
     date, priority and status; impact tiles for schedule, cost, scope and risk. Description, reason, impact,
@@ -2028,6 +2082,6 @@ if __name__ == '__main__':
                  stakeholder_register, communication_plan, agenda,
                  budget, issue_log, quality_plan, handover,
                  kickoff, retrospective, requirements,
-                 roadmap, dashboard):
+                 roadmap, dashboard, resource_plan):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
