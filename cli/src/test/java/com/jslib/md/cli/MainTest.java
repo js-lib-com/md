@@ -435,9 +435,13 @@ public class MainTest {
 		assertThat(exitCode, equalTo(Main.EXIT_SUCCESS));
 		assertThat(output, startsWith("Built-in templates:"));
 		// names are padded to the longest template name
-		assertThat(output.matches("(?s).*\\n  default +Cover page.*"), equalTo(true));
+		assertThat(output.matches("(?s).*\\n  default +General document.*"), equalTo(true));
 		assertThat(output.matches("(?s).*\\n  report +\\S.*"), equalTo(true));
 		assertThat(output, containsString("User defined templates:"));
+		// descriptions and variables are wrapped to list width
+		for (String line : output.substring(0, output.indexOf("User defined templates:")).split("\\R")) {
+			assertThat(line, line.length() <= 80, equalTo(true));
+		}
 	}
 
 	@Test
@@ -472,6 +476,23 @@ public class MainTest {
 			assertThat(line, line.length() <= 80, equalTo(true));
 		}
 		assertThat(Main.wrap("", "Variables: ", java.util.List.of()), startsWith("Variables: none"));
+	}
+
+	@Test
+	public void GivenText_WhenWrap_ThenWrapAtListWidthAfterPrefix() {
+		// GIVEN
+		String text = String.join(" ", java.util.Collections.nCopies(30, "word"));
+
+		// WHEN
+		String[] lines = Main.wrap("  name  ", "        ", text).split("\\R");
+
+		// THEN
+		assertThat(lines[0], startsWith("  name  word word "));
+		assertThat(lines[1], startsWith("        word"));
+		for (String line : lines) {
+			assertThat(line, line.length() <= 80, equalTo(true));
+		}
+		assertThat(Main.wrap("  name  ", "        ", "Short text"), equalTo("  name  Short text" + System.lineSeparator()));
 	}
 
 	@Test

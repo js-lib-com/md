@@ -1,6 +1,8 @@
 <!--
-Sample for the memo template: from, date and subject lines from document.author, document.date and document.title;
-document.subtitle is an optional line under them, e.g. the audience.
+Use when: sharing a short decision, announcement or request inside the organization.
+Value: brief internal communication that reads quickly, with a clear sender, date and subject.
+Structure: From, date and subject lines from document.author, document.date and document.title; document.subtitle is
+  an optional line under them, e.g. the audience.
 -->
 
 The Springfield office moves to 40 River Street on Thursday, 15 January.

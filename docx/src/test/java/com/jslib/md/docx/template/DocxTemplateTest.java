@@ -313,7 +313,7 @@ public class DocxTemplateTest {
 
 		// THEN
 		assertThat(templates.keySet(), equalTo(files));
-		assertThat(templates.get("default"), containsString("Cover page"));
+		assertThat(templates.get("default"), containsString("cover page"));
 		templates.values().forEach(description -> assertThat(description.isBlank(), equalTo(false)));
 	}
 

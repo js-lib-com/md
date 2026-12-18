@@ -1,7 +1,10 @@
 <!--
-Sample for the agenda template. Date, time and details come from properties; every detail line is hidden when its
-value is not set. Sections are top level headings, numbered by the generator, that follow each other without page
-breaks; agenda items are a table.
+Use when: inviting people to a meeting and telling them what will be discussed, by whom, and what to read first.
+Value: shorter, focused meetings: attendees arrive prepared, time slots keep items on track and decisions are
+  flagged in advance.
+Structure: Date, time and details come from properties; every detail line is hidden when its value is not set.
+  Sections are top level headings, numbered by the generator, that follow each other without page breaks; agenda
+  items are a table.
 -->
 
 # Agenda

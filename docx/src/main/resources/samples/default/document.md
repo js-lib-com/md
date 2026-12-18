@@ -1,6 +1,8 @@
 <!--
-Sample for the default template: cover page, revisions table, table of contents and running header. Every top level
-heading starts a new page. Update fields in Word, or run update-fields.ps1, to build the table of contents.
+Use when: a formal document has no more specific template, e.g. a policy, procedure, study or internal guide.
+Value: a controlled document out of the box: cover, revision history and table of contents without manual layout.
+Structure: Cover page, revisions table, table of contents and running header. Every top level heading starts a new
+  page. Update fields in Word, or run update-fields.ps1, to build the table of contents.
 -->
 
 # Introduction

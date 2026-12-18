@@ -1,7 +1,8 @@
 <!--
-Sample for the contract template. Parties come from properties; clauses are top level headings, numbered by the
-generator, that follow each other without page breaks. Signatures are the last clause, since nothing can follow
-generated content.
+Use when: two parties agree terms for services, supply or cooperation and sign them.
+Value: clear, signed obligations; numbered clauses are easy to refer to in negotiation and in disputes.
+Structure: Parties come from properties; clauses are top level headings, numbered by the generator, that follow each
+  other without page breaks. Signatures are the last clause, since nothing can follow generated content.
 -->
 
 # Subject of the agreement

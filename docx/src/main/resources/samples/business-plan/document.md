@@ -1,7 +1,9 @@
 <!--
-Sample for the business-plan template. Cover page, key figures and contacts come from properties; contact lines are
-hidden when their value is not set. The table of contents is filled when Word updates fields, e.g. by
-update-fields.ps1 or Update Table. Chapters are top level headings, each on a new page.
+Use when: seeking funding, a loan or internal approval for a new business, product line or market.
+Value: one structured case for opportunity, plan and numbers, with key figures on the cover for readers in a hurry.
+Structure: Cover page, key figures and contacts come from properties; contact lines are hidden when their value is
+  not set. The table of contents is filled when Word updates fields, e.g. by update-fields.ps1 or Update Table.
+  Chapters are top level headings, each on a new page.
 -->
 
 # Executive summary

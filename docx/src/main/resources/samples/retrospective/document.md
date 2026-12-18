@@ -1,7 +1,9 @@
 <!--
-Sample for the retrospective template. Details, sprint goal and delivery tiles come from properties; every detail
-line is hidden when its value is not set, while the goal box and tiles keep their label. Sections are top level
-headings, numbered by the generator, that follow each other without page breaks.
+Use when: a sprint or iteration ends and the team reviews how it worked.
+Value: continuous improvement: a few owned actions per sprint, with delivery and team mood tracked over time.
+Structure: Details, sprint goal and delivery tiles come from properties; every detail line is hidden when its value
+  is not set, while the goal box and tiles keep their label. Sections are top level headings, numbered by the
+  generator, that follow each other without page breaks.
 -->
 
 # Sprint review

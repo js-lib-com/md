@@ -1,6 +1,8 @@
 <!--
-Sample for the delivery-note template. The heading block comes from properties; line items and totals are tables
-in this file, with right aligned amount columns, |---:|. The generator does not compute amounts.
+Use when: goods are shipped and the receiver checks and signs for what arrived.
+Value: proof of delivery and fewer disputes: the receiver confirms items and quantities against the order.
+Structure: The heading block comes from properties; line items and totals are tables in this file, with right
+  aligned amount columns, |---:|. The generator does not compute amounts.
 -->
 
 | Item    | Description                       | Ordered | Delivered |

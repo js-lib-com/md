@@ -1,7 +1,9 @@
 <!--
-Sample for the manual template. Cover page comes from properties; the table of contents is filled when Word updates
-fields, e.g. by update-fields.ps1 or Update Table. Chapters are top level headings, each on a new page, and their title
-is repeated in the page header. Block quotes are note boxes.
+Use when: users or operators need instructions for a product, system or procedure.
+Value: fewer support calls: users find answers quickly through the table of contents and chapter headers.
+Structure: Cover page comes from properties; the table of contents is filled when Word updates fields, e.g. by
+  update-fields.ps1 or Update Table. Chapters are top level headings, each on a new page, and their title is
+  repeated in the page header. Block quotes are note boxes.
 -->
 
 # Getting started

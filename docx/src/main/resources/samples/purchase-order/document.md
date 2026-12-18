@@ -1,6 +1,8 @@
 <!--
-Sample for the purchase-order template. The heading block comes from properties; line items and totals are tables
-in this file, with right aligned amount columns, |---:|. The generator does not compute amounts.
+Use when: buying goods or services from a supplier at agreed prices and terms.
+Value: spend control: an approved, numbered order that deliveries and invoices are matched against.
+Structure: The heading block comes from properties; line items and totals are tables in this file, with right
+  aligned amount columns, |---:|. The generator does not compute amounts.
 -->
 
 | Item     | Description                 | Quantity | Unit price |   Amount |

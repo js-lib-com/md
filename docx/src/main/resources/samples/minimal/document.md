@@ -1,5 +1,7 @@
 <!--
-Sample for the minimal template: compact title block, no cover page, centered page numbers.
+Use when: a short document, note or draft needs clean formatting without cover page or revisions.
+Value: fast, uncluttered output where the content matters more than formal document control.
+Structure: Compact title block, no cover page, centered page numbers.
 -->
 
 # New features

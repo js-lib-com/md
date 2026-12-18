@@ -1,7 +1,10 @@
 <!--
-Sample for the closure-report template. Closure facts and the planned versus actual table come from properties; a
-fact or table cell stays empty when its property is not set. Sections are top level headings, numbered by the
-generator, that follow each other without page breaks; objectives and sign-off are tables.
+Use when: a project ends and the sponsor formally accepts the result and releases the team.
+Value: a clean finish: results are measured against the plan, open items are handed on and the project is formally
+  closed.
+Structure: Closure facts and the planned versus actual table come from properties; a fact or table cell stays empty
+  when its property is not set. Sections are top level headings, numbered by the generator, that follow each other
+  without page breaks; objectives and sign-off are tables.
 -->
 
 # Summary

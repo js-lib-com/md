@@ -1,7 +1,9 @@
 <!--
-Sample for the specification template. Cover page and document control table come from properties, revisions from
-revisions.md; the table of contents is filled when Word updates fields, e.g. by update-fields.ps1 or Update Table.
-Chapters are top level headings, each on a new page.
+Use when: describing how a system or component is designed or must be built, for developers or suppliers.
+Value: fewer misunderstandings: a controlled, versioned reference that development and testing agree on.
+Structure: Cover page and document control table come from properties, revisions from revisions.md; the table of
+  contents is filled when Word updates fields, e.g. by update-fields.ps1 or Update Table. Chapters are top level
+  headings, each on a new page.
 -->
 
 # Introduction

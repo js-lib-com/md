@@ -1,7 +1,9 @@
 <!--
-Sample for the minutes template. Meeting details come from properties; every detail line is hidden when its value is
-not set. Agenda items are top level headings, numbered by the generator, that follow each other without page breaks.
-Action items are the last item, since nothing can follow generated content.
+Use when: recording what was discussed, decided and assigned in a meeting.
+Value: accountability: decisions and actions with owners and dates are on record and can be followed up.
+Structure: Meeting details come from properties; every detail line is hidden when its value is not set. Agenda items
+  are top level headings, numbered by the generator, that follow each other without page breaks. Action items are
+  the last item, since nothing can follow generated content.
 -->
 
 # Approval of previous minutes

@@ -1,6 +1,8 @@
 <!--
-Sample for the report template: cover page, revisions table from revisions.md, table of contents, running header and
-page X of Y footer. Every top level heading starts a new page.
+Use when: presenting analysis, findings or recommendations to management or clients.
+Value: a polished report that readers can navigate and that looks the same whoever writes it.
+Structure: Cover page, revisions table from revisions.md, table of contents, running header and page X of Y footer.
+  Every top level heading starts a new page.
 -->
 
 # Summary

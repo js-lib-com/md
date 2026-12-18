@@ -1,7 +1,9 @@
 <!--
-Sample for the dashboard template, on landscape pages. Header band details and tiles come from properties; each
-detail is hidden when its value is not set, while tiles keep their label. Sections are top level headings, numbered by
-the generator, that follow each other without page breaks.
+Use when: a steering committee or executives need project status at a glance, every week or at each meeting.
+Value: fast decisions: status, figures and attention points fit on one page that reads in a minute.
+Structure: Landscape pages. Header band details and tiles come from properties; each detail is hidden when its value
+  is not set, while tiles keep their label. Sections are top level headings, numbered by the generator, that follow
+  each other without page breaks.
 -->
 
 # This week

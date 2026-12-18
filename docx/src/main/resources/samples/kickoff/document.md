@@ -1,7 +1,9 @@
 <!--
-Sample for the kickoff template. Banner, details and project at a glance tiles come from properties; every detail
-line is hidden when its value is not set, while tiles keep their label. Sections are top level headings, numbered by
-the generator, that follow each other without page breaks.
+Use when: a project starts and the team and stakeholders meet for the first time.
+Value: a common start: everyone hears the same goals, scope, roles and plan, and leaves with the next steps.
+Structure: Banner, details and project at a glance tiles come from properties; every detail line is hidden when its
+  value is not set, while tiles keep their label. Sections are top level headings, numbered by the generator, that
+  follow each other without page breaks.
 -->
 
 # Why this project

@@ -1,7 +1,9 @@
 <!--
-Sample for the lessons-learned template. Review details and project outcome tiles come from properties; every detail
-line is hidden when its value is not set, while tiles keep their label. Sections are top level headings, numbered by
-the generator, that follow each other without page breaks; recommendations are a table.
+Use when: a project or major phase has ended and the organization reviews what to repeat and what to change.
+Value: better next projects: experience becomes recommendations with owners instead of being forgotten.
+Structure: Review details and project outcome tiles come from properties; every detail line is hidden when its value
+  is not set, while tiles keep their label. Sections are top level headings, numbered by the generator, that follow
+  each other without page breaks; recommendations are a table.
 -->
 
 # Summary

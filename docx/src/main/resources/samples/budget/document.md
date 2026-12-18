@@ -1,7 +1,10 @@
 <!--
-Sample for the budget template. Details and summary tiles come from properties; every detail line is hidden when its
-value is not set, while tiles keep their label. Sections are top level headings, numbered by the generator, that
-follow each other without page breaks. Amounts are right aligned table columns, in thousands of euros.
+Use when: a project budget is approved, or costs are reported to the sponsor or finance, typically every month.
+Value: early warning of overruns: budget, actual and forecast side by side show the variance before it becomes a
+  surprise.
+Structure: Details and summary tiles come from properties; every detail line is hidden when its value is not set,
+  while tiles keep their label. Sections are top level headings, numbered by the generator, that follow each other
+  without page breaks. Amounts are right aligned table columns, in thousands of euros.
 -->
 
 # Cost breakdown

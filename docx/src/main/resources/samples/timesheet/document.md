@@ -1,6 +1,8 @@
 <!--
-Sample for the timesheet template. The heading block comes from properties; time entries are a table in this file,
-with a right aligned hours column, |---:|, and approval signatures follow it. The generator does not compute totals.
+Use when: recording hours worked for a client, project or payroll period.
+Value: accurate billing and payroll: approved hours are the basis for invoices and cost reports.
+Structure: The heading block comes from properties; time entries are a table in this file, with a right aligned
+  hours column, |---:|, and approval signatures follow it. The generator does not compute totals.
 -->
 
 | Date       | Task                                     | Hours |

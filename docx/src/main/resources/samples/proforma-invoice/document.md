@@ -1,6 +1,8 @@
 <!--
-Sample for the proforma-invoice template. The heading block comes from properties; line items and totals are tables
-in this file, with right aligned amount columns, |---:|. The generator does not compute amounts.
+Use when: a customer needs a binding price before ordering, e.g. for prepayment, import or budget approval.
+Value: faster orders and prepayment: the customer sees the final invoice amounts in advance.
+Structure: The heading block comes from properties; line items and totals are tables in this file, with right
+  aligned amount columns, |---:|. The generator does not compute amounts.
 -->
 
 | Description                    | Quantity |  Unit | Unit price |   Amount |

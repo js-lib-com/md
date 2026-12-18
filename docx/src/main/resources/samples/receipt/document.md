@@ -1,6 +1,8 @@
 <!--
-Sample for the receipt template. The heading block comes from properties; line items and totals are tables
-in this file, with right aligned amount columns, |---:|. The generator does not compute amounts.
+Use when: confirming to a customer that a payment was received.
+Value: proof of payment for the customer's records and fewer payment queries.
+Structure: The heading block comes from properties; line items and totals are tables in this file, with right
+  aligned amount columns, |---:|. The generator does not compute amounts.
 -->
 
 | Document             | Date       |    Amount |

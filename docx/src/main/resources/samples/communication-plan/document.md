@@ -1,7 +1,10 @@
 <!--
-Sample for the communication-plan template. Plan facts come from properties; a missing value leaves its cell empty,
-label kept. Sections are top level headings, numbered by the generator, that follow each other without page breaks;
-the communication matrix is a table.
+Use when: planning who needs which information, how and how often, usually right after the kickoff.
+Value: fewer surprises and status questions: each audience gets the right information, at the right time, from a
+  named owner.
+Structure: Plan facts come from properties; a missing value leaves its cell empty, label kept. Sections are top
+  level headings, numbered by the generator, that follow each other without page breaks; the communication matrix is
+  a table.
 -->
 
 # Objectives

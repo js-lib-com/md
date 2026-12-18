@@ -1,8 +1,9 @@
 <!--
-Sample for the handover template. Parties and details come from properties; every detail line is hidden when its
-value is not set, while the from and to boxes keep their label. Sections are top level headings, numbered by the
-generator, that follow each other without page breaks; <br> line breaks in the sign-off table leave room for
-signatures.
+Use when: a project delivers a service or system that operations or the business will run from now on.
+Value: a clear transfer of responsibility: deliverables, open items and support terms are agreed and signed.
+Structure: Parties and details come from properties; every detail line is hidden when its value is not set, while
+  the from and to boxes keep their label. Sections are top level headings, numbered by the generator, that follow
+  each other without page breaks; <br> line breaks in the sign-off table leave room for signatures.
 -->
 
 # Deliverables

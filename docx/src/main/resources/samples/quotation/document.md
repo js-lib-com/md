@@ -1,6 +1,8 @@
 <!--
-Sample for the quotation template. The heading block comes from properties; line items and totals are tables
-in this file, with right aligned amount columns, |---:|. The generator does not compute amounts.
+Use when: a customer asks for a price before ordering.
+Value: turns requests into orders: clear prices, validity and terms make it easy to say yes.
+Structure: The heading block comes from properties; line items and totals are tables in this file, with right
+  aligned amount columns, |---:|. The generator does not compute amounts.
 -->
 
 Thank you for your request. We are pleased to quote as follows.

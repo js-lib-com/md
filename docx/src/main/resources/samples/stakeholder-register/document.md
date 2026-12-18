@@ -1,8 +1,10 @@
 <!--
-Sample for the stakeholder-register template, on landscape pages. Details and power and interest grid tiles come from
-properties; every detail line is hidden when its value is not set, while tiles keep their label. Sections are top
-level headings, numbered by the generator, that follow each other without page breaks; the register is a table and
-its approach follows the power and interest grid.
+Use when: identifying who is affected by or can influence a project, and how to engage them.
+Value: support instead of resistance: the right people are engaged in the right way.
+Structure: Landscape pages. Details and power and interest grid tiles come from properties; every detail line is
+  hidden when its value is not set, while tiles keep their label. Sections are top level headings, numbered by the
+  generator, that follow each other without page breaks; the register is a table and its approach follows the power
+  and interest grid.
 -->
 
 # Stakeholders

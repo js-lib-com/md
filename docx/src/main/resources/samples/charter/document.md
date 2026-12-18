@@ -1,7 +1,10 @@
 <!--
-Sample for the charter template. Title block and project facts come from properties. Sections are top level headings,
-numbered by the generator, that follow each other without page breaks; milestones, stakeholders and approval are
-tables, and <br> line breaks leave room for signatures.
+Use when: starting a project, once the idea is agreed and the sponsor formally authorizes the work.
+Value: a shared baseline: purpose, scope, budget and authority are agreed in writing before money and people are
+  committed.
+Structure: Title block and project facts come from properties. Sections are top level headings, numbered by the
+  generator, that follow each other without page breaks; milestones, stakeholders and approval are tables, and <br>
+  line breaks leave room for signatures.
 -->
 
 # Purpose

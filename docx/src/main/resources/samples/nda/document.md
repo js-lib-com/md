@@ -1,7 +1,8 @@
 <!--
-Sample for the nda template. Parties come from properties; clauses are top level headings, numbered by the
-generator, that follow each other without page breaks. Signatures are the last clause, since nothing can follow
-generated content.
+Use when: two parties will exchange confidential information, e.g. before a tender, partnership or due diligence.
+Value: protects know-how and business secrets, so that discussions can start safely.
+Structure: Parties come from properties; clauses are top level headings, numbered by the generator, that follow each
+  other without page breaks. Signatures are the last clause, since nothing can follow generated content.
 -->
 
 # Confidential information

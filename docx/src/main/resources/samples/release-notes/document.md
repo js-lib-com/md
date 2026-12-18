@@ -1,7 +1,9 @@
 <!--
-Sample for the release-notes template. Product, version and release details come from properties; every detail line
-is hidden when its value is not set. Sections are top level headings, numbered by the generator, that follow each
-other without page breaks; fixed issues are a table.
+Use when: a product or system version is released to users, customers or operations.
+Value: smooth upgrades: users learn what changed, what was fixed and what to watch for.
+Structure: Product, version and release details come from properties; every detail line is hidden when its value is
+  not set. Sections are top level headings, numbered by the generator, that follow each other without page breaks;
+  fixed issues are a table.
 -->
 
 # New features

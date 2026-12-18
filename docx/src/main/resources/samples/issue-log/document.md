@@ -1,7 +1,9 @@
 <!--
-Sample for the issue-log template, on landscape pages. Details and summary tiles come from properties; every detail
-line is hidden when its value is not set, while tiles keep their label. Sections are top level headings, numbered by
-the generator, that follow each other without page breaks; issues are tables.
+Use when: problems that already happen need an owner, an action and follow-up until they are closed.
+Value: nothing slips: every issue has an owner and a due date, and overdue items stand out at reviews.
+Structure: Landscape pages. Details and summary tiles come from properties; every detail line is hidden when its
+  value is not set, while tiles keep their label. Sections are top level headings, numbered by the generator, that
+  follow each other without page breaks; issues are tables.
 -->
 
 # Open issues

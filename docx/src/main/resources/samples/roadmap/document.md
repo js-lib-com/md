@@ -1,7 +1,9 @@
 <!--
-Sample for the roadmap template, on landscape pages. Details and horizon blocks come from properties; each detail is
-hidden when its value is not set, while blocks keep their label. Sections are top level headings, numbered by the
-generator, that follow each other without page breaks; themes are a table with one column per horizon.
+Use when: communicating direction and priorities over the coming quarters, above the level of a detailed schedule.
+Value: alignment: stakeholders see what comes when and why, without committing to dates too early.
+Structure: Landscape pages. Details and horizon blocks come from properties; each detail is hidden when its value is
+  not set, while blocks keep their label. Sections are top level headings, numbered by the generator, that follow
+  each other without page breaks; themes are a table with one column per horizon.
 -->
 
 # Themes

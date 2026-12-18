@@ -167,7 +167,7 @@ public class Main {
 		out.println("Built-in templates:");
 		builtIn.forEach((name, description) -> {
 			String replaced = user.containsKey(name) ? " (replaced by user template)" : "";
-			out.printf("  %-" + width + "s%s%s%n", name, description, replaced);
+			out.print(wrap(String.format("  %-" + width + "s", name), indent, description + replaced));
 			out.print(wrap(indent, "Variables: ", builtInVariables.get(name)));
 		});
 		out.println();
@@ -202,6 +202,25 @@ public class Main {
 			line.append(line.length() > start ? " " : "").append(word);
 		}
 		return text.append(line).append(System.lineSeparator()).toString();
+	}
+
+	/**
+	 * Text after first line prefix, wrapped to {@link #LIST_WIDTH} on space; continuation lines start with indent.
+	 * Words are never split, so that a word longer than line width stays on its own line.
+	 */
+	static String wrap(String prefix, String indent, String text) {
+		StringBuilder wrapped = new StringBuilder();
+		StringBuilder line = new StringBuilder(prefix);
+		int start = line.length();
+		for (String word : text.strip().split(" +")) {
+			if (line.length() > start && line.length() + 1 + word.length() > LIST_WIDTH) {
+				wrapped.append(line).append(System.lineSeparator());
+				line = new StringBuilder(indent);
+				start = line.length();
+			}
+			line.append(line.length() > start ? " " : "").append(word);
+		}
+		return wrapped.append(line).append(System.lineSeparator()).toString();
 	}
 
 	private static int error(PrintStream err, Arguments arguments, File context, Exception e) {

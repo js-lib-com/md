@@ -1,6 +1,7 @@
 <!--
-Sample for the academic template: serif, justified text with a centered title block and an abstract from
-document.abstract.
+Use when: writing a paper, article, thesis chapter or research report for a scholarly audience.
+Value: a familiar, sober layout with the abstract up front, so that reviewers grasp the contribution first.
+Structure: Serif, justified text with a centered title block and an abstract from document.abstract.
 -->
 
 # Introduction

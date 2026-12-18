@@ -1,7 +1,9 @@
 <!--
-Sample for the proposal template. The cover page comes from properties; sections are top level headings, numbered by
-the generator, that follow each other without page breaks. Timeline and budget are tables, with right aligned amount
-columns, |---:|. The generator does not compute amounts.
+Use when: offering a project to a client, or asking management to fund one.
+Value: wins work: approach, timeline and price are presented as one convincing, dated offer.
+Structure: The cover page comes from properties; sections are top level headings, numbered by the generator, that
+  follow each other without page breaks. Timeline and budget are tables, with right aligned amount columns, |---:|.
+  The generator does not compute amounts.
 -->
 
 # Executive summary

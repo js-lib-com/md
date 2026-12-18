@@ -360,8 +360,11 @@ minimal case.
 - **Document template**: keep it beside documents and select it by path, e.g. `docx.template=../templates/x.docx`;
   any value with a path separator or `.docx` extension is a path, relative to the document directory.
 - **Built-in template**: add `docx/src/main/resources/templates/<name>.docx`, add `<name> = description` to
-  `docx/src/main/resources/docx-templates.properties` (a test checks both match), add the name to the template list of
+  `docx/src/main/resources/docx-templates.properties` (a test checks both match); the description says what the document
+  is, when to use it and what it shows, e.g. `Invoice, to bill a customer for goods or services: seller, number, dates,
+  bill to and payment details`. A sample in `docx/src/main/resources/samples/<name>/` starts `document.md` with an HTML
+  comment in three parts: `Use when:`, `Value:` and `Structure:`. Then add the name to the template list of
   `DocxGeneratorTest`, and document it in the README Word templates table, `cli/src/main/resources/help/docx.txt`,
   `deb/src/deb/man/mdt.1.md` and `cli/src/dist/conf/templates/README.txt`. A template built from code belongs in
-  `make_templates.py`; run `python docx/tools/make_templates.py` to regenerate. Template names are letters, digits,
-  `-` and `_`.
+  `make_templates.py`; run `python docx/tools/make_templates.py` to regenerate. Template names are letters, digits, `-`
+  and `_`.

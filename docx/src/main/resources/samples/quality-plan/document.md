@@ -1,7 +1,9 @@
 <!--
-Sample for the quality-plan template. Plan facts and quality target tiles come from properties; a missing fact value
-leaves its cell empty and a missing target leaves its tile empty, labels kept. Sections are top level headings,
-numbered by the generator, that follow each other without page breaks.
+Use when: a project must agree how quality is defined, checked and accepted before delivery starts.
+Value: less rework and fewer acceptance disputes: targets, criteria and reviews are agreed in advance.
+Structure: Plan facts and quality target tiles come from properties; a missing fact value leaves its cell empty and
+  a missing target leaves its tile empty, labels kept. Sections are top level headings, numbered by the generator,
+  that follow each other without page breaks.
 -->
 
 # Quality objectives

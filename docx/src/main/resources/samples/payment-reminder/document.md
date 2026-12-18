@@ -1,6 +1,8 @@
 <!--
-Sample for the payment-reminder template. The heading block comes from properties; line items and totals are tables
-in this file, with right aligned amount columns, |---:|. The generator does not compute amounts.
+Use when: an invoice is past its due date and the customer has not paid.
+Value: better cash flow: a polite, precise reminder with amount and new deadline gets most invoices paid.
+Structure: The heading block comes from properties; line items and totals are tables in this file, with right
+  aligned amount columns, |---:|. The generator does not compute amounts.
 -->
 
 Dear Mr Smith,

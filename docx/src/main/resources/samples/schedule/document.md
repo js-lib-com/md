@@ -1,8 +1,10 @@
 <!--
-Sample for the schedule template, on landscape pages. Details and summary tiles come from properties; every detail
-line is hidden when its value is not set, while tiles keep their label. Sections are top level headings, numbered by
-the generator, that follow each other without page breaks. Timeline bars are block characters in inline code,
-four a month; block characters have the same width, so bars line up.
+Use when: planning tasks and dates, and tracking progress against the baseline.
+Value: on-time delivery: owners, dependencies and slippage are visible while there is still time to react.
+Structure: Landscape pages. Details and summary tiles come from properties; every detail line is hidden when its
+  value is not set, while tiles keep their label. Sections are top level headings, numbered by the generator, that
+  follow each other without page breaks. Timeline bars are block characters in inline code, four a month; block
+  characters have the same width, so bars line up.
 -->
 
 # Tasks

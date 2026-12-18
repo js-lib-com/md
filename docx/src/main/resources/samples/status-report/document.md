@@ -1,7 +1,9 @@
 <!--
-Sample for the status-report template. Report details and status at a glance come from properties; every detail line
-is hidden when its value is not set. Sections are top level headings, numbered by the generator, that follow each other
-without page breaks; milestones and risks are tables.
+Use when: reporting progress to the sponsor and stakeholders on a regular cycle.
+Value: transparency: problems are raised early and decisions are asked for while they are still cheap.
+Structure: Report details and status at a glance come from properties; every detail line is hidden when its value is
+  not set. Sections are top level headings, numbered by the generator, that follow each other without page breaks;
+  milestones and risks are tables.
 -->
 
 # Highlights

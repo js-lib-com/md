@@ -1,5 +1,7 @@
 <!--
-Sample for the hello-world template: title banner on a US Letter page.
+Use when: learning how mdt templates work, or starting a new template from the simplest one.
+Value: a small, readable starting point: one banner and the document content, nothing to remove.
+Structure: Title banner on a US Letter page.
 -->
 
 # Hello

@@ -1,7 +1,10 @@
 <!--
-Sample for the change-request template. Request facts and impact tiles come from properties; a fact keeps its label
-and a tile its label when a value is not set. Sections are top level headings, numbered by the generator, that follow
-each other without page breaks; the decision is a table with room for signatures.
+Use when: someone asks to change an approved scope, schedule or budget and the change needs a recorded decision.
+Value: controlled change: impact on schedule, cost, scope and risk is visible before approval, and the decision is
+  traceable.
+Structure: Request facts and impact tiles come from properties; a fact keeps its label and a tile its label when a
+  value is not set. Sections are top level headings, numbered by the generator, that follow each other without page
+  breaks; the decision is a table with room for signatures.
 -->
 
 # Description

@@ -1,7 +1,9 @@
 <!--
-Sample for the requirements template. Details and MoSCoW tiles come from properties; every detail line is hidden
-when its value is not set, while tiles keep their label. Sections are top level headings, numbered by the generator,
-that follow each other without page breaks; requirements are tables with ID, priority and acceptance criterion.
+Use when: agreeing what a solution must do, before design, development or a supplier tender.
+Value: building the right thing: prioritized, testable requirements limit scope creep and acceptance disputes.
+Structure: Details and MoSCoW tiles come from properties; every detail line is hidden when its value is not set,
+  while tiles keep their label. Sections are top level headings, numbered by the generator, that follow each other
+  without page breaks; requirements are tables with ID, priority and acceptance criterion.
 -->
 
 # Purpose

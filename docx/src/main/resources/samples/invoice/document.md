@@ -1,6 +1,8 @@
 <!--
-Sample for the invoice template. The heading block comes from properties; line items and totals are tables
-in this file, with right aligned amount columns, |---:|. The generator does not compute amounts.
+Use when: billing a customer for delivered goods or completed work.
+Value: getting paid on time: clear amounts, due date and payment details leave no reason to delay.
+Structure: The heading block comes from properties; line items and totals are tables in this file, with right
+  aligned amount columns, |---:|. The generator does not compute amounts.
 -->
 
 | Description                    | Quantity |  Unit | Unit price |   Amount |

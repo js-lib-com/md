@@ -432,8 +432,10 @@ mdt docx my-invoice
 ```
 
 Samples are in [docx/src/main/resources/samples](docx/src/main/resources/samples), one directory per template, with
-`document.properties`, `document.md` and, for templates with a revisions table, `revisions.md`. Notes in
-`document.md` are HTML comments, which are not rendered.
+`document.properties`, `document.md` and, for templates with a revisions table, `revisions.md`. `document.md` starts
+with an HTML comment, which is not rendered, in three parts: `Use when`, the situations the template is meant for,
+`Value`, what it brings to the business, and `Structure`, what comes from properties and what the document sources hold.
+`mdt docx --list-templates` describes each template the same way: what it is, when to use it and what it shows.
 
 A template is a Word document; its body content, e.g. title page, headers, footers and page setup are kept and the
 generated content is added at its end. `{{name}}` variables are replaced in any text, including headers, footers and

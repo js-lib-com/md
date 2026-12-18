@@ -1,7 +1,9 @@
 <!--
-Sample for the risk-register template, on landscape pages. Details and summary tiles come from properties; every
-detail line is hidden when its value is not set, while tiles keep their label. Sections are top level headings,
-numbered by the generator, that follow each other without page breaks; the register is a table.
+Use when: identifying and tracking what could go wrong, with likelihood, impact and response.
+Value: fewer surprises: risks get owners and responses before they turn into issues.
+Structure: Landscape pages. Details and summary tiles come from properties; every detail line is hidden when its
+  value is not set, while tiles keep their label. Sections are top level headings, numbered by the generator, that
+  follow each other without page breaks; the register is a table.
 -->
 
 # Open risks

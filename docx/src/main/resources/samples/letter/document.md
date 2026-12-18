@@ -1,6 +1,8 @@
 <!--
-Sample for the letter template: letterhead, recipient address, place and date and subject line come from properties;
-the letter text, from salutation to signature, is this file.
+Use when: writing formally to a customer, supplier, authority or partner.
+Value: a professional, consistent company image on every letter, with letterhead and layout ready.
+Structure: Letterhead, recipient address, place and date and subject line come from properties; the letter text,
+  from salutation to signature, is this file.
 -->
 
 Dear Mr Smith,
