@@ -1,6 +1,7 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
-statement, payment-reminder, timesheet, contract, nda, minutes, proposal and status-report.
+statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report and
+release-notes.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -593,6 +594,45 @@ def status_report(out):
     write_docx(out / 'status-report.docx', t, body, None, footer)
 
 
+def release_notes(out):
+    """Release notes: release notes label, document title as product name, version in accent color and subtitle;
+    details block with release date, build, previous version and support end, each line hidden when its value is
+    missing. New features, improvements, fixed and known issues and upgrade notes are document content, as top level
+    headings that flow continuously. Product, version and page X / Y in footer."""
+    accent, dark, muted, light = '15803D', '1F2937', '6B7280', 'ECF7EF'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="18" w:space="8" w:color="{accent}"/></w:pBdr>'
+                  '<w:spacing w:after="0" w:line="276" w:lineRule="auto"/><w:ind w:left="170"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda *runs: para(''.join(runs), 'NoSpacing', detail_ppr)
+    body = (para(run('Release notes', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('Version {{document.version}}', bold=True, color=accent, size=32), 'NoSpacing',
+                   '<w:spacing w:after="60"/>')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + detail(run('Release date: {{document.date}}'))
+            + detail(run('Build: {{release.build}}'))
+            + detail(run('Previous version: {{release.previous}}'))
+            + detail(run('Supported until: {{release.support}}'))
+            + spacer(240))
+    footer = para(run('{{document.title}}') + run(' {{document.version}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'release-notes.docx', t, body, None, footer)
+
+
 def letter(out):
     """Business letter: letterhead, recipient address, place and date, subject; salutation, body, closing and
     signature are document content. Continuation header with recipient, date and page number from second page;
@@ -896,6 +936,6 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report):
+                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report, release_notes):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
