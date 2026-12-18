@@ -49,12 +49,12 @@ Templates:
   built-in template with the same name.
 
   Built-in templates: academic, credit-note, default, delivery-note,
-  hello-world, invoice, letter, memo, minimal, proforma-invoice,
-  purchase-order, quotation, receipt, report and statement. 'mdt docx
-  --list-templates' describes every template, built-in or user defined, with
-  the variables it uses. Optional variables are hidden with their labels when
-  not set; commercial templates, e.g. invoice, expect line items and totals in
-  document.md as tables, e.g. with |---:| amount columns.
+  hello-world, invoice, letter, memo, minimal, payment-reminder,
+  proforma-invoice, purchase-order, quotation, receipt, report and statement.
+  'mdt docx --list-templates' describes every template, built-in or user
+  defined, with the variables it uses. Optional variables are hidden with
+  their labels when not set; commercial templates, e.g. invoice, expect line
+  items and totals in document.md as tables, e.g. with |---:| amount columns.
 
 Options:
   -R, --recursive

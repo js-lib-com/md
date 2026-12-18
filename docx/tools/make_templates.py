@@ -1,6 +1,6 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
-invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt and
-statement.
+invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
+statement and payment-reminder.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -642,12 +642,26 @@ def statement(out):
                subject='{{document.subtitle}}', heading_size=28)
 
 
+def payment_reminder(out):
+    """Payment reminder: number, date, overdue invoice and its due date; customer and amount due, in bold, with days
+    overdue, pay by date and bank account; document subtitle as subject line and an already paid notice. Overdue
+    invoices and the reminder text are document content."""
+    commercial(out, 'payment-reminder', 'Payment Reminder', 'C2410C', 'FFF1E8',
+               meta=[('No. {{reminder.number}}', {}), ('Date {{document.date}}', {}),
+                     ('Invoice {{reminder.invoice}}', {}), ('Due {{reminder.due}}', dict(color='muted'))],
+               customer_label='To', side_label='Amount due',
+               side=[('Amount {{reminder.amount}}', dict(bold=True)), ('Overdue {{reminder.overdue}}', {}),
+                     ('Pay by {{reminder.deadline}}', {}), ('IBAN {{company.iban}}', dict(color='muted'))],
+               subject='{{document.subtitle}}',
+               notice='If you have already paid, please disregard this reminder.', heading_size=34)
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement):
+                 statement, payment_reminder):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

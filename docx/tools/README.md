@@ -6,8 +6,8 @@ shell tools, can do the conversion without reading the generator source. Facts b
 `docx/src/main/java/com/jslib/md/docx`; class names are given where a detail matters.
 
 `make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo`, `letter`,
-`invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt` and
-`statement` templates from scratch and is a working reference for every rule below.
+`invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement` and
+`payment-reminder` templates from scratch and is a working reference for every rule below.
 
 ## How the generator uses a template
 
@@ -53,15 +53,16 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `company.name`, `company.logotype`, `company.address`, `company.phone`, `company.email`, `company.website`,
 `company.registration`, `company.vat`, `company.bank`, `company.iban`, `company.swift`, `recipient.name`,
 `recipient.company`, `recipient.address`, `recipient.city`, `recipient.vat`, `letter.place`, `invoice.number`,
-`invoice.due`, `invoice.reference`, `invoice.terms`, `quote.number`, `quote.valid`, `quote.reference`,
-`quote.delivery`, `quote.terms`, `order.number`, `order.delivery`, `order.reference`, `order.terms`,
-`shipping.name`, `shipping.address`, `shipping.city`, `delivery.number`, `delivery.order`, `delivery.reference`,
-`delivery.carrier`, `delivery.tracking`, `delivery.packages`, `delivery.weight`, `credit.number`, `credit.invoice`,
-`credit.reference`, `credit.method`, `credit.reason`, `recipient.iban`, `proforma.number`, `proforma.valid`,
-`proforma.reference`, `proforma.terms`, `receipt.number`, `receipt.invoice`, `receipt.reference`, `receipt.amount`,
-`receipt.method`, `receipt.transaction`, `receipt.paid`, `statement.number`, `statement.period`, `statement.account`,
-`statement.opening`, `statement.invoiced`, `statement.paid`, `statement.balance`.
-Reuse them when they fit, so that existing `document.properties` files work with the new template.
+`invoice.due`, `invoice.reference`, `invoice.terms`, `quote.number`, `quote.valid`, `quote.reference`, `quote.delivery`,
+`quote.terms`, `order.number`, `order.delivery`, `order.reference`, `order.terms`, `shipping.name`, `shipping.address`,
+`shipping.city`, `delivery.number`, `delivery.order`, `delivery.reference`, `delivery.carrier`, `delivery.tracking`,
+`delivery.packages`, `delivery.weight`, `credit.number`, `credit.invoice`, `credit.reference`, `credit.method`,
+`credit.reason`, `recipient.iban`, `proforma.number`, `proforma.valid`, `proforma.reference`, `proforma.terms`,
+`receipt.number`, `receipt.invoice`, `receipt.reference`, `receipt.amount`, `receipt.method`, `receipt.transaction`,
+`receipt.paid`, `statement.number`, `statement.period`, `statement.account`, `statement.opening`, `statement.invoiced`,
+`statement.paid`, `statement.balance`, `reminder.number`, `reminder.invoice`, `reminder.due`, `reminder.amount`,
+`reminder.overdue`, `reminder.deadline`. Reuse them when they fit, so that existing `document.properties` files work
+with the new template.
 
 ### Missing values hide their text element
 
