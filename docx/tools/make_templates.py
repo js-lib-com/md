@@ -6,7 +6,8 @@ lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
-benefits-register, action-log, resource-request, test-plan, test-report and risk-response.
+benefits-register, action-log, resource-request, test-plan, test-report, risk-response and
+escalation.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -1440,6 +1441,69 @@ def risk_response(out):
     write_docx(out / 'risk-response.docx', t, body, None, footer)
 
 
+def escalation(out):
+    """Issue escalation: escalation label with escalation number on the right, title as issue and subtitle; facts table
+    with project, raised by, escalated to, date, severity and decision due date; decision needed box, shaded with a
+    thick left bar, its label kept when the question is missing; tiles for issue, open since, schedule and cost impact.
+    Issue, impact, options, recommendation and decision are document content, as top level headings that flow
+    continuously. Company, escalation number and page X / Y footer."""
+    accent, dark, muted, light, rule = '92400E', '1F2937', '6B7280', 'FDF3E7', 'F1D2B0'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    label_w = CONTENT_W * 18 // 100
+    value_w = CONTENT_W // 2 - label_w
+    facts = facts_table('escalation facts', [label_w, value_w, label_w, CONTENT_W - 2 * label_w - value_w], [
+        [('Project', '{{escalation.project}}', {}), ('Date', '{{document.date}}', {})],
+        [('Raised by', '{{escalation.raiser}}', {}), ('Severity', '{{escalation.severity}}', dict(bold=True))],
+        [('Escalated to', '{{escalation.to}}', dict(bold=True)),
+         ('Decide by', '{{escalation.due}}', dict(bold=True, color=accent))]],
+        light, rule, muted)
+    # decision box: thick left bar, shaded; right border in shading color pads the text
+    ask_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="48" w:space="10" w:color="{accent}"/>'
+               f'<w:right w:val="single" w:sz="4" w:space="8" w:color="{light}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="260" w:right="180"/>')
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+                '<w:spacing w:after="0"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', tile_ppr)
+                + para(run(value, bold=True, size=24), 'NoSpacing', tile_ppr))
+
+    tile_w = CONTENT_W // 4
+    body = (para(run('Issue escalation', bold=True, caps=True, color=accent, size=20, spacing=30) + tab()
+                 + run('{{escalation.number}}', bold=True, color=accent, size=24), 'NoSpacing',
+                 '<w:tabs><w:tab w:val="right" w:pos="' + str(CONTENT_W) + '"/></w:tabs><w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + facts
+            + spacer(240)
+            + para(run('Decision needed', bold=True, caps=True, color=accent, size=18, spacing=20), 'NoSpacing',
+                   ask_ppr + '<w:spacing w:before="0" w:after="0"/>')
+            + para(run('{{escalation.ask}}', bold=True, size=26), 'NoSpacing',
+                   ask_ppr + '<w:spacing w:before="0" w:after="0" w:line="264" w:lineRule="auto"/>')
+            + spacer(240)
+            + layout_table('escalation summary', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('Issue', '{{escalation.issue}}'), tile('Open since', '{{escalation.since}}'),
+                            tile('Schedule impact', '{{escalation.schedule}}'),
+                            tile('Cost impact', '{{escalation.cost}}')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · Escalation ') + run('{{escalation.number}}') + tab() + tab()
+                  + field('PAGE') + run(' / ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'escalation.docx', t, body, None, footer)
+
+
 def change_request(out):
     """Change request: change request label, title and subtitle; request facts table with number, project, requester,
     date, priority and status; impact tiles for schedule, cost, scope and risk. Description, reason, impact,
@@ -2403,6 +2467,6 @@ if __name__ == '__main__':
                  assumptions_log, dependency_log,
                  benefits_register, action_log,
                  resource_request, test_plan, test_report,
-                 risk_response):
+                 risk_response, escalation):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
