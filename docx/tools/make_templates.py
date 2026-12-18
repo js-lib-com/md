@@ -5,8 +5,8 @@ release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
-change-log, decision-log, lessons-register, assumptions-log, dependency-log and
-benefits-register.
+change-log, decision-log, lessons-register, assumptions-log, dependency-log,
+benefits-register and action-log.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -702,6 +702,16 @@ def benefits_register(out):
               ('Date: {{document.date}}', {}), ('Next review: {{benefits.review}}', {})],
              [('Benefits', '{{benefits.count}}', '475569'), ('Expected a year', '{{benefits.expected}}', '2563EB'),
               ('Realized a year', '{{benefits.realized}}', '16A34A'), ('At risk', '{{benefits.risk}}', 'F59E0B')])
+
+
+def action_log(out):
+    """Action log on landscape pages: details with owner, version, date and next review beside summary tiles for open,
+    due this week, overdue and done actions. Open and done actions tables are document content."""
+    register(out, 'action-log.docx', 'Action log', 'action summary', '5E3A87', 'F4F0F8',
+             [('Owner: {{actions.owner}}', dict(bold=True)), ('Version: {{document.version}}', {}),
+              ('Date: {{document.date}}', {}), ('Next review: {{actions.review}}', {})],
+             [('Open', '{{actions.open}}', '475569'), ('Due this week', '{{actions.due}}', 'F59E0B'),
+              ('Overdue', '{{actions.overdue}}', 'DC2626'), ('Done', '{{actions.done}}', '16A34A')])
 
 
 def retrospective(out):
@@ -2211,6 +2221,6 @@ if __name__ == '__main__':
                  procurement_plan, change_log,
                  decision_log, lessons_register,
                  assumptions_log, dependency_log,
-                 benefits_register):
+                 benefits_register, action_log):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
