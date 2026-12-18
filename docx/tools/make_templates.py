@@ -1,8 +1,8 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
-release-notes, manual and
-specification.
+release-notes, manual,
+specification and business-plan.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -440,6 +440,68 @@ def specification(out):
     footer = para(run('Version {{document.version}}') + run('  ·  ') + run('{{spec.status}}') + tab() + tab()
                   + run('Page ') + field('PAGE', bold=True, color=accent) + run(' of ') + field('NUMPAGES'), 'Footer')
     write_docx(out / 'specification.docx', t, body, header, footer, title_page=True)
+
+
+def business_plan(out):
+    """Business plan: cover page with company, business plan label, title, subtitle and plan period, key figure tiles
+    for funding sought, revenue target and break-even, prepared by block with author, date and company contacts, each
+    contact line hidden when its value is missing, and confidentiality notice; table of contents on second page.
+    Chapters start on a new page; running header with company and plan period, title and page X of Y footer."""
+    accent, navy, dark, muted, light = 'B45309', '1E3A5F', '1F2937', '6B7280', 'FDF4E7'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_sizes=[34, 26, 23, 22, 22, 22], heading_colors=[navy, navy, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5,),
+             heading_spacing=[(240, 240), (360, 120), (240, 80), (200, 60), (160, 40), (160, 40)],
+             h1_rule=accent, table_header_fill=navy, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="120" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{navy}"/><w:kern w:val="28"/><w:sz w:val="64"/><w:szCs w:val="64"/>',
+             subtitle_ppr='<w:spacing w:after="120"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="30"/><w:szCs w:val="30"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{navy}"/><w:sz w:val="32"/><w:szCs w:val="32"/>')
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="230"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing',
+                     tile_ppr + '<w:spacing w:after="0"/>')
+                + para(run(value, bold=True, color=navy, size=30), 'NoSpacing', tile_ppr + '<w:spacing w:after="0"/>'))
+
+    # paragraph mark is 1 point, so that a contact line left empty collapses
+    contact_ppr = '<w:spacing w:after="40"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>'
+    contact = lambda text, **p: para(run(text, **p), 'NoSpacing', contact_ppr)
+    tile_w = CONTENT_W // 3
+    body = (para(run('{{company.name}}', caps=True, bold=True, spacing=20, color=navy, size=24), 'NoSpacing')
+            + spacer(2160)
+            + para(run('Business plan', bold=True, caps=True, color=accent, size=22, spacing=40), 'NoSpacing',
+                   '<w:spacing w:after="120"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + para(run('{{plan.period}}', bold=True, color=accent, size=28), 'NoSpacing', '<w:spacing w:after="480"/>')
+            + layout_table('key figures', [tile_w, tile_w, CONTENT_W - 2 * tile_w],
+                           [tile('Funding sought', '{{plan.funding}}'), tile('Revenue target', '{{plan.revenue}}'),
+                            tile('Break-even', '{{plan.breakeven}}')])
+            + spacer(720)
+            + para(run('Prepared by', bold=True, caps=True, color=muted, size=18, spacing=20), 'NoSpacing',
+                   '<w:spacing w:after="80"/>')
+            + contact('{{document.author}}', bold=True)
+            + contact('{{document.date}}')
+            + contact('{{company.address}}', color=muted)
+            + contact('{{company.email}}', color=muted)
+            + contact('{{company.phone}}', color=muted)
+            + contact('{{company.website}}', color=muted)
+            + spacer(480)
+            + para(run('{{plan.confidentiality}}', italic=True, color=muted, size=18), 'NoSpacing')
+            + page_break()
+            + toc('FrontMatterHeading')
+            + page_break())
+    header = para(run('{{company.name}}', caps=True, bold=True, spacing=10, color=navy) + tab() + tab()
+                  + run('Business plan ') + run('{{plan.period}}'), 'Header',
+                  f'<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>')
+    footer = para(run('{{document.title}}') + tab() + tab()
+                  + run('Page ') + field('PAGE', bold=True, color=accent) + run(' of ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'business-plan.docx', t, body, header, footer, title_page=True)
 
 
 def proposal(out):
@@ -1051,6 +1113,6 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report, release_notes, manual, specification):
+                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report, release_notes, manual, specification, business_plan):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

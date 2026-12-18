@@ -7,11 +7,11 @@ shell tools, can do the conversion without reading the generator source. Facts b
 
 `make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo`, `letter`,
 `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
-`payment-reminder`, `timesheet`, `contract`, `nda`, `minutes`, `proposal`, `status-report`, `release-notes`, `manual`
-and `specification` templates from scratch and is a working reference for every rule below. Every built-in template also
-needs a sample, `docx/src/main/resources/samples/<name>/`, with `document.properties` setting every variable of the
-template and `document.md` with the content it expects; a test generates every sample and fails on a missing sample or
-variable.
+`payment-reminder`, `timesheet`, `contract`, `nda`, `minutes`, `proposal`, `status-report`, `release-notes`, `manual`,
+`specification` and `business-plan` templates from scratch and is a working reference for every rule below. Every
+built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with `document.properties` setting
+every variable of the template and `document.md` with the content it expects; a test generates every sample and fails on
+a missing sample or variable.
 
 ## How the generator uses a template
 
@@ -70,10 +70,10 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `meeting.time`, `meeting.location`, `meeting.chair`, `meeting.attendees`, `meeting.absent`, `meeting.next`,
 `proposal.number`, `proposal.valid`, `status.number`, `status.period`, `status.sponsor`, `status.overall`,
 `status.schedule`, `status.budget`, `status.scope`, `release.build`, `release.previous`, `release.support`, `spec.id`,
-`spec.status`, `spec.approver`, `spec.classification`, `contract.number`, `contract.place`, `contract.party1`,
-`contract.party2`, `company.representative`, `company.role`, `recipient.registration`, `recipient.role`, `nda.purpose`,
-`nda.effective`, `nda.term`. Reuse them when they fit, so that existing `document.properties` files work with the new
-template.
+`spec.status`, `spec.approver`, `spec.classification`, `plan.period`, `plan.funding`, `plan.revenue`, `plan.breakeven`,
+`plan.confidentiality`, `contract.number`, `contract.place`, `contract.party1`, `contract.party2`,
+`company.representative`, `company.role`, `recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`,
+`nda.term`. Reuse them when they fit, so that existing `document.properties` files work with the new template.
 
 ### Missing values hide their text element
 

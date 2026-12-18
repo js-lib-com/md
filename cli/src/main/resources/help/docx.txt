@@ -48,17 +48,17 @@ Templates:
   revisions table, revisions are ignored. conf/templates/<name>.docx replaces
   built-in template with the same name.
 
-  Built-in templates: academic, contract, credit-note, default, delivery-note,
-  hello-world, invoice, letter, manual, memo, minimal, minutes, nda,
-  payment-reminder, proforma-invoice, proposal, purchase-order, quotation,
-  receipt, release-notes, report, specification, statement, status-report and
-  timesheet. 'mdt docx --list-templates' describes every template, built-in or
-  user defined, with the variables it uses. Optional variables are hidden with
-  their labels when not set; commercial templates, e.g. invoice, expect line
-  items and totals in document.md as tables, e.g. with |---:| amount columns.
-  Every built-in template has a sample document showing what it expects:
-  'mdt docx --sample invoice my-invoice' writes the invoice sample to
-  my-invoice; run 'mdt docx my-invoice' to generate it.
+  Built-in templates: academic, business-plan, contract, credit-note, default,
+  delivery-note, hello-world, invoice, letter, manual, memo, minimal, minutes,
+  nda, payment-reminder, proforma-invoice, proposal, purchase-order,
+  quotation, receipt, release-notes, report, specification, statement,
+  status-report and timesheet. 'mdt docx --list-templates' describes every
+  template, built-in or user defined, with the variables it uses. Optional
+  variables are hidden with their labels when not set; commercial templates,
+  e.g. invoice, expect line items and totals in document.md as tables, e.g.
+  with |---:| amount columns. Every built-in template has a sample document
+  showing what it expects: 'mdt docx --sample invoice my-invoice' writes the
+  invoice sample to my-invoice; run 'mdt docx my-invoice' to generate it.
 
 Options:
   -R, --recursive
