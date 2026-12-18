@@ -3,8 +3,8 @@ Named Word templates for mdt docx command.
 A template <name>.docx here is selected by docx.template=<name> project
 property, in document.properties or defaults.properties, or by
 "mdt docx --template <name>". A template here replaces the built-in one with
-the same name: default, report, proposal, minimal, academic, memo, minutes,
-letter, invoice, quotation, purchase-order, delivery-note, credit-note,
-proforma-invoice, receipt, statement, payment-reminder, timesheet, contract,
-nda or hello-world.
+the same name: default, report, proposal, status-report, minimal, academic,
+memo, minutes, letter, invoice, quotation, purchase-order, delivery-note,
+credit-note, proforma-invoice, receipt, statement, payment-reminder,
+timesheet, contract, nda or hello-world.
 See "mdt docx --help" for template authoring notes.

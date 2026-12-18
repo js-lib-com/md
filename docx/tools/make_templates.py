@@ -1,6 +1,6 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
-statement, payment-reminder, timesheet, contract, nda, minutes and proposal.
+statement, payment-reminder, timesheet, contract, nda, minutes, proposal and status-report.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -542,6 +542,57 @@ def minutes(out):
     write_docx(out / 'minutes.docx', t, body, None, footer)
 
 
+def status_report(out):
+    """Project status report: status report label, document title as project name and subtitle; details block with
+    report number, period, date, author and sponsor, each line hidden when its value is missing; status at a glance
+    tiles for overall, schedule, budget and scope. Highlights, milestones, risks and next steps are document content,
+    as top level headings that flow continuously. Company, project and page X / Y in footer."""
+    accent, dark, muted, light = '1D4ED8', '1F2937', '6B7280', 'EFF4FF'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = '<w:spacing w:after="0" w:line="276" w:lineRule="auto"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>'
+    detail = lambda *runs: para(''.join(runs), 'NoSpacing', detail_ppr)
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing',
+                     tile_ppr + '<w:spacing w:after="0"/>')
+                + para(run(value, bold=True, size=26), 'NoSpacing', tile_ppr + '<w:spacing w:after="0"/>'))
+
+    tile_w = CONTENT_W // 4
+    body = (para(run('Status report', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + detail(run('Report {{status.number}}', bold=True))
+            + detail(run('Period: {{status.period}}'))
+            + detail(run('Date: {{document.date}}'))
+            + detail(run('Prepared by: {{document.author}}'))
+            + detail(run('Sponsor: {{status.sponsor}}'))
+            + spacer(240)
+            + layout_table('status at a glance', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('Overall', '{{status.overall}}'), tile('Schedule', '{{status.schedule}}'),
+                            tile('Budget', '{{status.budget}}'), tile('Scope', '{{status.scope}}')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'status-report.docx', t, body, None, footer)
+
+
 def letter(out):
     """Business letter: letterhead, recipient address, place and date, subject; salutation, body, closing and
     signature are document content. Continuation header with recipient, date and page number from second page;
@@ -845,6 +896,6 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal):
+                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
