@@ -1,6 +1,6 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
-statement, payment-reminder, timesheet, contract, nda and minutes.
+statement, payment-reminder, timesheet, contract, nda, minutes and proposal.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -367,6 +367,52 @@ def report(out):
     footer = para(run('Version {{document.version}}') + tab() + tab()
                   + run('Page ') + field('PAGE', bold=True, color=accent) + run(' of ') + field('NUMPAGES'), 'Footer')
     write_docx(out / 'report.docx', t, body, header, footer, title_page=True)
+
+
+def proposal(out):
+    """Project proposal: cover page with project proposal label, title and subtitle, prepared for customer and prepared
+    by author and company, side by side, and proposal number, date and validity lines, each hidden when its value is
+    missing; running header and page X of Y footer from second page. Sections, e.g. executive summary, scope, timeline
+    and budget, are document content and flow continuously."""
+    accent, dark, muted, light = '6D28D9', '1F2937', '6B7280', 'F3EEFD'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[30, 25, 23, 22, 22, 22], heading_colors=[accent, accent, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5,),
+             heading_spacing=[(400, 140), (280, 100), (240, 80), (200, 60), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="160" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:kern w:val="28"/><w:sz w:val="60"/><w:szCs w:val="60"/>',
+             subtitle_ppr=f'<w:pBdr><w:bottom w:val="single" w:sz="24" w:space="18" w:color="{accent}"/></w:pBdr>'
+                          '<w:spacing w:after="720"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="30"/><w:szCs w:val="30"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="30"/><w:szCs w:val="30"/>')
+    label = lambda text: para(run(text, bold=True, caps=True, color=muted, size=18, spacing=20), 'NoSpacing',
+                              '<w:spacing w:after="80"/>')
+    line = lambda text, **p: para(run(text, **p), 'NoSpacing', '<w:spacing w:after="40"/>')
+    prepared_for = (label('Prepared for') + line('{{recipient.name}}', bold=True) + line('{{recipient.company}}')
+                    + line('{{recipient.address}}', color=muted) + line('{{recipient.city}}', color=muted))
+    prepared_by = (label('Prepared by') + line('{{document.author}}', bold=True) + line('{{company.name}}')
+                   + line('{{company.email}}', color=muted) + line('{{company.phone}}', color=muted))
+    # each detail is a single text element, label included, so that a missing value hides the whole line
+    detail = lambda text, **p: para(run(text, size=24, **p), 'NoSpacing', '<w:spacing w:after="60"/>')
+    body = (para(run('{{company.name}}', caps=True, bold=True, spacing=20, color=muted), 'NoSpacing')
+            + spacer(2880)
+            + para(run('Project proposal', bold=True, caps=True, color=accent, size=22, spacing=40), 'NoSpacing',
+                   '<w:spacing w:after="120"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + layout_table('proposal parties', [CONTENT_W // 2, CONTENT_W - CONTENT_W // 2], [prepared_for, prepared_by])
+            + spacer(720)
+            + detail('Proposal {{proposal.number}}', bold=True)
+            + detail('Date {{document.date}}')
+            + detail('Valid until {{proposal.valid}}', color=muted)
+            + page_break())
+    header = para(run('{{company.name}}', caps=True, bold=True, spacing=10) + tab() + tab() + run('{{document.title}}'),
+                  'Header', f'<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>')
+    footer = para(run('Proposal {{proposal.number}}') + tab() + tab()
+                  + run('Page ') + field('PAGE', bold=True, color=accent) + run(' of ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'proposal.docx', t, body, header, footer, title_page=True)
 
 
 def minimal(out):
@@ -799,6 +845,6 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement, payment_reminder, timesheet, contract, nda, minutes):
+                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
