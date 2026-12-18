@@ -4,11 +4,11 @@ A template <name>.docx here is selected by docx.template=<name> project
 property, in document.properties or defaults.properties, or by
 "mdt docx --template <name>". A template here replaces the built-in one with
 the same name: default, report, manual, specification, business-plan,
-proposal, status-report, charter, kickoff, schedule, risk-register,
-stakeholder-register, issue-log, communication-plan, budget, quality-plan,
-change-request, lessons-learned, retrospective, closure-report, handover,
-release-notes, minimal, academic, memo, agenda, minutes, letter, invoice,
-quotation, purchase-order, delivery-note, credit-note, proforma-invoice,
-receipt, statement, payment-reminder, timesheet, contract, nda or
-hello-world.
+proposal, status-report, charter, requirements, kickoff, schedule,
+risk-register, stakeholder-register, issue-log, communication-plan, budget,
+quality-plan, change-request, lessons-learned, retrospective,
+closure-report, handover, release-notes, minimal, academic, memo, agenda,
+minutes, letter, invoice, quotation, purchase-order, delivery-note,
+credit-note, proforma-invoice, receipt, statement, payment-reminder,
+timesheet, contract, nda or hello-world.
 See "mdt docx --help" for template authoring notes.

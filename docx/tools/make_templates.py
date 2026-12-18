@@ -3,8 +3,8 @@ invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
 release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
-communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff and
-retrospective.
+communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
+retrospective and requirements.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -1018,6 +1018,59 @@ def kickoff(out):
     write_docx(out / 'kickoff.docx', t, body, None, footer)
 
 
+def requirements(out):
+    """Project requirements: requirements label, title and subtitle; details with owner, sponsor, status, version and
+    date, each line hidden when its value is missing, beside MoSCoW tiles counting must, should, could and won't have
+    requirements. Purpose, requirements tables and glossary are document content, as top level headings that flow
+    continuously. Company, title and page X / Y footer."""
+    accent, dark, muted, light = '3F3F46', '1F2937', '6B7280', 'F4F4F5'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="200"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
+
+    def tile(label, value, color):
+        # left border in shading color pads tile text inside the shading
+        ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{color}"/>'
+               f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+               '<w:spacing w:after="0"/>')
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', ppr)
+                + para(run(value, bold=True, size=32, color=dark), 'NoSpacing', ppr))
+
+    details_w = CONTENT_W * 44 // 100
+    tile_w = (CONTENT_W - details_w) // 4
+    details = (detail('Owner: {{req.owner}}', bold=True)
+               + detail('Sponsor: {{req.sponsor}}')
+               + detail('Status: {{req.status}}')
+               + detail('Version: {{document.version}}')
+               + detail('Date: {{document.date}}'))
+    widths = [details_w, tile_w, tile_w, tile_w, CONTENT_W - details_w - 3 * tile_w]
+    body = (para(run('Requirements', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + layout_table('requirements summary', widths,
+                           [details, tile('Must', '{{req.must}}', 'DC2626'), tile('Should', '{{req.should}}', 'F59E0B'),
+                            tile('Could', '{{req.could}}', '2563EB'), tile('Won\'t', '{{req.wont}}', '94A3B8')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'requirements.docx', t, body, None, footer)
+
+
 def change_request(out):
     """Change request: change request label, title and subtitle; request facts table with number, project, requester,
     date, priority and status; impact tiles for schedule, cost, scope and risk. Description, reason, impact,
@@ -1858,6 +1911,6 @@ if __name__ == '__main__':
                  lessons_learned, change_request, closure_report, schedule,
                  stakeholder_register, communication_plan, agenda,
                  budget, issue_log, quality_plan, handover,
-                 kickoff, retrospective):
+                 kickoff, retrospective, requirements):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
