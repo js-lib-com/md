@@ -7,8 +7,8 @@ shell tools, can do the conversion without reading the generator source. Facts b
 
 `make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo`, `letter`,
 `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
-`payment-reminder`, `timesheet`, `contract`, `nda`, `minutes`, `proposal`, `status-report` and `release-notes` templates
-from scratch and is a working reference for every rule below. Every built-in template also needs a sample,
+`payment-reminder`, `timesheet`, `contract`, `nda`, `minutes`, `proposal`, `status-report`, `release-notes` and `manual`
+templates from scratch and is a working reference for every rule below. Every built-in template also needs a sample,
 `docx/src/main/resources/samples/<name>/`, with `document.properties` setting every variable of the template and
 `document.md` with the content it expects; a test generates every sample and fails on a missing sample or variable.
 

@@ -1,7 +1,7 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
-statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report and
-release-notes.
+statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
+release-notes and manual.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -222,11 +222,15 @@ def styles_xml(t):
             + '<w:style w:type="character" w:customStyle="1" w:styleId="QuoteChar"><w:name w:val="Quote Char"/>'
             f'<w:basedOn w:val="DefaultParagraphFont"/><w:link w:val="Quote"/><w:uiPriority w:val="29"/>'
             f'<w:rPr><w:i/><w:iCs/><w:color w:val="{muted}"/></w:rPr></w:style>'
+            # block quotes; templates may restyle them, e.g. as note boxes
             + pstyle('IntenseQuote', 'Intense Quote',
-                     f'<w:pBdr><w:top w:val="single" w:sz="4" w:space="10" w:color="{accent}"/>'
-                     f'<w:bottom w:val="single" w:sz="4" w:space="10" w:color="{accent}"/></w:pBdr>'
-                     '<w:spacing w:before="360" w:after="360"/><w:ind w:left="864" w:right="864"/><w:jc w:val="center"/>',
-                     f'<w:i/><w:iCs/><w:color w:val="{accent}"/>', extra='<w:uiPriority w:val="30"/>')
+                     t.get('block_quote_ppr',
+                           f'<w:pBdr><w:top w:val="single" w:sz="4" w:space="10" w:color="{accent}"/>'
+                           f'<w:bottom w:val="single" w:sz="4" w:space="10" w:color="{accent}"/></w:pBdr>'
+                           '<w:spacing w:before="360" w:after="360"/><w:ind w:left="864" w:right="864"/>'
+                           '<w:jc w:val="center"/>'),
+                     t.get('block_quote_rpr', f'<w:i/><w:iCs/><w:color w:val="{accent}"/>'),
+                     extra='<w:uiPriority w:val="30"/>')
             + '<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/>'
             '<w:basedOn w:val="DefaultParagraphFont"/><w:uiPriority w:val="99"/><w:unhideWhenUsed/>'
             f'<w:rPr><w:color w:val="{t.get("link", accent)}"/><w:u w:val="single"/></w:rPr></w:style>'
@@ -414,6 +418,49 @@ def proposal(out):
     footer = para(run('Proposal {{proposal.number}}') + tab() + tab()
                   + run('Page ') + field('PAGE', bold=True, color=accent) + run(' of ') + field('NUMPAGES'), 'Footer')
     write_docx(out / 'proposal.docx', t, body, header, footer, title_page=True)
+
+
+def manual(out):
+    """User manual: cover page with company, user manual label, product name, version and subtitle, author and date;
+    table of contents on second page. Chapters start on a new page; running header with product, version and current
+    chapter title, from a STYLEREF field, and company and page X of Y footer. Block quotes are note boxes."""
+    accent, dark, muted, light = '0E7490', '1F2937', '6B7280', 'E7F4F7'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_sizes=[36, 26, 23, 22, 22, 22], heading_colors=[accent, accent, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5,),
+             heading_spacing=[(240, 240), (360, 120), (240, 80), (200, 60), (160, 40), (160, 40)],
+             h1_rule=accent, table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             block_quote_ppr=(f'<w:pBdr><w:left w:val="single" w:sz="24" w:space="8" w:color="{accent}"/></w:pBdr>'
+                              f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/>'
+                              '<w:spacing w:before="160" w:after="160"/><w:ind w:left="170" w:right="0"/>'
+                              '<w:jc w:val="left"/>'),
+             block_quote_rpr=f'<w:color w:val="{dark}"/>',
+             title_ppr='<w:spacing w:after="120" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:kern w:val="28"/><w:sz w:val="64"/><w:szCs w:val="64"/>',
+             subtitle_ppr=f'<w:pBdr><w:bottom w:val="single" w:sz="24" w:space="18" w:color="{accent}"/></w:pBdr>'
+                          '<w:spacing w:after="600"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="30"/><w:szCs w:val="30"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="32"/><w:szCs w:val="32"/>')
+    meta = lambda text, **p: para(run(text, size=24, **p), 'NoSpacing', '<w:spacing w:after="80"/>')
+    body = (para(run('{{company.name}}', caps=True, bold=True, spacing=20, color=muted), 'NoSpacing')
+            + spacer(3240)
+            + para(run('User manual', bold=True, caps=True, color=accent, size=22, spacing=40), 'NoSpacing',
+                   '<w:spacing w:after="120"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('Version {{document.version}}', bold=True, color=accent, size=32), 'NoSpacing',
+                   '<w:spacing w:after="80"/>')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + meta('{{document.author}}')
+            + meta('{{document.date}}', color=muted)
+            + page_break()
+            + toc('FrontMatterHeading')
+            + page_break())
+    header = para(run('{{document.title}}', bold=True) + run(' {{document.version}}') + tab() + tab()
+                  + field('STYLEREF "heading 1"', placeholder='Chapter'), 'Header',
+                  f'<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>')
+    footer = para(run('{{company.name}}') + tab() + tab()
+                  + run('Page ') + field('PAGE', bold=True, color=accent) + run(' of ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'manual.docx', t, body, header, footer, title_page=True)
 
 
 def minimal(out):
@@ -936,6 +983,6 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report, release_notes):
+                 statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report, release_notes, manual):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
