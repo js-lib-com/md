@@ -6,8 +6,8 @@ lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
-benefits-register, action-log, resource-request, test-plan, test-report, risk-response and
-escalation.
+benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
+escalation and lessons-workshop.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -773,6 +773,70 @@ def retrospective(out):
     footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
                   + field('NUMPAGES'), 'Footer')
     write_docx(out / 'retrospective.docx', t, body, None, footer)
+
+
+def lessons_workshop(out):
+    """Lessons learned workshop: workshop label, title as project name and subtitle; details with date, time,
+    location, facilitator and participants, each line hidden when its value is missing, beside a workshop goal box,
+    its label kept when the goal is missing; tiles for duration, participants, topics and expected output. Agenda,
+    ground rules, questions and follow-up are document content, as top level headings that flow continuously.
+    Company, title and page X / Y footer."""
+    accent, dark, muted, light = '4A7C59', '1F2937', '6B7280', 'EFF5F1'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="200"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
+    # thick top bar in accent color; left and right borders in shading color pad goal text inside the shading
+    goal_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="6" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="8" w:color="{light}"/>'
+                f'<w:right w:val="single" w:sz="4" w:space="8" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="170" w:right="170"/>')
+    goal = (para(run('Workshop goal', bold=True, caps=True, color=accent, size=16, spacing=20), 'NoSpacing',
+                 goal_ppr + '<w:spacing w:before="0" w:after="40"/>')
+            + para(run('{{workshop.goal}}', size=24), 'NoSpacing', goal_ppr + '<w:spacing w:after="0"/>')
+            + para('', 'NoSpacing', goal_ppr + '<w:spacing w:after="0" w:line="100" w:lineRule="exact"/>'))
+    # left border in shading color pads tile text inside the shading
+    tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+                '<w:spacing w:after="0"/>')
+
+    def tile(label, value):
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', tile_ppr)
+                + para(run(value, bold=True, size=24), 'NoSpacing', tile_ppr))
+
+    details_w = CONTENT_W * 48 // 100
+    details = (detail('Date: {{document.date}}', bold=True)
+               + detail('Time: {{workshop.time}}')
+               + detail('Location: {{workshop.location}}')
+               + detail('Facilitator: {{workshop.facilitator}}')
+               + detail('Participants: {{workshop.participants}}'))
+    tile_w = CONTENT_W // 4
+    body = (para(run('Lessons learned workshop', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + layout_table('workshop details', [details_w, CONTENT_W - details_w], [details, goal])
+            + spacer(240)
+            + layout_table('workshop summary', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                           [tile('Duration', '{{workshop.duration}}'), tile('Participants', '{{workshop.people}}'),
+                            tile('Topics', '{{workshop.topics}}'), tile('Output', '{{workshop.output}}')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'lessons-workshop.docx', t, body, None, footer)
 
 
 def lessons_learned(out):
@@ -2467,6 +2531,6 @@ if __name__ == '__main__':
                  assumptions_log, dependency_log,
                  benefits_register, action_log,
                  resource_request, test_plan, test_report,
-                 risk_response, escalation):
+                 risk_response, escalation, lessons_workshop):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
