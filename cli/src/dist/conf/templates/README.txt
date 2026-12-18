@@ -5,7 +5,7 @@ property, in document.properties or defaults.properties, or by
 "mdt docx --template <name>". A template here replaces the built-in one with
 the same name: default, report, manual, specification, business-plan,
 proposal, status-report, charter, schedule, risk-register,
-stakeholder-register, communication-plan, budget, change-request,
+stakeholder-register, issue-log, communication-plan, budget, change-request,
 lessons-learned, closure-report, release-notes, minimal, academic, memo,
 agenda, minutes, letter, invoice, quotation, purchase-order, delivery-note,
 credit-note, proforma-invoice, receipt, statement, payment-reminder,

@@ -9,10 +9,10 @@ shell tools, can do the conversion without reading the generator source. Facts b
 `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
 `payment-reminder`, `timesheet`, `contract`, `nda`, `minutes`, `proposal`, `status-report`, `release-notes`, `manual`,
 `specification`, `business-plan`, `charter`, `risk-register`, `lessons-learned`, `change-request`, `closure-report`,
-`schedule`, `stakeholder-register`, `communication-plan`, `agenda` and `budget` templates from scratch and is a working
-reference for every rule below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`,
-with `document.properties` setting every variable of the template and `document.md` with the content it expects; a test
-generates every sample and fails on a missing sample or variable.
+`schedule`, `stakeholder-register`, `communication-plan`, `agenda`, `budget` and `issue-log` templates from scratch and
+is a working reference for every rule below. Every built-in template also needs a sample,
+`docx/src/main/resources/samples/<name>/`, with `document.properties` setting every variable of the template and
+`document.md` with the content it expects; a test generates every sample and fails on a missing sample or variable.
 
 ## How the generator uses a template
 
@@ -38,7 +38,7 @@ Consequences:
 - Generated content uses page setup, i.e. page size and margins, of the **final** body `<w:sectPr>`; it must have
   `<w:pgSz>`, otherwise generation fails with "Missing page size section properties". Headers and footers of that
   section apply to the generated pages. Landscape pages work as well: table widths follow page width and margins, as in
-  the built-in `risk-register`, `stakeholder-register` and `schedule`.
+  the built-in `risk-register`, `stakeholder-register`, `issue-log` and `schedule`.
 
 ## Variables
 
@@ -84,9 +84,10 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `stakeholder.owner`, `stakeholder.review`, `stakeholder.manage`, `stakeholder.satisfy`, `stakeholder.inform`,
 `stakeholder.monitor`, `comms.owner`, `comms.approver`, `comms.distribution`, `comms.review`, `budget.owner`,
 `budget.sponsor`, `budget.period`, `budget.currency`, `budget.total`, `budget.actual`, `budget.forecast`,
-`budget.variance`, `contract.number`, `contract.place`, `contract.party1`, `contract.party2`, `company.representative`,
-`company.role`, `recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when
-they fit, so that existing `document.properties` files work with the new template.
+`budget.variance`, `issue.owner`, `issue.review`, `issue.open`, `issue.high`, `issue.overdue`, `issue.closed`,
+`contract.number`, `contract.place`, `contract.party1`, `contract.party2`, `company.representative`, `company.role`,
+`recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when they fit, so
+that existing `document.properties` files work with the new template.
 
 ### Missing values hide their text element
 
@@ -159,9 +160,9 @@ Notes:
   before*, Paragraph, Line and Page Breaks), every top level heading except the first one starts on a new page; the
   first one gets a direct `<w:pageBreakBefore w:val="0"/>` override, so it stays on the page of preceding template
   content. Without the property top level headings follow each other, as in the built-in `proposal`, `status-report`,
-  `charter`, `schedule`, `risk-register`, `stakeholder-register`, `communication-plan`, `budget`, `change-request`,
-  `lessons-learned`, `closure-report`, `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract`
-  and `nda` templates. Keep the property of the source document unless asked otherwise.
+  `charter`, `schedule`, `risk-register`, `stakeholder-register`, `issue-log`, `communication-plan`, `budget`,
+  `change-request`, `lessons-learned`, `closure-report`, `release-notes`, `minimal`, `academic`, `memo`, `agenda`,
+  `minutes`, `contract` and `nda` templates. Keep the property of the source document unless asked otherwise.
 - Generated tables use `tblLook` `04A0`: the table style `firstRow` and `firstCol` conditional formats apply, banded
   rows too; there is no last row or last column formatting.
 - Table columns width is computed from text length and the font size of the default paragraph style, or document

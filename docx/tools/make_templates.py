@@ -3,7 +3,7 @@ invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
 release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
-communication-plan, agenda and budget.
+communication-plan, agenda, budget and issue-log.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -625,6 +625,16 @@ def stakeholder_register(out):
               ('Keep satisfied', '{{stakeholder.satisfy}}', 'F59E0B'),
               ('Keep informed', '{{stakeholder.inform}}', '2563EB'),
               ('Monitor', '{{stakeholder.monitor}}', '94A3B8')])
+
+
+def issue_log(out):
+    """Issue log on landscape pages: details with owner, version, date and next review beside summary tiles for open,
+    high priority, overdue and closed issues. Open and closed issues tables are document content."""
+    register(out, 'issue-log.docx', 'Issue log', 'issue summary', 'B45309', 'FDF6EC',
+             [('Owner: {{issue.owner}}', dict(bold=True)), ('Version: {{document.version}}', {}),
+              ('Date: {{document.date}}', {}), ('Next review: {{issue.review}}', {})],
+             [('Open', '{{issue.open}}', '475569'), ('High priority', '{{issue.high}}', 'DC2626'),
+              ('Overdue', '{{issue.overdue}}', 'F59E0B'), ('Closed', '{{issue.closed}}', '16A34A')])
 
 
 def lessons_learned(out):
@@ -1610,6 +1620,6 @@ if __name__ == '__main__':
                  release_notes, manual, specification, business_plan, charter, risk_register,
                  lessons_learned, change_request, closure_report, schedule,
                  stakeholder_register, communication_plan, agenda,
-                 budget):
+                 budget, issue_log):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
