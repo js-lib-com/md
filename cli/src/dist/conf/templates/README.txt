@@ -6,7 +6,7 @@ property, in document.properties or defaults.properties, or by
 the same name: default, report, manual, specification, business-plan,
 proposal, status-report, dashboard, charter, requirements, kickoff,
 schedule, roadmap, risk-register, stakeholder-register, issue-log,
-change-log, decision-log, lessons-register, assumptions-log,
+change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 communication-plan, budget, resource-plan, procurement-plan, quality-plan,
 change-request, lessons-learned, retrospective, closure-report, handover,
 release-notes, minimal, academic, memo, agenda, minutes, letter, invoice,

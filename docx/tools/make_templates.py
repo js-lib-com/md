@@ -5,7 +5,7 @@ release-notes, manual, specification, business-plan, charter, risk-register,
 lessons-learned, change-request, closure-report, schedule, stakeholder-register,
 communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
-change-log, decision-log, lessons-register and assumptions-log.
+change-log, decision-log, lessons-register, assumptions-log and dependency-log.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -681,6 +681,16 @@ def assumptions_log(out):
               ('Date: {{document.date}}', {}), ('Next review: {{assumptions.review}}', {})],
              [('Logged', '{{assumptions.logged}}', '475569'), ('Validated', '{{assumptions.validated}}', '16A34A'),
               ('Open', '{{assumptions.open}}', 'F59E0B'), ('Invalid', '{{assumptions.invalid}}', 'DC2626')])
+
+
+def dependency_log(out):
+    """Dependency log on landscape pages: details with owner, version, date and next review beside summary tiles for
+    tracked, met, at risk and late dependencies. Open and met dependencies tables are document content."""
+    register(out, 'dependency-log.docx', 'Dependency log', 'dependency summary', '6B4F2A', 'F6F2EC',
+             [('Owner: {{dependencies.owner}}', dict(bold=True)), ('Version: {{document.version}}', {}),
+              ('Date: {{document.date}}', {}), ('Next review: {{dependencies.review}}', {})],
+             [('Tracked', '{{dependencies.tracked}}', '475569'), ('Met', '{{dependencies.met}}', '16A34A'),
+              ('At risk', '{{dependencies.risk}}', 'F59E0B'), ('Late', '{{dependencies.late}}', 'DC2626')])
 
 
 def retrospective(out):
@@ -2189,6 +2199,6 @@ if __name__ == '__main__':
                  roadmap, dashboard, resource_plan,
                  procurement_plan, change_log,
                  decision_log, lessons_register,
-                 assumptions_log):
+                 assumptions_log, dependency_log):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
