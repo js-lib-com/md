@@ -512,8 +512,9 @@ replaced by a user defined one is marked as such.
 
 Every built-in template has a sample document, with every variable it uses set and the content it expects, e.g. line
 items tables for commercial documents or numbered clauses and signatures for agreements. `mdt docx --sample <template>
-[working-dir]`, or `-S`, writes it to the working directory, created if missing, as a starting point; existing files
-are never overwritten:
+[working-dir]`, or `-S`, writes it to the working directory, created if missing, as a starting point. The working
+directory must be empty, the current directory included when none is given, so that sample files never mix with, or
+overwrite, existing files:
 
 ```
 mdt docx --sample invoice my-invoice

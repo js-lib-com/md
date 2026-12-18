@@ -515,6 +515,6 @@ public class MainTest {
 
 		// THEN
 		assertThat(exitCode, equalTo(1));
-		assertThat(err(), containsString("already exists"));
+		assertThat(err(), containsString("is not empty"));
 	}
 }

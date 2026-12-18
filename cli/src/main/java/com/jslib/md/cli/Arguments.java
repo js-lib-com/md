@@ -275,7 +275,7 @@ final class Arguments {
 			if (listTemplates || recursive || clean || template != null || !languages.isEmpty()) {
 				throw new UsageException("option --sample cannot be used with other options");
 			}
-			// sample directory is created if missing
+			// sample directory is created if missing; sample writer refuses a directory that is not empty
 			File directory = new File(documentDir != null ? documentDir : ".");
 			if (directory.isFile()) {
 				throw new UsageException("option --sample needs a working directory, not a file");

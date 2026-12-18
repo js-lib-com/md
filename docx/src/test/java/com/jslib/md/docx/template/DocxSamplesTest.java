@@ -102,9 +102,32 @@ public class DocxSamplesTest {
 		IOException exception = assertThrows(IOException.class, () -> DocxSamples.write("invoice", dir));
 
 		// THEN
-		assertThat(exception.getMessage(), containsString("already exists"));
+		assertThat(exception.getMessage(), containsString("is not empty"));
 		assertThat(new File(dir, "document.properties").exists(), equalTo(false));
 		assertThat(Files.readString(new File(dir, "document.md").toPath()), equalTo("# Mine"));
+	}
+
+	@Test
+	public void GivenDirectoryWithOtherFiles_WhenWrite_ThenThrowAndWriteNothing() throws IOException {
+		// GIVEN
+		Files.writeString(new File(dir, "notes.txt").toPath(), "mine");
+
+		// WHEN
+		IOException exception = assertThrows(IOException.class, () -> DocxSamples.write("invoice", dir));
+
+		// THEN
+		assertThat(exception.getMessage(), containsString("is not empty"));
+		assertThat(dir.list(), equalTo(new String[] { "notes.txt" }));
+	}
+
+	@Test
+	public void GivenEmptyDirectory_WhenWrite_ThenWriteSample() throws IOException {
+		// WHEN
+		List<File> files = DocxSamples.write("invoice", dir);
+
+		// THEN
+		assertThat(names(files), equalTo(List.of("document.properties", "document.md")));
+		assertThat(new File(dir, "document.md").isFile(), equalTo(true));
 	}
 
 	@Test

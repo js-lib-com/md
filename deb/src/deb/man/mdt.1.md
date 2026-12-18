@@ -63,7 +63,7 @@ A command works on a document directory, by default the current directory. With 
 : docx command only: list built-in templates, with descriptions, and user defined templates from */etc/mdt/templates*, with their files, each with the variables it uses, then exit; no working directory is needed.
 
 **-S**, **--sample** *template*
-: docx command only: write the sample document of a built-in template, e.g. *invoice*, to the working directory, created if missing, then exit; existing files are never overwritten. Samples set every variable of their template and show the content it expects.
+: docx command only: write the sample document of a built-in template, e.g. *invoice*, to the working directory, created if missing, then exit; the directory must be empty, so that no existing file is overwritten. Samples set every variable of their template and show the content it expects.
 
 **-h**, **--help**
 : Show help; use **mdt** *command* **--help** for command help, including project properties.

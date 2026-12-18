@@ -80,8 +80,9 @@ Options:
                  needed
   -S, --sample <template>
                  Write the sample document of a built-in template, e.g.
-                 invoice, to working directory, created if missing, and
-                 exit; existing files are never overwritten
+                 invoice, to working directory, created if missing, and exit;
+                 the directory must be empty, so that no existing file is
+                 overwritten
   -l, --language <lang>[,<lang>...]
                  Only documents of these translation languages, e.g. ro;
                  default language document is excluded; languages must be

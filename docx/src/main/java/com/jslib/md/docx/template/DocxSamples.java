@@ -5,6 +5,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,19 +28,18 @@ public final class DocxSamples {
 	}
 
 	/**
-	 * Write the sample of a built-in template to a directory, created if missing, and return the written files. Existing
-	 * files are never overwritten: nothing is written if any sample file already exists.
+	 * Write the sample of a built-in template to a directory, created if missing, and return the written files. The
+	 * directory must be missing or empty, so that sample files are never mixed with, or overwrite, existing files.
 	 *
 	 * @throws IllegalArgumentException if template is not a built-in template.
-	 * @throws IOException if a sample file already exists in directory or writing fails.
+	 * @throws IOException if directory exists and is not empty, or writing fails.
 	 */
 	public static List<File> write(String template, File dir) throws IOException {
 		Map<String, byte[]> files = files(template);
-		for (String name : files.keySet()) {
-			File file = new File(dir, name);
-			if (file.exists()) {
-				throw new IOException("file '" + file + "' already exists; write the sample to a new directory");
-			}
+		String[] entries = dir.list();
+		if (entries != null && entries.length > 0) {
+			Path path = dir.getAbsoluteFile().toPath().normalize();
+			throw new IOException("directory '" + path + "' is not empty; write the sample to an empty or new directory");
 		}
 		Files.createDirectories(dir.toPath());
 		List<File> written = new ArrayList<>();
