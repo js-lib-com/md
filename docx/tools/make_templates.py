@@ -2,8 +2,8 @@
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
 release-notes, manual, specification, business-plan, charter, risk-register,
-lessons-learned, change-request, closure-report, schedule, stakeholder-register and
-communication-plan.
+lessons-learned, change-request, closure-report, schedule, stakeholder-register,
+communication-plan and agenda.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -1062,6 +1062,59 @@ def memo(out):
     write_docx(out / 'memo.docx', t, body, None, footer)
 
 
+def agenda(out):
+    """Meeting agenda: agenda label, document title as meeting name and subtitle; date and time block in accent color
+    beside details with location, join link, chair, attendees and papers due, each line hidden when its value is
+    missing. Agenda items table and preparation notes are document content, as top level headings that flow
+    continuously. Company, meeting and page X / Y in footer."""
+    accent, dark, muted, light = 'BE185D', '1F2937', '6B7280', 'FCF1F6'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # left and right borders in shading color pad the date block text inside the shading
+    block_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="4" w:space="8" w:color="{accent}"/>'
+                 f'<w:right w:val="single" w:sz="4" w:space="8" w:color="{accent}"/></w:pBdr>'
+                 f'<w:shd w:val="clear" w:color="auto" w:fill="{accent}"/><w:ind w:left="170" w:right="170"/>'
+                 '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>')
+    date_block = (para(run('Date and time', bold=True, caps=True, color='FFFFFF', size=16, spacing=20), 'NoSpacing',
+                       block_ppr.replace('w:after="0"', 'w:before="140" w:after="60"'))
+                  + para(run('{{document.date}}', bold=True, color='FFFFFF', size=32), 'NoSpacing', block_ppr)
+                  + para(run('{{meeting.time}}', color='FFFFFF', size=22), 'NoSpacing', block_ppr)
+                  # shaded spacing below, since space after a paragraph is not shaded
+                  + para('', 'NoSpacing',
+                         block_ppr.replace('w:line="240" w:lineRule="auto"', 'w:line="140" w:lineRule="exact"')))
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
+    details = (detail('Location: {{meeting.location}}', bold=True)
+               + detail('Join: {{meeting.join}}')
+               + detail('Chair: {{meeting.chair}}')
+               + detail('Attendees: {{meeting.attendees}}')
+               + detail('Papers due: {{meeting.papers}}'))
+    block_w = CONTENT_W * 30 // 100
+    gap_w = 280
+    body = (para(run('Meeting agenda', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+                 '<w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + layout_table('meeting details', [block_w, gap_w, CONTENT_W - block_w - gap_w],
+                           [date_block, para('', 'NoSpacing'), details])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'agenda.docx', t, body, None, footer)
+
+
 def minutes(out):
     """Meeting minutes: meeting minutes label, document title as meeting name and subtitle; details block with date and
     time, location, chair, minutes taker, attendees, absent and next meeting, each line hidden when its value is
@@ -1501,6 +1554,6 @@ if __name__ == '__main__':
                  statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report,
                  release_notes, manual, specification, business_plan, charter, risk_register,
                  lessons_learned, change_request, closure_report, schedule,
-                 stakeholder_register, communication_plan):
+                 stakeholder_register, communication_plan, agenda):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

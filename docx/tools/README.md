@@ -9,8 +9,8 @@ shell tools, can do the conversion without reading the generator source. Facts b
 `invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
 `payment-reminder`, `timesheet`, `contract`, `nda`, `minutes`, `proposal`, `status-report`, `release-notes`, `manual`,
 `specification`, `business-plan`, `charter`, `risk-register`, `lessons-learned`, `change-request`, `closure-report`,
-`schedule`, `stakeholder-register` and `communication-plan` templates from scratch and is a working reference for every
-rule below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with
+`schedule`, `stakeholder-register`, `communication-plan` and `agenda` templates from scratch and is a working reference
+for every rule below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with
 `document.properties` setting every variable of the template and `document.md` with the content it expects; a test
 generates every sample and fails on a missing sample or variable.
 
@@ -70,22 +70,22 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `reminder.overdue`, `reminder.deadline`, `timesheet.number`, `timesheet.period`, `timesheet.project`,
 `timesheet.reference`, `timesheet.consultant`, `timesheet.hours`, `timesheet.rate`, `timesheet.approver`,
 `meeting.time`, `meeting.location`, `meeting.chair`, `meeting.attendees`, `meeting.absent`, `meeting.next`,
-`proposal.number`, `proposal.valid`, `status.number`, `status.period`, `status.sponsor`, `status.overall`,
-`status.schedule`, `status.budget`, `status.scope`, `release.build`, `release.previous`, `release.support`, `spec.id`,
-`spec.status`, `spec.approver`, `spec.classification`, `plan.period`, `plan.funding`, `plan.revenue`, `plan.breakeven`,
-`plan.confidentiality`, `charter.sponsor`, `charter.manager`, `charter.start`, `charter.end`, `charter.budget`,
-`charter.status`, `risk.owner`, `risk.review`, `risk.total`, `risk.high`, `risk.medium`, `risk.low`, `lessons.period`,
-`lessons.facilitator`, `lessons.participants`, `lessons.schedule`, `lessons.budget`, `lessons.scope`, `lessons.quality`,
-`change.number`, `change.project`, `change.requester`, `change.priority`, `change.status`, `change.schedule`,
-`change.cost`, `change.scope`, `change.risk`, `closure.sponsor`, `closure.manager`, `closure.acceptance`,
-`closure.finish.planned`, `closure.finish.actual`, `closure.budget.planned`, `closure.budget.actual`,
-`closure.scope.planned`, `closure.scope.actual`, `schedule.manager`, `schedule.baseline`, `schedule.start`,
-`schedule.finish`, `schedule.progress`, `schedule.milestone`, `stakeholder.owner`, `stakeholder.review`,
-`stakeholder.manage`, `stakeholder.satisfy`, `stakeholder.inform`, `stakeholder.monitor`, `comms.owner`,
-`comms.approver`, `comms.distribution`, `comms.review`, `contract.number`, `contract.place`, `contract.party1`,
-`contract.party2`, `company.representative`, `company.role`, `recipient.registration`, `recipient.role`, `nda.purpose`,
-`nda.effective`, `nda.term`. Reuse them when they fit, so that existing `document.properties` files work with the new
-template.
+`meeting.join`, `meeting.papers`, `proposal.number`, `proposal.valid`, `status.number`, `status.period`,
+`status.sponsor`, `status.overall`, `status.schedule`, `status.budget`, `status.scope`, `release.build`,
+`release.previous`, `release.support`, `spec.id`, `spec.status`, `spec.approver`, `spec.classification`, `plan.period`,
+`plan.funding`, `plan.revenue`, `plan.breakeven`, `plan.confidentiality`, `charter.sponsor`, `charter.manager`,
+`charter.start`, `charter.end`, `charter.budget`, `charter.status`, `risk.owner`, `risk.review`, `risk.total`,
+`risk.high`, `risk.medium`, `risk.low`, `lessons.period`, `lessons.facilitator`, `lessons.participants`,
+`lessons.schedule`, `lessons.budget`, `lessons.scope`, `lessons.quality`, `change.number`, `change.project`,
+`change.requester`, `change.priority`, `change.status`, `change.schedule`, `change.cost`, `change.scope`, `change.risk`,
+`closure.sponsor`, `closure.manager`, `closure.acceptance`, `closure.finish.planned`, `closure.finish.actual`,
+`closure.budget.planned`, `closure.budget.actual`, `closure.scope.planned`, `closure.scope.actual`, `schedule.manager`,
+`schedule.baseline`, `schedule.start`, `schedule.finish`, `schedule.progress`, `schedule.milestone`,
+`stakeholder.owner`, `stakeholder.review`, `stakeholder.manage`, `stakeholder.satisfy`, `stakeholder.inform`,
+`stakeholder.monitor`, `comms.owner`, `comms.approver`, `comms.distribution`, `comms.review`, `contract.number`,
+`contract.place`, `contract.party1`, `contract.party2`, `company.representative`, `company.role`,
+`recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when they fit, so
+that existing `document.properties` files work with the new template.
 
 ### Missing values hide their text element
 
@@ -159,8 +159,8 @@ Notes:
   first one gets a direct `<w:pageBreakBefore w:val="0"/>` override, so it stays on the page of preceding template
   content. Without the property top level headings follow each other, as in the built-in `proposal`, `status-report`,
   `charter`, `schedule`, `risk-register`, `stakeholder-register`, `communication-plan`, `change-request`,
-  `lessons-learned`, `closure-report`, `release-notes`, `minimal`, `academic`, `memo`, `minutes`, `contract` and `nda`
-  templates. Keep the property of the source document unless asked otherwise.
+  `lessons-learned`, `closure-report`, `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract`
+  and `nda` templates. Keep the property of the source document unless asked otherwise.
 - Generated tables use `tblLook` `04A0`: the table style `firstRow` and `firstCol` conditional formats apply, banded
   rows too; there is no last row or last column formatting.
 - Table columns width is computed from text length and the font size of the default paragraph style, or document
