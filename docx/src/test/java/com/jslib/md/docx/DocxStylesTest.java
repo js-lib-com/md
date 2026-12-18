@@ -135,4 +135,48 @@ public class DocxStylesTest {
 		}
 		return buffer.toByteArray();
 	}
+
+	@Test
+	public void GivenHeading1PageBreakBefore_WhenInstall_ThenHeadingPageBreak() throws IOException {
+		// direct property
+		assertThat(headingPageBreak("<w:style w:type=\"paragraph\" w:styleId=\"Titlu1\"><w:name w:val=\"heading 1\"/>"
+				+ "<w:pPr><w:pageBreakBefore/></w:pPr></w:style>"), equalTo(true));
+		// inherited from base style
+		assertThat(headingPageBreak("<w:style w:type=\"paragraph\" w:styleId=\"Chapter\"><w:name w:val=\"Chapter\"/>"
+				+ "<w:pPr><w:pageBreakBefore w:val=\"true\"/></w:pPr></w:style>"
+				+ "<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/><w:basedOn w:val=\"Chapter\"/></w:style>"), equalTo(true));
+		// disabled, overriding base style
+		assertThat(headingPageBreak("<w:style w:type=\"paragraph\" w:styleId=\"Chapter\"><w:name w:val=\"Chapter\"/>"
+				+ "<w:pPr><w:pageBreakBefore/></w:pPr></w:style>"
+				+ "<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/><w:basedOn w:val=\"Chapter\"/>"
+				+ "<w:pPr><w:pageBreakBefore w:val=\"0\"/></w:pPr></w:style>"), equalTo(false));
+		// template heading 1 without property
+		assertThat(headingPageBreak("<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/></w:style>"), equalTo(false));
+		// heading 1 missing from template is added from resources, with page break
+		assertThat(headingPageBreak(""), equalTo(true));
+	}
+
+	private static boolean headingPageBreak(String styles) throws IOException {
+		String xml = "<w:styles " + W + "><w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/></w:style>"
+				+ styles + "</w:styles>";
+		return DocxStyles.install(new DocxDocument(new ByteArrayInputStream(packageWithoutNumbering(xml)))).headingPageBreak();
+	}
+
+	@Test
+	public void GivenHeading1WithoutPageBreak_WhenGenerate_ThenTopHeadingsFollowEachOther() throws IOException {
+		// GIVEN
+		String styles = "<w:styles " + W + "><w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/></w:style>"
+				+ "<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/></w:style></w:styles>";
+		DocxDocument document = new DocxDocument(new ByteArrayInputStream(packageWithoutNumbering(styles)));
+
+		// WHEN
+		TestDocuments.parse("# One\n\nText.\n\n# Two\n\nText.").accept(new DocxVisitor(document, ProjectProperties.empty()));
+
+		// THEN
+		List<XWPFParagraph> paragraphs = TestDocuments.reload(document).getParagraphs();
+		assertThat(paragraphs.stream().map(XWPFParagraph::getText).collect(Collectors.toList()), contains("One", "Text.", "Two", "Text."));
+		for (XWPFParagraph paragraph : paragraphs) {
+			assertThat(paragraph.isPageBreak(), equalTo(false));
+		}
+	}
 }

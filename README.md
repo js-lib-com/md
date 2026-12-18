@@ -119,24 +119,25 @@ Set `docx.template` in `conf/defaults.properties` to change the template for all
 
 Built-in templates, all A4 except `hello-world`, which is US Letter:
 
-| Template           | Look                                                                                            | Revisions table |
-|--------------------|-------------------------------------------------------------------------------------------------|-----------------|
-| `default`          | Cover page with title block, revisions table and table of contents; company header, page footer | yes             |
-| `report`           | Teal business report: cover page, revisions, table of contents; running header, page X of Y     | yes             |
-| `minimal`          | No cover: compact title, subtitle and author, date, version line; centered page number          | no              |
-| `academic`         | Serif, justified paper: centered title, author, company, date and abstract; small caps headings | no              |
-| `letter`           | Business letter: letterhead, recipient address, place and date, subject; continuation header    | no              |
-| `invoice`          | Invoice: seller, number, dates and reference; bill to and payment details; items as Markdown    | no              |
-| `proforma-invoice` | Proforma invoice: invoice with validity date and not a tax invoice notice                       | no              |
-| `memo`             | Memorandum header with from, date and subject lines; company and page X / Y footer              | no              |
-| `quotation`        | Price quotation: seller, number, validity; prepared for and by, delivery and payment terms      | no              |
-| `purchase-order`   | Purchase order: buyer, number, delivery date; supplier and ship to address, payment terms       | no              |
-| `delivery-note`    | Delivery note: shipper, number, customer order; deliver to address and shipment details         | no              |
-| `credit-note`      | Credit note: seller, number, original invoice; credit to customer and refund details            | no              |
-| `receipt`          | Payment receipt: seller, number, paid invoice; received from payer and payment details          | no              |
-| `statement`        | Statement of account: period, customer account; statement for and balance summary               | no              |
-| `payment-reminder` | Payment reminder: overdue invoice and due date; customer, amount due and pay by date            | no              |
-| `hello-world`      | Title banner with subtitle, author, date and version line                                       | no              |
+| Template           | Look                                                                                                  | Revisions table |
+|--------------------|-------------------------------------------------------------------------------------------------------|-----------------|
+| `default`          | Cover page with title block, revisions table and table of contents; company header, page footer       | yes             |
+| `report`           | Teal business report: cover page, revisions, table of contents; running header, page X of Y           | yes             |
+| `minimal`          | No cover: compact title, subtitle and author, date, version line; centered page number                | no              |
+| `academic`         | Serif, justified paper: centered title, author, company, date and abstract; small caps headings       | no              |
+| `letter`           | Business letter: letterhead, recipient address, place and date, subject; continuation header          | no              |
+| `invoice`          | Invoice: seller, number, dates and reference; bill to and payment details; items as Markdown          | no              |
+| `proforma-invoice` | Proforma invoice: invoice with validity date and not a tax invoice notice                             | no              |
+| `memo`             | Memorandum header with from, date and subject lines; company and page X / Y footer                    | no              |
+| `quotation`        | Price quotation: seller, number, validity; prepared for and by, delivery and payment terms            | no              |
+| `purchase-order`   | Purchase order: buyer, number, delivery date; supplier and ship to address, payment terms             | no              |
+| `delivery-note`    | Delivery note: shipper, number, customer order; deliver to address and shipment details               | no              |
+| `credit-note`      | Credit note: seller, number, original invoice; credit to customer and refund details                  | no              |
+| `receipt`          | Payment receipt: seller, number, paid invoice; received from payer and payment details                | no              |
+| `statement`        | Statement of account: period, customer account; statement for and balance summary                     | no              |
+| `payment-reminder` | Payment reminder: overdue invoice and due date; customer, amount due and pay by date                  | no              |
+| `hello-world`      | Title banner with subtitle, author, date and version line                                             | no              |
+| `contract`         | Contract: parties with representatives, clauses numbered by headings, no page breaks; initials footer | no              |
 
 Tables of contents are filled when Word updates fields, e.g. by `update-fields.ps1`.
 
@@ -192,8 +193,18 @@ in bold, `reminder.overdue`, e.g. `10 days`, and `reminder.deadline` (pay by dat
 subject line, under a fixed "If you have already paid, please disregard this reminder." notice. The overdue invoices
 table and the reminder text belong in `document.md`.
 
+`contract` has its own layout: centered title, `document.subtitle`, and a line with `contract.number`, `contract.place`
+and `document.date`, then the parties, one under the other. The first party is the company, with `company.address`,
+`company.registration`, `company.vat`, `company.representative` and `company.role`; the second one is the customer,
+with `recipient.company`, `recipient.address`, `recipient.city`, `recipient.registration`, `recipient.vat`,
+`recipient.name`, as representative, and `recipient.role`. `contract.party1` and `contract.party2` are the names the
+parties are referred to by, e.g. `Provider` and `Client`. Clauses are `#` headings in `document.md`, numbered 1, 1.1
+and so on, that follow each other without page breaks. Every page has an initials line in its footer; pages after the
+first have the title, number and page X of Y in their header. Signatures belong at the end of `document.md`, since
+nothing can follow generated content, e.g. as a two column table with the party names, signature and date lines.
+
 `report`, `minimal`, `academic`, `memo`, `letter`, `invoice`, `quotation`, `purchase-order`, `delivery-note`,
-`credit-note`, `proforma-invoice`, `receipt`, `statement` and `payment-reminder` are generated by
+`credit-note`, `proforma-invoice`, `receipt`, `statement`, `payment-reminder` and `contract` are generated by
 `docx/tools/make_templates.py`; edit the script and run it, with no arguments, to change them, instead of editing them
 in Word. `default` and `hello-world` are edited in Word.
 
@@ -211,10 +222,11 @@ checking; such variables are merged back, with the formatting of their first cha
 paragraph. A malformed variable is logged as a warning.
 
 Generated content uses template styles, found by style ID or by built-in style name, so templates saved by localized
-Word, with style IDs like `Titlu1`, keep their look: `heading 1` to `heading 6`, `List Paragraph`, `No Spacing`,
-`Quote` and its linked character style, `Intense Quote`, `Hyperlink` and `Light Shading Accent 1` table style. Styles
-missing from template are added with built-in definitions. A template without lists, thus without numbering part, is
-accepted too.
+Word, with style IDs like `Titlu1`, keep their look: `heading 1` to `heading 6`, `List Paragraph`, `No Spacing`, `Quote`
+and its linked character style, `Intense Quote`, `Hyperlink` and `Light Shading Accent 1` table style. Styles missing
+from template are added with built-in definitions. Top level headings, except the first one, start on a new page only if
+the template `heading 1` style has the Word *Page break before* option, from Paragraph, Line and Page Breaks; all
+built-in templates but `contract` have it. A template without lists, thus without numbering part, is accepted too.
 
 `revisions.md` rows are added to the template table whose Alt Text title, from Word Table Properties, is `revisions`.
 Templates without table titles, e.g. derived from the built-in one before it had the title, use their second table. A

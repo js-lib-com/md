@@ -148,15 +148,18 @@ public class DocxVisitor extends CustomVisitor {
 	// --------------------------------------------------------------------------------------------
 	// blocks
 
-	/** Headings are numbered; every top level heading, except the first one, starts on a new page. */
+	/**
+	 * Headings are numbered. If template heading 1 style has <i>Page break before</i> option, every top level heading,
+	 * except the first one, starts on a new page; the first one keeps the page of preceding template content.
+	 */
 	@Override
 	public void visit(Heading heading) {
 		startInlineContent();
-		if (heading.getLevel() == 1 && topHeadingsCount++ > 0) {
-			Wml.addBreak(Wml.add(createParagraph(), "r"), "page");
-		}
 		currentParagraph = createParagraph();
 		Wml.setParagraphStyle(currentParagraph, styles.heading(heading.getLevel()));
+		if (heading.getLevel() == 1 && topHeadingsCount++ == 0 && styles.headingPageBreak()) {
+			Wml.property(Wml.pPr(currentParagraph), "pageBreakBefore", 0);
+		}
 		Wml.setNumbering(currentParagraph, heading.getLevel() - 1, numbering.getHeadingsNumId());
 		visitChildren(heading);
 	}

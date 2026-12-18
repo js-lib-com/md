@@ -351,4 +351,21 @@ public class DocxVisitorBlockTest {
 		XWPFNum num = document.getNumbering().getNum(paragraph.getNumID());
 		return num.getCTNum().getLvlOverrideArray(0).getStartOverride().getVal();
 	}
+
+	@Test
+	public void GivenTemplateHeading1PageBreakBefore_WhenVisitTopHeadings_ThenOnlyFirstHeadingOverridesPageBreak() throws IOException {
+		// GIVEN
+		String markdown = "# One\n\nText.\n\n# Two\n\nText.\n\n# Three";
+
+		// WHEN
+		List<XWPFParagraph> paragraphs = generate(markdown);
+
+		// THEN
+		// no page break paragraphs; heading 1 style breaks page, except for first heading which keeps template page
+		assertThat(texts(paragraphs), contains("One", "Text.", "Two", "Text.", "Three"));
+		assertThat(paragraphs.get(0).getCTP().xmlText(), containsString("pageBreakBefore w:val=\"0\""));
+		assertThat(paragraphs.get(2).getCTP().getPPr().isSetPageBreakBefore(), equalTo(false));
+		assertThat(paragraphs.get(4).getCTP().getPPr().isSetPageBreakBefore(), equalTo(false));
+		assertThat(document.getStyles().getStyle(paragraphs.get(2).getStyle()).getCTStyle().getPPr().isSetPageBreakBefore(), equalTo(true));
+	}
 }

@@ -6,8 +6,8 @@ shell tools, can do the conversion without reading the generator source. Facts b
 `docx/src/main/java/com/jslib/md/docx`; class names are given where a detail matters.
 
 `make_templates.py` in this directory generates the built-in `report`, `minimal`, `academic`, `memo`, `letter`,
-`invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement` and
-`payment-reminder` templates from scratch and is a working reference for every rule below.
+`invoice`, `quotation`, `purchase-order`, `delivery-note`, `credit-note`, `proforma-invoice`, `receipt`, `statement`,
+`payment-reminder` and `contract` templates from scratch and is a working reference for every rule below.
 
 ## How the generator uses a template
 
@@ -61,8 +61,9 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `receipt.number`, `receipt.invoice`, `receipt.reference`, `receipt.amount`, `receipt.method`, `receipt.transaction`,
 `receipt.paid`, `statement.number`, `statement.period`, `statement.account`, `statement.opening`, `statement.invoiced`,
 `statement.paid`, `statement.balance`, `reminder.number`, `reminder.invoice`, `reminder.due`, `reminder.amount`,
-`reminder.overdue`, `reminder.deadline`. Reuse them when they fit, so that existing `document.properties` files work
-with the new template.
+`reminder.overdue`, `reminder.deadline`, `contract.number`, `contract.place`, `contract.party1`, `contract.party2`,
+`company.representative`, `company.role`, `recipient.registration`, `recipient.role`. Reuse them when they fit, so that
+existing `document.properties` files work with the new template.
 
 ### Missing values hide their text element
 
@@ -131,6 +132,11 @@ Notes:
 - **Restyling these styles is how a template changes the look of generated content**: fonts, colors and spacing of
   headings, the table style borders and shading, and so on. The template table style name must stay
   `Light Shading Accent 1` even if it looks nothing like it.
+- **Page breaks between chapters come from `heading 1` style**: if it has `<w:pageBreakBefore/>` (Word *Page break
+  before*, Paragraph, Line and Page Breaks), every top level heading except the first one starts on a new page; the
+  first one gets a direct `<w:pageBreakBefore w:val="0"/>` override, so it stays on the page of preceding template
+  content. Without the property top level headings follow each other, as for contract clauses. Keep the property of the
+  source document unless asked otherwise.
 - Generated tables use `tblLook` `04A0`: the table style `firstRow` and `firstCol` conditional formats apply, banded
   rows too; there is no last row or last column formatting.
 - Table columns width is computed from text length and the font size of the default paragraph style, or document

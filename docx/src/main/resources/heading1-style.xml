@@ -9,6 +9,7 @@
 	<w:pPr>
 		<w:keepNext />
 		<w:keepLines />
+		<w:pageBreakBefore />
 		<w:spacing w:before="480" w:after="240" />
 		<w:outlineLvl w:val="0" />
 	</w:pPr>

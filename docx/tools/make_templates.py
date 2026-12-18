@@ -1,6 +1,6 @@
 """Generate built-in DOCX templates for mdt docx: report, minimal, academic, memo, letter,
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
-statement and payment-reminder.
+statement, payment-reminder and contract.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -156,7 +156,9 @@ def styles_xml(t):
                             + ('<w:i/><w:iCs/>' if level in t.get('heading_italic', ()) else '')
                             + ('<w:smallCaps/>' if level in t.get('heading_smallcaps', ()) else '')
                             + f'<w:color w:val="{color}"/><w:sz w:val="{hs}"/><w:szCs w:val="{hs}"/>')
-        ppr = (f'<w:keepNext/><w:keepLines/>{border}<w:spacing w:before="{before}" w:after="{after}"/>'
+        # generator starts top level headings, except the first one, on a new page if heading 1 style says so
+        page_break = '<w:pageBreakBefore/>' if level == 1 and t.get('heading_page_break', True) else ''
+        ppr = (f'<w:keepNext/><w:keepLines/>{page_break}{border}<w:spacing w:before="{before}" w:after="{after}"/>'
                f'<w:jc w:val="left"/><w:outlineLvl w:val="{level - 1}"/>')
         headings += pstyle(f'Heading{level}', f'heading {level}', ppr, rp, extra='<w:uiPriority w:val="9"/>')
 
@@ -656,12 +658,68 @@ def payment_reminder(out):
                notice='If you have already paid, please disregard this reminder.', heading_size=34)
 
 
+def contract(out):
+    """Contract: centered title, contract number, place and date; parties stacked, each with registered office,
+    registration, VAT, representative and optional role name, e.g. Provider; clauses are document content, numbered by
+    heading numbering. Header with title, number and page from second page; initials line in every page footer.
+    Signatures follow the clauses, so they are document content too, e.g. a two column table."""
+    accent, dark, muted, light = '1F2937', '111827', '6B7280', 'F3F4F6'
+    t = dict(body_font='Georgia', heading_font='Georgia', body_size=21, text=dark, accent=accent, muted=muted, light=light,
+             link='1F2937', justify=True, line=276, after=120, heading_page_break=False,
+             heading_sizes=[24, 22, 21, 21, 21, 21], heading_colors=[dark] * 6,
+             heading_bold=[True, True, True, False, False, False], heading_italic=(4, 5, 6), heading_smallcaps=(1,),
+             heading_spacing=[(320, 120), (200, 80), (160, 60), (120, 40), (120, 40), (120, 40)],
+             table_border=dark, table_bands=False,
+             title_ppr='<w:spacing w:before="240" w:after="120" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/>',
+             title_rpr='<w:b/><w:bCs/><w:caps/><w:spacing w:val="40"/><w:sz w:val="36"/><w:szCs w:val="36"/>',
+             subtitle_ppr='<w:spacing w:after="120"/><w:jc w:val="center"/>',
+             subtitle_rpr=f'<w:i/><w:iCs/><w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr='<w:b/><w:bCs/><w:smallCaps/><w:sz w:val="24"/><w:szCs w:val="24"/>')
+    center = '<w:jc w:val="center"/>'
+    party_ppr = '<w:ind w:left="567"/><w:spacing w:after="20"/><w:jc w:val="left"/>'
+    line = lambda content: para(content, 'NoSpacing', party_ppr)
+    connector = lambda text: para(run(text, italic=True, color=muted), 'NoSpacing',
+                                  '<w:spacing w:before="200" w:after="120"/><w:jc w:val="left"/>')
+
+    def party(name, address, city, registration, vat, representative, role, label):
+        # every optional value with its label in its own text element, so that a missing value hides its label
+        return (line(run(name, bold=True))
+                + line(run(address) + run(city))
+                + line(run(registration, color=muted) + run(vat, color=muted))
+                + line(run(representative) + run(role))
+                + line(run(label, italic=True)))
+
+    body = (para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + para(run('No. {{contract.number}}', color=muted) + run(' · {{contract.place}}', color=muted)
+                   + run(' · {{document.date}}', color=muted), 'NoSpacing',
+                   center + '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="12" w:color="9CA3AF"/></w:pBdr>'
+                   '<w:spacing w:after="360"/>')
+            + connector('This agreement is made between:')
+            + party('{{company.name}}', 'Registered office {{company.address}}', '',
+                    'Registration no. {{company.registration}}', ' · VAT {{company.vat}}',
+                    'Represented by {{company.representative}}', ', {{company.role}}',
+                    'hereinafter the “{{contract.party1}}”')
+            + connector('and')
+            + party('{{recipient.company}}', 'Registered office {{recipient.address}}', ', {{recipient.city}}',
+                    'Registration no. {{recipient.registration}}', ' · VAT {{recipient.vat}}',
+                    'Represented by {{recipient.name}}', ', {{recipient.role}}',
+                    'hereinafter the “{{contract.party2}}”')
+            + connector('The parties agree as follows:')
+            + spacer(120))
+    header = para(run('{{document.title}}') + run(' · No. {{contract.number}}') + tab() + tab() + run('Page ') + field('PAGE')
+                  + run(' of ') + field('NUMPAGES'), 'Header',
+                  '<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="6" w:color="D1D5DB"/></w:pBdr>')
+    initials = para(run('Initials') + run('  ________    ________') + tab() + tab() + run('{{company.name}}'), 'Footer')
+    write_docx(out / 'contract.docx', t, body, header, initials, title_page=True, first_footer=initials)
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
     out.mkdir(parents=True, exist_ok=True)
     for make in (report, minimal, academic, memo, letter, invoice, quotation, purchase_order,
                  delivery_note, credit_note, proforma_invoice, receipt,
-                 statement, payment_reminder):
+                 statement, payment_reminder, contract):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

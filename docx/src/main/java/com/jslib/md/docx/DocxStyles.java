@@ -3,9 +3,11 @@ package com.jslib.md.docx;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -87,7 +89,27 @@ public final class DocxStyles {
 			}
 			ids.put(definition.id, id);
 		}
-		return new DocxStyles(ids);
+		return new DocxStyles(ids, pageBreakBefore(stylesById, ids.get("Heading1")));
+	}
+
+	/**
+	 * Paragraph style, or a style it is based on, has page break before property, e.g. <code>&lt;w:pageBreakBefore/&gt;</code>;
+	 * property value <code>0</code>, <code>false</code> or <code>off</code> disables page break inherited from base
+	 * style.
+	 */
+	private static boolean pageBreakBefore(Map<String, Element> stylesById, String id) {
+		Set<String> visited = new HashSet<>();
+		for (Element style = stylesById.get(id); style != null && visited.add(Wml.attr(style, "styleId"));) {
+			Element pPr = Wml.child(style, "pPr");
+			Element pageBreakBefore = pPr != null ? Wml.child(pPr, "pageBreakBefore") : null;
+			if (pageBreakBefore != null) {
+				String value = Wml.attr(pageBreakBefore, "val");
+				return value == null || value.isEmpty() || !Set.of("0", "false", "off").contains(value);
+			}
+			Element basedOn = Wml.child(style, "basedOn");
+			style = basedOn != null ? stylesById.get(Wml.attr(basedOn, "val")) : null;
+		}
+		return false;
 	}
 
 	/** Template style ID for style definition or null if template does not define the style. */
@@ -147,8 +169,17 @@ public final class DocxStyles {
 	/** Document style IDs by canonical style ID. */
 	private final Map<String, String> ids;
 
-	private DocxStyles(Map<String, String> ids) {
+	/** Top level heading style has page break before property, so every top level heading starts on a new page. */
+	private final boolean headingPageBreak;
+
+	private DocxStyles(Map<String, String> ids, boolean headingPageBreak) {
 		this.ids = ids;
+		this.headingPageBreak = headingPageBreak;
+	}
+
+	/** Top level heading style starts a new page, from template heading 1 style <i>Page break before</i> option. */
+	public boolean headingPageBreak() {
+		return headingPageBreak;
 	}
 
 	/** Document style ID for canonical style ID, e.g. <code>Titlu1</code> for <code>Heading1</code>. */
