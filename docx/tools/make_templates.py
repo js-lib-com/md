@@ -2,7 +2,7 @@
 invoice, quotation, purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
 statement, payment-reminder, timesheet, contract, nda, minutes, proposal, status-report,
 release-notes, manual, specification, business-plan, charter, risk-register,
-lessons-learned, change-request, closure-report and schedule.
+lessons-learned, change-request, closure-report, schedule and stakeholder-register.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -557,12 +557,11 @@ def charter(out):
     write_docx(out / 'charter.docx', t, body, None, footer)
 
 
-def risk_register(out):
-    """Risk register on landscape pages: risk register label, title and subtitle; details with owner, version, date and
-    next review, each line hidden when its value is missing, beside summary tiles for total, high, medium and low
-    risks. Register table, scoring and closed risks are document content, as top level headings that flow
-    continuously. Company, title and page X / Y footer."""
-    accent, dark, muted, light = '334155', '1E293B', '64748B', 'F1F5F9'
+def register(out, file_name, label, caption, accent, light, details, tiles):
+    """Register on landscape pages, e.g. risks or stakeholders: label, title and subtitle; details lines, each hidden
+    when its value is missing, beside four summary tiles, each a (label, value, bar color) tuple. Register tables are
+    document content, as top level headings that flow continuously. Company, title and page X / Y footer."""
+    dark, muted = '1E293B', '64748B'
     t = dict(body_font='Calibri', heading_font='Calibri', body_size=20, text=dark, accent=accent, muted=muted, light=light,
              landscape=True, heading_page_break=False,
              heading_sizes=[26, 22, 20, 20, 20, 20], heading_colors=[accent, dark, dark, dark, muted, muted],
@@ -578,7 +577,6 @@ def risk_register(out):
     # so that a line left empty collapses
     detail_ppr = ('<w:spacing w:after="0" w:line="264" w:lineRule="auto"/>'
                   '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
-    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
 
     def tile(label, value, color):
         # left border in shading color pads tile text inside the shading
@@ -591,21 +589,41 @@ def risk_register(out):
 
     details_w = LANDSCAPE_W * 40 // 100
     tile_w = (LANDSCAPE_W - details_w) // 4
-    details = (detail('Owner: {{risk.owner}}', bold=True)
-               + detail('Version: {{document.version}}')
-               + detail('Date: {{document.date}}')
-               + detail('Next review: {{risk.review}}'))
-    body = (para(run('Risk register', bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
+    body = (para(run(label, bold=True, caps=True, color=accent, size=20, spacing=30), 'NoSpacing',
                  '<w:spacing w:after="60"/>')
             + para(run('{{document.title}}'), 'Title')
             + para(run('{{document.subtitle}}'), 'Subtitle')
-            + layout_table('risk summary', [details_w, tile_w, tile_w, tile_w, LANDSCAPE_W - details_w - 3 * tile_w],
-                           [details, tile('Total', '{{risk.total}}', accent), tile('High', '{{risk.high}}', 'DC2626'),
-                            tile('Medium', '{{risk.medium}}', 'F59E0B'), tile('Low', '{{risk.low}}', '16A34A')])
+            + layout_table(caption, [details_w, tile_w, tile_w, tile_w, LANDSCAPE_W - details_w - 3 * tile_w],
+                           [''.join(para(run(text, **props), 'NoSpacing', detail_ppr) for text, props in details)]
+                           + [tile(*spec) for spec in tiles])
             + spacer(120))
     footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
                   + field('NUMPAGES'), 'Footer')
-    write_docx(out / 'risk-register.docx', t, body, None, footer)
+    write_docx(out / file_name, t, body, None, footer)
+
+
+def risk_register(out):
+    """Risk register on landscape pages: details with owner, version, date and next review beside summary tiles for
+    total, high, medium and low risks. Register table, scoring and closed risks are document content."""
+    accent = '334155'
+    register(out, 'risk-register.docx', 'Risk register', 'risk summary', accent, 'F1F5F9',
+             [('Owner: {{risk.owner}}', dict(bold=True)), ('Version: {{document.version}}', {}),
+              ('Date: {{document.date}}', {}), ('Next review: {{risk.review}}', {})],
+             [('Total', '{{risk.total}}', accent), ('High', '{{risk.high}}', 'DC2626'),
+              ('Medium', '{{risk.medium}}', 'F59E0B'), ('Low', '{{risk.low}}', '16A34A')])
+
+
+def stakeholder_register(out):
+    """Stakeholder register on landscape pages: details with owner, version, date and next review beside power and
+    interest grid tiles, counting stakeholders to manage closely, keep satisfied, keep informed and monitor. Register
+    table and engagement plan are document content."""
+    register(out, 'stakeholder-register.docx', 'Stakeholder register', 'stakeholder summary', '4D7C0F', 'F3F7EC',
+             [('Owner: {{stakeholder.owner}}', dict(bold=True)), ('Version: {{document.version}}', {}),
+              ('Date: {{document.date}}', {}), ('Next review: {{stakeholder.review}}', {})],
+             [('Manage closely', '{{stakeholder.manage}}', 'DC2626'),
+              ('Keep satisfied', '{{stakeholder.satisfy}}', 'F59E0B'),
+              ('Keep informed', '{{stakeholder.inform}}', '2563EB'),
+              ('Monitor', '{{stakeholder.monitor}}', '94A3B8')])
 
 
 def lessons_learned(out):
@@ -1446,6 +1464,7 @@ if __name__ == '__main__':
                  delivery_note, credit_note, proforma_invoice, receipt,
                  statement, payment_reminder, timesheet, contract, nda, minutes, proposal, status_report,
                  release_notes, manual, specification, business_plan, charter, risk_register,
-                 lessons_learned, change_request, closure_report, schedule):
+                 lessons_learned, change_request, closure_report, schedule,
+                 stakeholder_register):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
