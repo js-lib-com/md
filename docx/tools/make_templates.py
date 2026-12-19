@@ -11,7 +11,7 @@ escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-asse
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
 phase-gate, expense-report, incident-report, sla, policy,
-job-description, press-release, cv, sop, newsletter, certificate and wbs.
+job-description, press-release, cv, sop, newsletter, certificate, wbs and project-plan.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3435,6 +3435,48 @@ def wbs(out):
               ('Budget', '{{wbs.budget}}', '16A34A'), ('Deliverables', '{{wbs.deliverables}}', 'F59E0B')])
 
 
+def project_plan(out):
+    """Project management plan: first page with company, project management plan label, title and subtitle, a plan
+    facts table with sponsor, manager, version, status, start, finish, budget and approver, and table of contents.
+    Plan chapters are document content, from the second page, as numbered top level headings that flow continuously.
+    Header with title and plan label, and version, status and page X of Y footer, from the second page."""
+    accent, dark, muted, light, rule = '1E3A5F', '1E293B', '64748B', 'EDF2F7', 'C5D3E3'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[30, 25, 23, 22, 22, 22], heading_colors=[accent, accent, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5,),
+             heading_spacing=[(400, 160), (280, 100), (240, 80), (200, 60), (160, 40), (160, 40)],
+             h1_rule=rule, table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="120" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:kern w:val="28"/><w:sz w:val="52"/><w:szCs w:val="52"/>',
+             subtitle_ppr='<w:spacing w:after="480"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="28"/><w:szCs w:val="28"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="28"/><w:szCs w:val="28"/>')
+    label_w = CONTENT_W * 18 // 100
+    value_w = CONTENT_W // 2 - label_w
+    facts = facts_table('plan facts', [label_w, value_w, label_w, CONTENT_W - 2 * label_w - value_w], [
+        [('Sponsor', '{{pmp.sponsor}}', dict(bold=True)), ('Manager', '{{pmp.manager}}', dict(bold=True))],
+        [('Version', '{{document.version}}', {}), ('Status', '{{pmp.status}}', dict(bold=True, color=accent))],
+        [('Start', '{{pmp.start}}', {}), ('Finish', '{{pmp.finish}}', {})],
+        [('Budget', '{{pmp.budget}}', {}), ('Approved by', '{{pmp.approver}}', {})]], light, rule, muted)
+    body = (para(run('{{company.name}}', caps=True, bold=True, spacing=20, color=muted), 'NoSpacing')
+            + spacer(1440)
+            + para(run('Project management plan', bold=True, caps=True, color=accent, size=22, spacing=40), 'NoSpacing',
+                   '<w:spacing w:after="120"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + facts
+            + spacer(600)
+            + toc('FrontMatterHeading')
+            + page_break())
+    header = para(run('{{document.title}}', bold=True, color=accent) + tab() + tab()
+                  + run('Project management plan', caps=True, bold=True, spacing=10, color=muted, size=16), 'Header',
+                  f'<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="6" w:color="{rule}"/></w:pBdr>')
+    footer = para(run('Version {{document.version}}') + run('  ·  {{pmp.status}}') + tab() + tab()
+                  + run('Page ') + field('PAGE', bold=True, color=accent) + run(' of ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'project-plan.docx', t, body, header, footer, title_page=True)
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3459,6 +3501,6 @@ if __name__ == '__main__':
                  dependency_summary, benefits_summary, action_summary, risk_summary,
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
                  sla, policy, job_description, press_release,
-                 cv, sop, newsletter, certificate, wbs):
+                 cv, sop, newsletter, certificate, wbs, project_plan):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
