@@ -11,7 +11,7 @@ escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-asse
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
 phase-gate, expense-report, incident-report, sla, policy,
-job-description, press-release, cv, sop, newsletter, certificate, wbs, project-plan and meeting-notes.
+job-description, press-release, cv, sop, newsletter, certificate, wbs, project-plan, meeting-notes and status-update.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3532,6 +3532,19 @@ def meeting_notes(out):
           [('{{document.title}}', dict(bold=True)), (' · {{document.date}}', {})])
 
 
+def status_update(out):
+    """Status update, a short weekly update of a team or a person, lighter than a status report: status update label
+    with period on the right, title as team or work stream and subtitle; from, to and overall status lines, each hidden
+    when its value is missing; in short box. Unnumbered done, next, blockers and help needed are document content.
+    Company, title, period and page X / Y footer."""
+    accent = '6D28D9'
+    notes(out, 'status-update.docx', 'Status update', '{{update.period}}', accent, 'F3EFFC',
+          [('From: {{document.author}}', {}), ('To: {{update.audience}}', {}),
+           ('Overall: {{update.status}}', dict(bold=True, color=accent))],
+          ('In short', '{{update.summary}}'),
+          [('{{company.name}}', dict(bold=True)), (' · {{document.title}}', {}), (' · {{update.period}}', {})])
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3557,6 +3570,6 @@ if __name__ == '__main__':
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
                  sla, policy, job_description, press_release,
                  cv, sop, newsletter, certificate, wbs, project_plan,
-                 meeting_notes):
+                 meeting_notes, status_update):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

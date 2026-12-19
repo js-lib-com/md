@@ -135,6 +135,7 @@ Built-in templates, all A4 except `hello-world`, which is US Letter:
 | `proposal`             | Project proposal: cover with prepared for and by, number and validity; running header, page X of Y          | no              |
 | `statement-of-work`    | Statement of work: client and supplier facts table and start, end, price and pricing tiles                  | no              |
 | `status-report`        | Project status report: details block and overall, schedule, budget and scope status tiles                   | no              |
+| `status-update`        | Weekly team status update: period, from, to, overall status and in short box; unnumbered headings           | no              |
 | `executive-status`     | Executive status report: period, overall status and trend, summary box and key figure tiles                 | no              |
 | `dashboard`            | Status dashboard on landscape pages: dark header band, status tiles and figure tiles                        | no              |
 | `charter`              | Project charter: title block and project facts table with sponsor, manager, dates and budget                | no              |
@@ -341,6 +342,13 @@ acceptance and signatures are `#` headings in `document.md`, numbered and withou
 `status.sponsor`, each line left out, label included, when its value is not set. Status at a glance tiles show
 `status.overall`, `status.schedule`, `status.budget` and `status.scope`, e.g. `On track` or `At risk`. Highlights,
 milestones and risks tables and next steps are `#` headings in `document.md`, numbered and without page breaks.
+
+`status-update`, a short weekly update of a team or a person, is lighter than `status-report`: a status update label
+with `update.period` on the right, `document.title` as team or work stream and `document.subtitle`, then
+`document.author` as sender, `update.audience` and `update.status`, in bold accent color, each line left out, label
+included, when its value is not set, and an in short box with `update.summary`. Its heading styles are unnumbered, so
+done, next, blockers and help needed are `#` headings without numbers. The footer shows `company.name`,
+`document.title` and `update.period`.
 
 `executive-status`, an executive status report for sponsors and boards, puts the message first: `executive.period` on
 the right of the label line, `document.title` as project name and `document.subtitle`, then details `executive.sponsor`,
@@ -750,10 +758,10 @@ not set: `company.name` as issuer, `document.title`, e.g. `Certificate of Comple
 `document.date` as award date. There is no header or footer, and `document.md` is usually left empty.
 
 `report`, `manual`, `specification`, `business-plan`, `proposal`, `business-case`, `statement-of-work`, `status-report`,
-`executive-status`, `dashboard`, `charter`, `project-plan`, `requirements`, `kickoff`, `schedule`, `wbs`, `roadmap`,
-`risk-register`, `risk-assessment`, `risk-response`, `stakeholder-register`, `engagement-plan`, `issue-log`,
-`issue-summary`, `escalation`, `change-log`, `change-summary`, `decision-log`, `decision-summary`, `lessons-register`,
-`lessons-summary`, `assumptions-log`, `assumptions-summary`, `dependency-log`, `dependency-summary`,
+`status-update`, `executive-status`, `dashboard`, `charter`, `project-plan`, `requirements`, `kickoff`, `schedule`,
+`wbs`, `roadmap`, `risk-register`, `risk-assessment`, `risk-response`, `stakeholder-register`, `engagement-plan`,
+`issue-log`, `issue-summary`, `escalation`, `change-log`, `change-summary`, `decision-log`, `decision-summary`,
+`lessons-register`, `lessons-summary`, `assumptions-log`, `assumptions-summary`, `dependency-log`, `dependency-summary`,
 `benefits-register`, `benefits-summary`, `action-log`, `action-summary`, `risk-summary`, `raci`, `communication-plan`,
 `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`, `test-report`,
 `change-request`, `phase-gate`, `lessons-learned`, `lessons-workshop`, `retrospective`, `closure-report`, `handover`,
@@ -801,10 +809,10 @@ from template are added with built-in definitions. Top level headings, except th
 the template `heading 1` style has the Word *Page break before* option, from Paragraph, Line and Page Breaks; built-in
 `default`, `report`, `manual`, `specification`, `business-plan`, `hello-world`, `letter` and the commercial templates
 have it, so their chapters start on a new page, while `proposal`, `business-case`, `statement-of-work`, `status-report`,
-`executive-status`, `dashboard`, `charter`, `project-plan`, `requirements`, `kickoff`, `schedule`, `wbs`, `roadmap`,
-`risk-register`, `risk-assessment`, `risk-response`, `stakeholder-register`, `engagement-plan`, `issue-log`,
-`issue-summary`, `escalation`, `change-log`, `change-summary`, `decision-log`, `decision-summary`, `lessons-register`,
-`lessons-summary`, `assumptions-log`, `assumptions-summary`, `dependency-log`, `dependency-summary`,
+`status-update`, `executive-status`, `dashboard`, `charter`, `project-plan`, `requirements`, `kickoff`, `schedule`,
+`wbs`, `roadmap`, `risk-register`, `risk-assessment`, `risk-response`, `stakeholder-register`, `engagement-plan`,
+`issue-log`, `issue-summary`, `escalation`, `change-log`, `change-summary`, `decision-log`, `decision-summary`,
+`lessons-register`, `lessons-summary`, `assumptions-log`, `assumptions-summary`, `dependency-log`, `dependency-summary`,
 `benefits-register`, `benefits-summary`, `action-log`, `action-summary`, `risk-summary`, `raci`, `communication-plan`,
 `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`, `test-report`,
 `change-request`, `phase-gate`, `lessons-learned`, `lessons-workshop`, `retrospective`, `closure-report`, `handover`,
@@ -812,7 +820,7 @@ have it, so their chapters start on a new page, while `proposal`, `business-case
 `cv`, `newsletter`, `certificate`, `agenda`, `minutes`, `meeting-notes`, `contract`, `nda` and `sla` flow continuously.
 A template without lists, thus without numbering part, is accepted too. Headings are numbered 1, 1.1 and so on, unless
 the template `heading 1` style is explicitly unnumbered, with Word numbering instance 0, `<w:numPr><w:numId
-w:val="0"/></w:numPr>`, as in built-in `cv`, `newsletter` and `meeting-notes`.
+w:val="0"/></w:numPr>`, as in built-in `cv`, `newsletter`, `meeting-notes` and `status-update`.
 
 `revisions.md` rows are added to the template table whose Alt Text title, from Word Table Properties, is `revisions`.
 Templates without table titles, e.g. derived from the built-in one before it had the title, use their second table. A

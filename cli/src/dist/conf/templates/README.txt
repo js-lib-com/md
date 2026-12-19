@@ -4,9 +4,9 @@ A template <name>.docx here is selected by docx.template=<name> project
 property, in document.properties or defaults.properties, or by
 "mdt docx --template <name>". A template here replaces the built-in one with
 the same name: default, report, manual, specification, business-plan,
-proposal, business-case, statement-of-work, status-report, executive-status,
-dashboard, charter, project-plan, requirements, kickoff, schedule, wbs,
-roadmap, risk-register, risk-assessment, risk-response,
+proposal, business-case, statement-of-work, status-report, status-update,
+executive-status, dashboard, charter, project-plan, requirements, kickoff,
+schedule, wbs, roadmap, risk-register, risk-assessment, risk-response,
 stakeholder-register, engagement-plan, issue-log, issue-summary, escalation,
 change-log, change-summary, decision-log, decision-summary,
 lessons-register, lessons-summary, assumptions-log, assumptions-summary,

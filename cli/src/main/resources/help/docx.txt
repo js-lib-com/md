@@ -64,7 +64,7 @@ Templates:
   resource-plan, resource-request, retrospective, risk-assessment,
   risk-register, risk-response, risk-summary, roadmap, schedule, sla, sop,
   specification, stakeholder-register, statement, statement-of-work,
-  status-report, test-plan, test-report, timesheet and wbs.
+  status-report, status-update, test-plan, test-report, timesheet and wbs.
   'mdt docx --list-templates' describes every template, built-in or user
   defined, with the variables it uses. Optional variables are hidden with
   their labels when not set; commercial templates, e.g. invoice, expect line
