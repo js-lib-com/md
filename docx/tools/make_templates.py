@@ -10,7 +10,7 @@ benefits-register, action-log, resource-request, test-plan, test-report, risk-re
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
-phase-gate, expense-report and incident-report.
+phase-gate, expense-report, incident-report and sla.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3179,6 +3179,14 @@ def incident_report(out):
            ('Time to detect', '{{incident.detect}}'), ('Open actions', '{{incident.actions}}')], 'Incident report')
 
 
+def sla(out):
+    """Service level agreement: agreement in teal, with service, effective date, term, availability target and support
+    hours terms; service levels, service credits and other clauses and signatures are document content."""
+    agreement(out, 'sla', 'This service level agreement is made between:', accent='115E59', rule='115E59',
+              terms=('Service: {{sla.service}}', 'Effective date: {{sla.effective}}', 'Term: {{sla.term}}',
+                     'Availability target: {{sla.availability}}', 'Support hours: {{sla.hours}}'))
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3201,6 +3209,7 @@ if __name__ == '__main__':
                  raci, executive_status, risk_assessment, issue_summary,
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
                  dependency_summary, benefits_summary, action_summary, risk_summary,
-                 business_case, statement_of_work, phase_gate, expense_report, incident_report):
+                 business_case, statement_of_work, phase_gate, expense_report, incident_report,
+                 sla):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
