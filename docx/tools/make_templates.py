@@ -11,7 +11,7 @@ escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-asse
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
 phase-gate, expense-report, incident-report, sla, policy,
-job-description, press-release, cv, sop, newsletter, certificate, wbs and project-plan.
+job-description, press-release, cv, sop, newsletter, certificate, wbs, project-plan and meeting-notes.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3477,6 +3477,61 @@ def project_plan(out):
     write_docx(out / 'project-plan.docx', t, body, header, footer, title_page=True)
 
 
+def notes(out, file_name, label, right, accent, light, details, box, footer):
+    """Light working document, e.g. meeting notes or a status update: label with a value on the right, title and
+    subtitle; detail lines, each a (text, run options) pair with label and value in one text element, so that a missing
+    value hides the whole line; box, a (label, value) pair, shaded with a thick left bar, its label kept when the value
+    is missing. Headings are unnumbered, from heading styles with numbering off, and flow continuously. Footer runs,
+    each a (text, run options) pair, with page X / Y on the right."""
+    dark, muted = '1F2937', '6B7280'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False, heading_numbers=False,
+             heading_sizes=[25, 22, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(280, 80), (200, 60), (160, 40), (160, 40), (120, 40), (120, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="160"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # paragraph mark is 1 point, so that a detail line left empty collapses
+    detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    # box: thick left bar, shaded; right border in shading color pads the text
+    box_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="36" w:space="10" w:color="{accent}"/>'
+               f'<w:right w:val="single" w:sz="4" w:space="8" w:color="{light}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="240" w:right="180"/>')
+    body = (para(run(label, bold=True, caps=True, color=accent, size=20, spacing=30) + tab()
+                 + run(right, bold=True, color=accent, size=22), 'NoSpacing',
+                 f'<w:tabs><w:tab w:val="right" w:pos="{CONTENT_W}"/></w:tabs><w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + ''.join(para(run(text, **opts), 'NoSpacing', detail_ppr) for text, opts in details)
+            + spacer(200)
+            + para(run(box[0], bold=True, caps=True, color=accent, size=17, spacing=20), 'NoSpacing',
+                   box_ppr + '<w:spacing w:before="0" w:after="0"/>')
+            + para(run(box[1], size=22), 'NoSpacing',
+                   box_ppr + '<w:spacing w:before="0" w:after="0" w:line="276" w:lineRule="auto"/>')
+            + spacer(60))
+    footer = para(''.join(run(text, **opts) for text, opts in footer) + tab() + tab()
+                  + field('PAGE') + run(' / ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / file_name, t, body, None, footer)
+
+
+def meeting_notes(out):
+    """Meeting notes, informal notes of a working session, lighter than minutes: meeting notes label with date on the
+    right, title as meeting name and subtitle; time, place, attendees and note taker lines, each hidden when its value
+    is missing; purpose box. Unnumbered notes, decisions, actions and next steps are document content. Title, date and
+    page X / Y footer."""
+    muted = '6B7280'
+    notes(out, 'meeting-notes.docx', 'Meeting notes', '{{document.date}}', '0E7490', 'E8F4F7',
+          [('Time: {{notes.time}}', {}), ('Where: {{notes.location}}', {}),
+           ('Attendees: {{notes.attendees}}', {}), ('Notes by {{document.author}}', dict(color=muted))],
+          ('Purpose', '{{notes.purpose}}'),
+          [('{{document.title}}', dict(bold=True)), (' · {{document.date}}', {})])
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3501,6 +3556,7 @@ if __name__ == '__main__':
                  dependency_summary, benefits_summary, action_summary, risk_summary,
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
                  sla, policy, job_description, press_release,
-                 cv, sop, newsletter, certificate, wbs, project_plan):
+                 cv, sop, newsletter, certificate, wbs, project_plan,
+                 meeting_notes):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
