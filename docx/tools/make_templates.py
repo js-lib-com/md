@@ -9,8 +9,8 @@ change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
-dependency-summary, benefits-summary, action-summary, risk-summary
-and business-case.
+dependency-summary, benefits-summary, action-summary, risk-summary, business-case
+and statement-of-work.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3108,6 +3108,22 @@ def business_case(out):
            ('Net present value', '{{case.npv}}')], 'Business case')
 
 
+def statement_of_work(out):
+    """Statement of work: statement of work label with SOW number on the right, title as engagement and subtitle;
+    facts table with client, date, supplier, master agreement, client contact and supplier contact; tiles for start,
+    end, price and pricing model. Background, scope, deliverables, schedule, price and payment, assumptions, acceptance
+    and signatures are document content, as top level headings that flow continuously. Company, SOW number and page
+    X / Y footer."""
+    accent = '1E3A8A'
+    brief(out, 'statement-of-work.docx', 'Statement of work', '{{sow.number}}', accent, 'EEF2FA', 'C7D2EE',
+          [[('Client', '{{sow.client}}', dict(bold=True)), ('Date', '{{document.date}}', {})],
+           [('Supplier', '{{sow.supplier}}', dict(bold=True)), ('Agreement', '{{sow.agreement}}', {})],
+           [('Client contact', '{{sow.contact}}', {}), ('Supplier contact', '{{document.author}}', {})]],
+          None, 'Engagement',
+          [('Start', '{{sow.start}}'), ('End', '{{sow.end}}'), ('Price', '{{sow.price}}'),
+           ('Pricing', '{{sow.pricing}}')], 'Statement of work')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3130,6 +3146,6 @@ if __name__ == '__main__':
                  raci, executive_status, risk_assessment, issue_summary,
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
                  dependency_summary, benefits_summary, action_summary, risk_summary,
-                 business_case):
+                 business_case, statement_of_work):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
