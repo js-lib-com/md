@@ -49,9 +49,9 @@ Templates:
   built-in template with the same name.
 
   Built-in templates: academic, action-log, agenda, assumptions-log,
-  benefits-register, budget, business-plan, change-log, change-request,
-  change-summary, charter, closure-report, communication-plan, contract,
-  credit-note, dashboard, decision-log, decision-summary, default,
+  assumptions-summary, benefits-register, budget, business-plan, change-log,
+  change-request, change-summary, charter, closure-report, communication-plan,
+  contract, credit-note, dashboard, decision-log, decision-summary, default,
   delivery-note, dependency-log, engagement-plan, escalation,
   executive-status, handover, hello-world, invoice, issue-log, issue-summary,
   kickoff, lessons-learned, lessons-register, lessons-summary,

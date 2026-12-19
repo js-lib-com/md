@@ -8,7 +8,7 @@ retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
-issue-summary, change-summary, decision-summary and lessons-summary.
+issue-summary, change-summary, decision-summary, lessons-summary and assumptions-summary.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -806,6 +806,27 @@ def lessons_summary(out):
               [('Reused elsewhere', '{{lessons.reused}}', '5B21B6'),
                ('Repeat problems', '{{lessons.repeats}}', 'DC2626'),
                ('Cost avoided', '{{lessons.cost}}', '16A34A'), ('Time saved', '{{lessons.time}}', '16A34A')])])
+
+
+def assumptions_summary(out):
+    """Assumptions log summary: assumptions summary label with period on the right, title as project name and
+    subtitle; details with owner, assumptions log and date, each line hidden when its value is missing; this period
+    tiles for logged, validated, open and invalid assumptions; validation tiles for assumptions due within 30 days,
+    overdue, open with high impact and turned into risks or issues. Assumptions to watch, closed assumptions and
+    outlook are document content, as top level headings that flow continuously. Company, title and page X / Y
+    footer."""
+    summary(out, 'assumptions-summary.docx', 'Assumptions log summary', '{{assumptions.period}}', '134E4A', 'EEF5F4',
+            [('Owner: {{assumptions.owner}}', dict(bold=True)), ('Assumptions log: {{assumptions.log}}', {}),
+             ('Date: {{document.date}}', {})],
+            [('This period', 'assumptions flow',
+              [('Logged', '{{assumptions.logged}}', '475569'),
+               ('Validated', '{{assumptions.validated}}', '16A34A'),
+               ('Open', '{{assumptions.open}}', 'F59E0B'), ('Invalid', '{{assumptions.invalid}}', 'DC2626')]),
+             ('Validation', 'assumptions validation',
+              [('Due in 30 days', '{{assumptions.due}}', '134E4A'),
+               ('Overdue', '{{assumptions.overdue}}', 'DC2626'),
+               ('High impact open', '{{assumptions.high}}', 'F59E0B'),
+               ('Now risk or issue', '{{assumptions.became}}', '475569')])])
 
 
 def issue_log(out):
@@ -2957,6 +2978,6 @@ if __name__ == '__main__':
                  resource_request, test_plan, test_report,
                  risk_response, escalation, lessons_workshop, engagement_plan,
                  raci, executive_status, risk_assessment, issue_summary,
-                 change_summary, decision_summary, lessons_summary):
+                 change_summary, decision_summary, lessons_summary, assumptions_summary):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
