@@ -10,7 +10,7 @@ benefits-register, action-log, resource-request, test-plan, test-report, risk-re
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
-phase-gate, expense-report, incident-report and sla.
+phase-gate, expense-report, incident-report, sla and policy.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3187,6 +3187,21 @@ def sla(out):
                      'Availability target: {{sla.availability}}', 'Support hours: {{sla.hours}}'))
 
 
+def policy(out):
+    """Company policy: policy label with policy number on the right, title as policy name and subtitle; facts table
+    with owner, version, approved by, effective date, applies to and next review; policy statement box, shaded with a
+    thick left bar, its label kept when the statement is missing. Purpose, scope, rules, responsibilities, exceptions,
+    compliance and related documents are document content, as top level headings that flow continuously. Company,
+    policy number and page X / Y footer."""
+    accent = '1E40AF'
+    brief(out, 'policy.docx', 'Policy', '{{policy.number}}', accent, 'EFF3FC', 'C9D6F3',
+          [[('Owner', '{{policy.owner}}', dict(bold=True)), ('Version', '{{document.version}}', {})],
+           [('Approved by', '{{policy.approver}}', {}),
+            ('Effective', '{{policy.effective}}', dict(bold=True, color=accent))],
+           [('Applies to', '{{policy.scope}}', {}), ('Next review', '{{policy.review}}', {})]],
+          ('Policy statement', '{{policy.statement}}'), None, None, 'Policy')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3210,6 +3225,6 @@ if __name__ == '__main__':
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
                  dependency_summary, benefits_summary, action_summary, risk_summary,
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
-                 sla):
+                 sla, policy):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
