@@ -9,7 +9,7 @@ change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
-dependency-summary and benefits-summary.
+dependency-summary, benefits-summary and action-summary.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -864,6 +864,23 @@ def benefits_summary(out):
              ('Realization', 'benefits realization',
               [('Share realized', '{{benefits.share}}', '713F12'), ('Measured', '{{benefits.measured}}', '475569'),
                ('On track', '{{benefits.ontrack}}', '16A34A'), ('Next review', '{{benefits.review}}', 'F59E0B')])])
+
+
+def action_summary(out):
+    """Action log summary: action summary label with period on the right, title as project name and subtitle; details
+    with owner, action log and date, each line hidden when its value is missing; this period tiles for actions raised,
+    closed, open now and overdue; follow-through tiles for done on time, due this week, oldest open and average days
+    to close. Actions needing attention, actions closed and outlook are document content, as top level headings that
+    flow continuously. Company, title and page X / Y footer."""
+    summary(out, 'action-summary.docx', 'Action log summary', '{{actions.period}}', '312E81', 'F0F0F8',
+            [('Owner: {{actions.owner}}', dict(bold=True)), ('Action log: {{actions.log}}', {}),
+             ('Date: {{document.date}}', {})],
+            [('This period', 'action flow',
+              [('Raised', '{{actions.raised}}', '475569'), ('Closed', '{{actions.closed}}', '16A34A'),
+               ('Open now', '{{actions.open}}', '2563EB'), ('Overdue', '{{actions.overdue}}', 'DC2626')]),
+             ('Follow-through', 'action follow-through',
+              [('Done on time', '{{actions.ontime}}', '16A34A'), ('Due this week', '{{actions.due}}', 'F59E0B'),
+               ('Oldest open', '{{actions.oldest}}', 'DC2626'), ('Days to close', '{{actions.days}}', '312E81')])])
 
 
 def issue_log(out):
@@ -3016,6 +3033,6 @@ if __name__ == '__main__':
                  risk_response, escalation, lessons_workshop, engagement_plan,
                  raci, executive_status, risk_assessment, issue_summary,
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
-                 dependency_summary, benefits_summary):
+                 dependency_summary, benefits_summary, action_summary):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

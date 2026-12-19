@@ -160,6 +160,7 @@ Built-in templates, all A4 except `hello-world`, which is US Letter:
 | `benefits-register`    | Benefits register on landscape pages: details beside benefits, expected and realized a year, at risk tiles  | no              |
 | `benefits-summary`     | Benefits register summary: period, details, value tiles and realization tiles                               | no              |
 | `action-log`           | Action log on landscape pages: details beside open, due this week, overdue and done tiles                   | no              |
+| `action-summary`       | Action log summary: period, details, action flow tiles and follow-through tiles                             | no              |
 | `raci`                 | RACI matrix on landscape pages: details beside the responsible, accountable, consulted, informed legend     | no              |
 | `communication-plan`   | Communication plan: owner, approval, distribution and next review facts table                               | no              |
 | `budget`               | Project budget: owner, period and currency, approved budget, actual, forecast and variance tiles            | no              |
@@ -443,6 +444,13 @@ and shares `benefits.*` names with `benefits-register`: `benefits.period` on the
 (share realized), `benefits.measured`, `benefits.ontrack` and `benefits.review` (next review). Benefits to watch,
 realized value and outlook are `#` headings in `document.md`.
 
+`action-summary`, an action log summary for a steering group or team meeting, has the same layout as `change-summary`
+and shares `actions.owner`, `actions.open`, `actions.overdue` and `actions.due` with `action-log`: `actions.period` on
+the right of the label line, then details `actions.owner`, `actions.log` (action log version) and `document.date`. This
+period tiles show `actions.raised`, `actions.closed`, `actions.open` (open now) and `actions.overdue`; follow-through
+tiles show `actions.ontime` (done on time), `actions.due` (due this week), `actions.oldest` (oldest open) and
+`actions.days` (days to close). Actions needing attention, actions closed and outlook are `#` headings in `document.md`.
+
 `change-log`, a project change log on landscape pages, has the same layout as `issue-log`: details `changes.owner`,
 `changes.board` (change board), `document.version`, `document.date` and `changes.review` (next review), each line left
 out when its value is not set, beside tiles for `changes.raised`, `changes.approved`, `changes.rejected` and
@@ -609,7 +617,7 @@ its label, and has "Confidential" in every page footer. Definitions, obligations
 `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-assessment`, `risk-response`,
 `stakeholder-register`, `engagement-plan`, `issue-log`, `issue-summary`, `escalation`, `change-log`, `change-summary`,
 `decision-log`, `decision-summary`, `lessons-register`, `lessons-summary`, `assumptions-log`, `assumptions-summary`,
-`dependency-log`, `dependency-summary`, `benefits-register`, `benefits-summary`, `action-log`, `raci`,
+`dependency-log`, `dependency-summary`, `benefits-register`, `benefits-summary`, `action-log`, `action-summary`, `raci`,
 `communication-plan`, `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`,
 `test-report`, `change-request`, `lessons-learned`, `lessons-workshop`, `retrospective`, `closure-report`, `handover`,
 `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `letter`, `invoice`, `quotation`, `purchase-order`,
@@ -657,7 +665,7 @@ have it, so their chapters start on a new page, while `proposal`, `status-report
 `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-assessment`, `risk-response`,
 `stakeholder-register`, `engagement-plan`, `issue-log`, `issue-summary`, `escalation`, `change-log`, `change-summary`,
 `decision-log`, `decision-summary`, `lessons-register`, `lessons-summary`, `assumptions-log`, `assumptions-summary`,
-`dependency-log`, `dependency-summary`, `benefits-register`, `benefits-summary`, `action-log`, `raci`,
+`dependency-log`, `dependency-summary`, `benefits-register`, `benefits-summary`, `action-log`, `action-summary`, `raci`,
 `communication-plan`, `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`,
 `test-report`, `change-request`, `lessons-learned`, `lessons-workshop`, `retrospective`, `closure-report`, `handover`,
 `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract` and `nda` flow continuously. A template
