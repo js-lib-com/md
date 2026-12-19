@@ -17,5 +17,5 @@ change-request, phase-gate, lessons-learned, lessons-workshop,
 retrospective, closure-report, handover, release-notes, minimal, academic,
 memo, agenda, minutes, letter, invoice, quotation, purchase-order,
 delivery-note, credit-note, proforma-invoice, receipt, statement,
-payment-reminder, timesheet, contract, nda or hello-world.
+payment-reminder, timesheet, expense-report, contract, nda or hello-world.
 See "mdt docx --help" for template authoring notes.

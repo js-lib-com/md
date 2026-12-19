@@ -9,8 +9,8 @@ change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
-dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work
-and phase-gate.
+dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
+phase-gate and expense-report.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -2756,14 +2756,15 @@ def letter(out):
 
 
 def commercial(out, name, heading, accent, light, meta, customer_label, side_label, side, subject=None, notice=None,
-               heading_size=44):
+               heading_size=44, customer=None):
     """Commercial document shared by invoice and quotation: seller block beside document heading and meta lines,
     customer beside a side block, then optional subject line. Line items, totals and notes are document content, as
     Markdown tables with right aligned amount columns.
 
     meta and side are lists of (text, run properties) lines; first meta line is the document number, in bold. Notice,
     if any, is a fixed muted line under the document heading block, e.g. a legal statement. Heading size, in half
-    points, is smaller for long headings, so that they fit the meta column on one line."""
+    points, is smaller for long headings, so that they fit the meta column on one line. Customer, if any, is a list of
+    (text, run properties) lines replacing the recipient lines under the customer label, e.g. an employee."""
     dark, muted = '1F2937', '6B7280'
     t = dict(body_font='Calibri', heading_font='Calibri', body_size=21, text=dark, accent=accent, muted=muted, light=light,
              heading_sizes=[26, 23, 21, 21, 21, 21], heading_colors=[accent, dark, dark, dark, muted, muted],
@@ -2791,12 +2792,15 @@ def commercial(out, name, heading, accent, light, meta, customer_label, side_lab
                       end + '<w:spacing w:after="120"/>')
     for i, (text, props) in enumerate(meta):
         meta_block += line(run(text, **(dict(bold=True, size=24) if i == 0 else muted_line(props))), end)
-    customer = (label(customer_label)
-                + line(run('{{recipient.name}}', bold=True))
-                + line(run('{{recipient.company}}'))
-                + line(run('{{recipient.address}}'))
-                + line(run('{{recipient.city}}'))
-                + line(run('VAT {{recipient.vat}}', color=muted)))
+    if customer:
+        customer = label(customer_label) + ''.join(line(run(text, **muted_line(props))) for text, props in customer)
+    else:
+        customer = (label(customer_label)
+                    + line(run('{{recipient.name}}', bold=True))
+                    + line(run('{{recipient.company}}'))
+                    + line(run('{{recipient.address}}'))
+                    + line(run('{{recipient.city}}'))
+                    + line(run('VAT {{recipient.vat}}', color=muted)))
     side_block = label(side_label) + ''.join(line(run(text, **muted_line(props))) for text, props in side)
     body = (layout_table(f'{name} header', [left, right], [seller, meta_block])
             + para('', 'NoSpacing', f'<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="{accent}"/></w:pBdr>'
@@ -3140,6 +3144,24 @@ def phase_gate(out):
            ('High risks', '{{gate.risks}}')], 'Phase gate review')
 
 
+def expense_report(out):
+    """Expense report: number, date, period, project and cost center; employee with department, employee number and
+    IBAN for reimbursement, instead of recipient; summary with total, advance, due to employee in bold and approver;
+    document subtitle as subject line. Expense lines and approval signatures are document content."""
+    commercial(out, 'expense-report', 'Expense Report', '4338CA', 'EEF0FB',
+               meta=[('No. {{expense.number}}', {}), ('Date {{document.date}}', {}),
+                     ('Period {{expense.period}}', {}), ('Project {{expense.project}}', {}),
+                     ('Cost center {{expense.center}}', dict(color='muted'))],
+               customer_label='Employee',
+               customer=[('{{expense.employee}}', dict(bold=True)), ('{{expense.department}}', {}),
+                         ('Employee no. {{expense.id}}', {}), ('IBAN {{expense.iban}}', dict(color='muted'))],
+               side_label='Summary',
+               side=[('Total {{expense.total}}', {}), ('Advance {{expense.advance}}', {}),
+                     ('Due to employee {{expense.due}}', dict(bold=True)),
+                     ('Approver {{expense.approver}}', dict(color='muted'))],
+               subject='{{document.subtitle}}')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3162,6 +3184,6 @@ if __name__ == '__main__':
                  raci, executive_status, risk_assessment, issue_summary,
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
                  dependency_summary, benefits_summary, action_summary, risk_summary,
-                 business_case, statement_of_work, phase_gate):
+                 business_case, statement_of_work, phase_gate, expense_report):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
