@@ -14,8 +14,9 @@ benefits-register, benefits-summary, action-log, action-summary,
 risk-summary, raci, communication-plan, budget, resource-plan,
 resource-request, procurement-plan, quality-plan, test-plan, test-report,
 change-request, phase-gate, lessons-learned, lessons-workshop,
-retrospective, closure-report, handover, release-notes, minimal, academic,
-memo, agenda, minutes, letter, invoice, quotation, purchase-order,
-delivery-note, credit-note, proforma-invoice, receipt, statement,
-payment-reminder, timesheet, expense-report, contract, nda or hello-world.
+retrospective, closure-report, handover, release-notes, incident-report,
+minimal, academic, memo, agenda, minutes, letter, invoice, quotation,
+purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
+statement, payment-reminder, timesheet, expense-report, contract, nda or
+hello-world.
 See "mdt docx --help" for template authoring notes.

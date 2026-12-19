@@ -10,7 +10,7 @@ benefits-register, action-log, resource-request, test-plan, test-report, risk-re
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
-phase-gate and expense-report.
+phase-gate, expense-report and incident-report.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3162,6 +3162,23 @@ def expense_report(out):
                subject='{{document.subtitle}}')
 
 
+def incident_report(out):
+    """Incident report: incident report label with incident number on the right, title as incident and subtitle;
+    facts table with service, date, severity, status, reported by and incident lead; impact box, shaded with a thick
+    left bar, its label kept when the impact is missing; tiles for duration, users affected, time to detect and open
+    actions. Summary, timeline, root cause, resolution, actions and lessons are document content, as top level headings
+    that flow continuously. Company, incident number and page X / Y footer."""
+    accent = 'B42318'
+    brief(out, 'incident-report.docx', 'Incident report', '{{incident.number}}', accent, 'FEF1EF', 'F7CBC4',
+          [[('Service', '{{incident.service}}', dict(bold=True)), ('Date', '{{document.date}}', {})],
+           [('Severity', '{{incident.severity}}', dict(bold=True, color=accent)),
+            ('Status', '{{incident.status}}', dict(bold=True))],
+           [('Reported by', '{{document.author}}', {}), ('Incident lead', '{{incident.lead}}', {})]],
+          ('Impact', '{{incident.impact}}'), 'Incident',
+          [('Duration', '{{incident.duration}}'), ('Users affected', '{{incident.users}}'),
+           ('Time to detect', '{{incident.detect}}'), ('Open actions', '{{incident.actions}}')], 'Incident report')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3184,6 +3201,6 @@ if __name__ == '__main__':
                  raci, executive_status, risk_assessment, issue_summary,
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
                  dependency_summary, benefits_summary, action_summary, risk_summary,
-                 business_case, statement_of_work, phase_gate, expense_report):
+                 business_case, statement_of_work, phase_gate, expense_report, incident_report):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
