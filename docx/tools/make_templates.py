@@ -10,8 +10,8 @@ benefits-register, action-log, resource-request, test-plan, test-report, risk-re
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
-phase-gate, expense-report, incident-report, sla, policy and
-job-description.
+phase-gate, expense-report, incident-report, sla, policy,
+job-description and press-release.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3218,6 +3218,46 @@ def job_description(out):
            ('Apply by', '{{job.deadline}}')], 'Job description')
 
 
+def press_release(out):
+    """Press release: press release label with release line, e.g. for immediate release or embargo, beside media
+    contact name, phone and email, each line hidden when its value is missing; accent rule; title as headline and
+    subtitle as subheadline; dateline with city and date. Body, quotes as block quotes and boilerplate are document
+    content; headings are numbered, so that sections like About us are bold paragraphs instead. Company, website and
+    page X / Y footer."""
+    accent, dark, muted, light = '0369A1', '1F2937', '6B7280', 'EAF4FA'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             line=288, heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:before="0" w:after="120" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="44"/><w:szCs w:val="44"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:i/><w:iCs/><w:color w:val="{muted}"/><w:sz w:val="28"/><w:szCs w:val="28"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    line = lambda content, ppr='': para(content, 'NoSpacing', '<w:spacing w:after="20"/>' + ppr)
+    end = '<w:jc w:val="right"/>'
+    left_w = CONTENT_W * 55 // 100
+    release = (para(run('Press release', bold=True, caps=True, color=accent, size=36, spacing=30), 'NoSpacing',
+                    '<w:spacing w:after="80"/>')
+               + line(run('{{press.release}}', bold=True, size=22)))
+    contact = (line(run('Media contact', bold=True, caps=True, color=muted, size=16, spacing=10), end)
+               + line(run('{{press.contact}}', bold=True, size=20), end)
+               + line(run('{{press.phone}}', color=muted, size=19), end)
+               + line(run('{{press.email}}', color=muted, size=19), end))
+    body = (layout_table('press release header', [left_w, CONTENT_W - left_w], [release, contact])
+            + para('', 'NoSpacing', f'<w:pBdr><w:bottom w:val="single" w:sz="18" w:space="1" w:color="{accent}"/></w:pBdr>'
+                   '<w:spacing w:before="200" w:after="360"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + para(run('{{press.city}}', bold=True) + run(', {{document.date}}', bold=True), 'NoSpacing',
+                   '<w:spacing w:after="120"/>'))
+    footer = para(run('{{company.name}}', bold=True) + run(' · {{company.website}}') + tab() + tab() + field('PAGE')
+                  + run(' / ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'press-release.docx', t, body, None, footer)
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3241,6 +3281,6 @@ if __name__ == '__main__':
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
                  dependency_summary, benefits_summary, action_summary, risk_summary,
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
-                 sla, policy, job_description):
+                 sla, policy, job_description, press_release):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
