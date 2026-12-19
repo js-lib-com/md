@@ -10,7 +10,8 @@ benefits-register, action-log, resource-request, test-plan, test-report, risk-re
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
-phase-gate, expense-report, incident-report, sla and policy.
+phase-gate, expense-report, incident-report, sla, policy and
+job-description.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3202,6 +3203,21 @@ def policy(out):
           ('Policy statement', '{{policy.statement}}'), None, None, 'Policy')
 
 
+def job_description(out):
+    """Job description: job description label with job reference on the right, title as job title and subtitle; facts
+    table with department, date, reports to, location, employment type and hiring contact; role purpose box, shaded
+    with a thick left bar, its label kept when the purpose is missing; tiles for salary, hours, start date and apply by
+    date. About us, responsibilities, requirements, what we offer and how to apply are document content, as top level
+    headings that flow continuously. Company, job reference and page X / Y footer."""
+    brief(out, 'job-description.docx', 'Job description', '{{job.number}}', '6D28D9', 'F3EFFC', 'DCCFF5',
+          [[('Department', '{{job.department}}', dict(bold=True)), ('Date', '{{document.date}}', {})],
+           [('Reports to', '{{job.manager}}', {}), ('Location', '{{job.location}}', {})],
+           [('Employment', '{{job.type}}', {}), ('Contact', '{{document.author}}', {})]],
+          ('Role purpose', '{{job.purpose}}'), 'At a glance',
+          [('Salary', '{{job.salary}}'), ('Hours', '{{job.hours}}'), ('Start', '{{job.start}}'),
+           ('Apply by', '{{job.deadline}}')], 'Job description')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3225,6 +3241,6 @@ if __name__ == '__main__':
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
                  dependency_summary, benefits_summary, action_summary, risk_summary,
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
-                 sla, policy):
+                 sla, policy, job_description):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
