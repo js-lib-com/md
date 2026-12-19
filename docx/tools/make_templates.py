@@ -8,7 +8,7 @@ retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
-issue-summary, change-summary and decision-summary.
+issue-summary, change-summary, decision-summary and lessons-summary.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -788,6 +788,24 @@ def decision_summary(out):
               [('Days to decide', '{{decisions.days}}', '44403C'), ('Oldest pending', '{{decisions.oldest}}', 'F59E0B'),
                ('Decided on time', '{{decisions.ontime}}', '16A34A'),
                ('Escalated', '{{decisions.escalated}}', 'DC2626')])])
+
+
+def lessons_summary(out):
+    """Lessons learned summary: lessons summary label with period on the right, title as project name and subtitle;
+    details with owner, lessons register and date, each line hidden when its value is missing; this period tiles for
+    logged, applied, open and shared lessons; value tiles for lessons reused elsewhere, repeat problems, cost avoided
+    and time saved. Top lessons, open lessons and outlook are document content, as top level headings that flow
+    continuously. Company, title and page X / Y footer."""
+    summary(out, 'lessons-summary.docx', 'Lessons learned summary', '{{lessons.period}}', '5B21B6', 'F4F0FB',
+            [('Owner: {{lessons.owner}}', dict(bold=True)), ('Lessons register: {{lessons.log}}', {}),
+             ('Date: {{document.date}}', {})],
+            [('This period', 'lessons flow',
+              [('Logged', '{{lessons.logged}}', '475569'), ('Applied', '{{lessons.applied}}', '16A34A'),
+               ('Open', '{{lessons.open}}', 'F59E0B'), ('Shared', '{{lessons.shared}}', '2563EB')]),
+             ('Value of lessons', 'lessons value',
+              [('Reused elsewhere', '{{lessons.reused}}', '5B21B6'),
+               ('Repeat problems', '{{lessons.repeats}}', 'DC2626'),
+               ('Cost avoided', '{{lessons.cost}}', '16A34A'), ('Time saved', '{{lessons.time}}', '16A34A')])])
 
 
 def issue_log(out):
@@ -2939,6 +2957,6 @@ if __name__ == '__main__':
                  resource_request, test_plan, test_report,
                  risk_response, escalation, lessons_workshop, engagement_plan,
                  raci, executive_status, risk_assessment, issue_summary,
-                 change_summary, decision_summary):
+                 change_summary, decision_summary, lessons_summary):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
