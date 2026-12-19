@@ -11,7 +11,7 @@ escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-asse
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
 phase-gate, expense-report, incident-report, sla, policy,
-job-description, press-release and cv.
+job-description, press-release, cv and sop.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3305,6 +3305,22 @@ def cv(out):
     write_docx(out / 'cv.docx', t, body, None, footer, company='')
 
 
+def sop(out):
+    """Standard operating procedure: SOP label with SOP number on the right, title as procedure and subtitle; facts
+    table with owner, version, approved by, effective date, applies to and next review; purpose box, shaded with a
+    thick left bar, its label kept when the purpose is missing; tiles for trigger, performed by, time needed and
+    frequency. Scope, responsibilities, prerequisites, procedure steps, records and related documents are document
+    content, as numbered top level headings that flow continuously. Company, SOP number and page X / Y footer."""
+    accent = '0F766E'
+    brief(out, 'sop.docx', 'Standard operating procedure', '{{sop.number}}', accent, 'ECF6F5', 'BFE3DF',
+          [[('Owner', '{{sop.owner}}', dict(bold=True)), ('Version', '{{document.version}}', {})],
+           [('Approved by', '{{sop.approver}}', {}), ('Effective', '{{sop.effective}}', dict(bold=True, color=accent))],
+           [('Applies to', '{{sop.scope}}', {}), ('Next review', '{{sop.review}}', {})]],
+          ('Purpose', '{{sop.purpose}}'), 'At a glance',
+          [('Trigger', '{{sop.trigger}}'), ('Performed by', '{{sop.performer}}'), ('Time needed', '{{sop.duration}}'),
+           ('Frequency', '{{sop.frequency}}')], 'Procedure')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3328,6 +3344,7 @@ if __name__ == '__main__':
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
                  dependency_summary, benefits_summary, action_summary, risk_summary,
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
-                 sla, policy, job_description, press_release, cv):
+                 sla, policy, job_description, press_release,
+                 cv, sop):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

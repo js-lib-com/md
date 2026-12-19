@@ -62,7 +62,7 @@ Templates:
   proforma-invoice, proposal, purchase-order, quality-plan, quotation, raci,
   receipt, release-notes, report, requirements, resource-plan,
   resource-request, retrospective, risk-assessment, risk-register,
-  risk-response, risk-summary, roadmap, schedule, sla, specification,
+  risk-response, risk-summary, roadmap, schedule, sla, sop, specification,
   stakeholder-register, statement, statement-of-work, status-report,
   test-plan, test-report and timesheet. 'mdt docx --list-templates' describes
   every template, built-in or user defined, with the variables it uses.
