@@ -9,8 +9,8 @@ change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
-dependency-summary, benefits-summary, action-summary, risk-summary, business-case
-and statement-of-work.
+dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work
+and phase-gate.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3124,6 +3124,22 @@ def statement_of_work(out):
            ('Pricing', '{{sow.pricing}}')], 'Statement of work')
 
 
+def phase_gate(out):
+    """Phase gate review: phase gate review label with gate on the right, title as project name and subtitle; facts
+    table with phase completed, date, next phase, gatekeeper, project manager and next gate; gate decision box, shaded
+    with a thick left bar, its label kept when the decision is missing; tiles for criteria met, schedule, budget and
+    high risks. Phase summary, gate criteria, conditions, next phase and approval are document content, as top level
+    headings that flow continuously. Company, gate and page X / Y footer."""
+    accent = '9D174D'
+    brief(out, 'phase-gate.docx', 'Phase gate review', '{{gate.gate}}', accent, 'FCF0F5', 'F2C4D8',
+          [[('Phase done', '{{gate.phase}}', dict(bold=True)), ('Date', '{{document.date}}', {})],
+           [('Next phase', '{{gate.next}}', {}), ('Gatekeeper', '{{gate.board}}', dict(bold=True))],
+           [('Manager', '{{gate.manager}}', {}), ('Next gate', '{{gate.review}}', {})]],
+          ('Gate decision', '{{gate.decision}}'), 'Readiness',
+          [('Criteria met', '{{gate.criteria}}'), ('Schedule', '{{gate.schedule}}'), ('Budget', '{{gate.budget}}'),
+           ('High risks', '{{gate.risks}}')], 'Phase gate review')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3146,6 +3162,6 @@ if __name__ == '__main__':
                  raci, executive_status, risk_assessment, issue_summary,
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
                  dependency_summary, benefits_summary, action_summary, risk_summary,
-                 business_case, statement_of_work):
+                 business_case, statement_of_work, phase_gate):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
