@@ -9,8 +9,8 @@ change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
-dependency-summary, benefits-summary, action-summary
-and risk-summary.
+dependency-summary, benefits-summary, action-summary, risk-summary
+and business-case.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3031,6 +3031,83 @@ def risk_summary(out):
                ('Contingency left', '{{risk.contingency}}', '16A34A')])])
 
 
+def brief(out, file_name, label, number, accent, light, rule, facts, box, tiles_caption, tiles, footer_label):
+    """Single decision document, e.g. business case or gate review: label with number on the right, title and
+    subtitle; facts table, each row two (label, value, run properties) pairs, a fact keeping its label when its value is
+    missing; optional box, a (label, value) pair, shaded with a thick left bar, its label kept when the value is
+    missing; optional tiles caption and four tiles, each a (label, value) pair. Sections are document content, as top
+    level headings that flow continuously. Company, footer label with number and page X / Y footer."""
+    dark, muted = '1F2937', '6B7280'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="240"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    label_w = CONTENT_W * 18 // 100
+    value_w = CONTENT_W // 2 - label_w
+    body = (para(run(label, bold=True, caps=True, color=accent, size=20, spacing=30) + tab()
+                 + run(number, bold=True, color=accent, size=24), 'NoSpacing',
+                 '<w:tabs><w:tab w:val="right" w:pos="' + str(CONTENT_W) + '"/></w:tabs><w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + facts_table(label.lower() + ' facts', [label_w, value_w, label_w, CONTENT_W - 2 * label_w - value_w],
+                          facts, light, rule, muted))
+    if box:
+        # box: thick left bar, shaded; right border in shading color pads the text
+        box_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="48" w:space="10" w:color="{accent}"/>'
+                   f'<w:right w:val="single" w:sz="4" w:space="8" w:color="{light}"/></w:pBdr>'
+                   f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="260" w:right="180"/>')
+        body += (spacer(240)
+                 + para(run(box[0], bold=True, caps=True, color=accent, size=18, spacing=20), 'NoSpacing',
+                        box_ppr + '<w:spacing w:before="0" w:after="0"/>')
+                 + para(run(box[1], bold=True, size=26), 'NoSpacing',
+                        box_ppr + '<w:spacing w:before="0" w:after="0" w:line="264" w:lineRule="auto"/>'))
+    if tiles:
+        # left border in shading color pads tile text inside the shading
+        tile_ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{accent}"/>'
+                    f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+                    f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+                    '<w:spacing w:after="0"/>')
+
+        def tile(text, value):
+            return (para(run(text, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', tile_ppr)
+                    + para(run(value, bold=True, size=24), 'NoSpacing', tile_ppr))
+
+        tile_w = CONTENT_W // 4
+        body += spacer(240)
+        if tiles_caption:
+            body += para(run(tiles_caption, bold=True, caps=True, color=muted, size=18, spacing=20), 'NoSpacing',
+                         '<w:spacing w:after="80"/>')
+        body += layout_table(label.lower() + ' summary', [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w],
+                             [tile(*spec) for spec in tiles])
+    body += spacer(120)
+    footer = para(run('{{company.name}}') + run(f' · {footer_label} ') + run(number) + tab() + tab()
+                  + field('PAGE') + run(' / ') + field('NUMPAGES'), 'Footer')
+    write_docx(out / file_name, t, body, None, footer)
+
+
+def business_case(out):
+    """Business case: business case label with case number on the right, title as investment and subtitle; facts
+    table with sponsor, date, prepared by, status, decided by and decision date; recommendation box, shaded with a
+    thick left bar, its label kept when the recommendation is missing; investment tiles for cost, benefit a year,
+    payback and net present value. Summary, problem, options, costs and benefits, risks and decision are document
+    content, as top level headings that flow continuously. Company, case number and page X / Y footer."""
+    accent = '065F46'
+    brief(out, 'business-case.docx', 'Business case', '{{case.number}}', accent, 'ECF6F2', 'BFE0D3',
+          [[('Sponsor', '{{case.sponsor}}', dict(bold=True)), ('Date', '{{document.date}}', {})],
+           [('Prepared by', '{{document.author}}', {}), ('Status', '{{case.status}}', dict(bold=True))],
+           [('Decided by', '{{case.board}}', {}), ('Decide by', '{{case.due}}', dict(bold=True, color=accent))]],
+          ('Recommendation', '{{case.recommendation}}'), 'Investment',
+          [('Cost', '{{case.cost}}'), ('Benefit a year', '{{case.benefit}}'), ('Payback', '{{case.payback}}'),
+           ('Net present value', '{{case.npv}}')], 'Business case')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3052,6 +3129,7 @@ if __name__ == '__main__':
                  risk_response, escalation, lessons_workshop, engagement_plan,
                  raci, executive_status, risk_assessment, issue_summary,
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
-                 dependency_summary, benefits_summary, action_summary, risk_summary):
+                 dependency_summary, benefits_summary, action_summary, risk_summary,
+                 business_case):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
