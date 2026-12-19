@@ -8,8 +8,8 @@ retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
-issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary and
-dependency-summary.
+issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
+dependency-summary and benefits-summary.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -847,6 +847,23 @@ def dependency_summary(out):
                ('Outgoing', '{{dependencies.outgoing}}', '78350F'),
                ('Due in 30 days', '{{dependencies.due}}', 'F59E0B'),
                ('Met on time', '{{dependencies.ontime}}', '16A34A')])])
+
+
+def benefits_summary(out):
+    """Benefits register summary: benefits summary label with period on the right, title as project name and
+    subtitle; details with owner, benefits register and date, each line hidden when its value is missing; tiles at
+    period end for benefits, expected and realized value a year and benefits at risk; realization tiles for share
+    realized, benefits measured, on track and next review. Benefits to watch, realized value and outlook are document
+    content, as top level headings that flow continuously. Company, title and page X / Y footer."""
+    summary(out, 'benefits-summary.docx', 'Benefits register summary', '{{benefits.period}}', '713F12', 'FAF6EC',
+            [('Owner: {{benefits.owner}}', dict(bold=True)), ('Benefits register: {{benefits.log}}', {}),
+             ('Date: {{document.date}}', {})],
+            [('At period end', 'benefits status',
+              [('Benefits', '{{benefits.count}}', '475569'), ('Expected a year', '{{benefits.expected}}', '2563EB'),
+               ('Realized a year', '{{benefits.realized}}', '16A34A'), ('At risk', '{{benefits.risk}}', 'DC2626')]),
+             ('Realization', 'benefits realization',
+              [('Share realized', '{{benefits.share}}', '713F12'), ('Measured', '{{benefits.measured}}', '475569'),
+               ('On track', '{{benefits.ontrack}}', '16A34A'), ('Next review', '{{benefits.review}}', 'F59E0B')])])
 
 
 def issue_log(out):
@@ -2999,6 +3016,6 @@ if __name__ == '__main__':
                  risk_response, escalation, lessons_workshop, engagement_plan,
                  raci, executive_status, risk_assessment, issue_summary,
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
-                 dependency_summary):
+                 dependency_summary, benefits_summary):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
