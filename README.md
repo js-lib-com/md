@@ -753,6 +753,8 @@ have it, so their chapters start on a new page, while `proposal`, `business-case
 `phase-gate`, `lessons-learned`, `lessons-workshop`, `retrospective`, `closure-report`, `handover`, `release-notes`,
 `incident-report`, `minimal`, `academic`, `memo`, `policy`, `job-description`, `press-release`, `agenda`, `minutes`,
 `contract`, `nda` and `sla` flow continuously. A template without lists, thus without numbering part, is accepted too.
+Headings are numbered 1, 1.1 and so on, unless the template `heading 1` style is explicitly unnumbered, with Word
+numbering instance 0, `<w:numPr><w:numId w:val="0"/></w:numPr>`.
 
 `revisions.md` rows are added to the template table whose Alt Text title, from Word Table Properties, is `revisions`.
 Templates without table titles, e.g. derived from the built-in one before it had the title, use their second table. A

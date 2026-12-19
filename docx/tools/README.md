@@ -220,9 +220,11 @@ Notes:
   defaults, so set a realistic `w:sz` there.
 - Code blocks set font Consolas, 8 pt, blue color and a left border directly on runs and paragraphs; only spacing comes
   from `No Spacing`. Keep `No Spacing` without big spacing or font sizes.
-- Headings are numbered `1`, `1.1`, `1.1.1` by the generator, with numbering attached to each heading paragraph, not
-  to heading styles. A template heading style with its own `<w:numPr>` is overridden for generated headings; avoid it
-  anyway. Heading indentation comes from the heading styles.
+- Headings are numbered `1`, `1.1`, `1.1.1` by the generator, with numbering attached to each heading paragraph, not to
+  heading styles. A template heading style with its own `<w:numPr>` is overridden for generated headings; avoid it
+  anyway. The exception is numbering instance 0, `<w:numPr><w:numId w:val="0"/></w:numPr>`, which Word writes when
+  numbering is removed from a style: on `heading 1`, it turns heading numbers off for the whole document, e.g. for a CV.
+  Heading indentation comes from the heading styles.
 - Figure captions are plain body paragraphs, `Figure N - description`; the label comes from the `figure.label`
   property.
 - Titles in the template body, e.g. "Document Revisions" or "Contents", should use `Title` or a custom style, **not**

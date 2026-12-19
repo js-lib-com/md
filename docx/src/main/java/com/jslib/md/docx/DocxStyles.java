@@ -89,7 +89,28 @@ public final class DocxStyles {
 			}
 			ids.put(definition.id, id);
 		}
-		return new DocxStyles(ids, pageBreakBefore(stylesById, ids.get("Heading1")));
+		String heading1 = ids.get("Heading1");
+		return new DocxStyles(ids, pageBreakBefore(stylesById, heading1), !numberingOff(stylesById, heading1));
+	}
+
+	/**
+	 * Paragraph style, or a style it is based on, is explicitly unnumbered, with numbering instance 0, e.g.
+	 * <code>&lt;w:numPr&gt;&lt;w:numId w:val="0"/&gt;&lt;/w:numPr&gt;</code>, as Word writes for a style with numbering
+	 * removed. A style without numbering properties is not explicitly unnumbered.
+	 */
+	private static boolean numberingOff(Map<String, Element> stylesById, String id) {
+		Set<String> visited = new HashSet<>();
+		for (Element style = stylesById.get(id); style != null && visited.add(Wml.attr(style, "styleId"));) {
+			Element pPr = Wml.child(style, "pPr");
+			Element numPr = pPr != null ? Wml.child(pPr, "numPr") : null;
+			Element numId = numPr != null ? Wml.child(numPr, "numId") : null;
+			if (numId != null) {
+				return "0".equals(Wml.attr(numId, "val"));
+			}
+			Element basedOn = Wml.child(style, "basedOn");
+			style = basedOn != null ? stylesById.get(Wml.attr(basedOn, "val")) : null;
+		}
+		return false;
 	}
 
 	/**
@@ -172,14 +193,26 @@ public final class DocxStyles {
 	/** Top level heading style has page break before property, so every top level heading starts on a new page. */
 	private final boolean headingPageBreak;
 
-	private DocxStyles(Map<String, String> ids, boolean headingPageBreak) {
+	/** Headings are numbered, unless template heading 1 style is explicitly unnumbered. */
+	private final boolean headingNumbers;
+
+	private DocxStyles(Map<String, String> ids, boolean headingPageBreak, boolean headingNumbers) {
 		this.ids = ids;
 		this.headingPageBreak = headingPageBreak;
+		this.headingNumbers = headingNumbers;
 	}
 
 	/** Top level heading style starts a new page, from template heading 1 style <i>Page break before</i> option. */
 	public boolean headingPageBreak() {
 		return headingPageBreak;
+	}
+
+	/**
+	 * Headings are numbered, 1, 1.1 and so on; template heading 1 style with numbering instance 0, Word's explicit no
+	 * numbering, turns numbers off for all heading levels, e.g. for a CV.
+	 */
+	public boolean headingNumbers() {
+		return headingNumbers;
 	}
 
 	/** Document style ID for canonical style ID, e.g. <code>Titlu1</code> for <code>Heading1</code>. */

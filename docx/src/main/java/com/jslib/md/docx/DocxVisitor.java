@@ -153,8 +153,9 @@ public class DocxVisitor extends CustomVisitor {
 	// blocks
 
 	/**
-	 * Headings are numbered. If template heading 1 style has <i>Page break before</i> option, every top level heading,
-	 * except the first one, starts on a new page; the first one keeps the page of preceding template content.
+	 * Headings are numbered, unless template heading 1 style is explicitly unnumbered, with numbering instance 0. If
+	 * template heading 1 style has <i>Page break before</i> option, every top level heading, except the first one,
+	 * starts on a new page; the first one keeps the page of preceding template content.
 	 */
 	/**
 	 * Visit document content, then hide the mark of the empty paragraph after a table that ends the document and
@@ -193,7 +194,9 @@ public class DocxVisitor extends CustomVisitor {
 		if (heading.getLevel() == 1 && topHeadingsCount++ == 0 && styles.headingPageBreak()) {
 			Wml.property(Wml.pPr(currentParagraph), "pageBreakBefore", 0);
 		}
-		Wml.setNumbering(currentParagraph, heading.getLevel() - 1, numbering.getHeadingsNumId());
+		if (styles.headingNumbers()) {
+			Wml.setNumbering(currentParagraph, heading.getLevel() - 1, numbering.getHeadingsNumId());
+		}
 		visitChildren(heading);
 	}
 

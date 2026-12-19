@@ -156,6 +156,49 @@ public class DocxStylesTest {
 		assertThat(headingPageBreak(""), equalTo(true));
 	}
 
+	@Test
+	public void GivenHeading1NumberingOff_WhenInstall_ThenNoHeadingNumbers() throws IOException {
+		// direct property
+		assertThat(headingNumbers("<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/>"
+				+ "<w:pPr><w:numPr><w:numId w:val=\"0\"/></w:numPr></w:pPr></w:style>"), equalTo(false));
+		// inherited from base style
+		assertThat(headingNumbers("<w:style w:type=\"paragraph\" w:styleId=\"Section\"><w:name w:val=\"Section\"/>"
+				+ "<w:pPr><w:numPr><w:numId w:val=\"0\"/></w:numPr></w:pPr></w:style>"
+				+ "<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/><w:basedOn w:val=\"Section\"/></w:style>"), equalTo(false));
+		// numbered by template list, not explicitly off
+		assertThat(headingNumbers("<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/>"
+				+ "<w:pPr><w:numPr><w:numId w:val=\"3\"/></w:numPr></w:pPr></w:style>"), equalTo(true));
+		// template heading 1 without property and heading 1 missing from template
+		assertThat(headingNumbers("<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/></w:style>"), equalTo(true));
+		assertThat(headingNumbers(""), equalTo(true));
+	}
+
+	private static boolean headingNumbers(String styles) throws IOException {
+		String xml = "<w:styles " + W + "><w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/></w:style>"
+				+ styles + "</w:styles>";
+		return DocxStyles.install(new DocxDocument(new ByteArrayInputStream(packageWithoutNumbering(xml)))).headingNumbers();
+	}
+
+	@Test
+	public void GivenHeading1NumberingOff_WhenGenerate_ThenHeadingsWithoutNumbers() throws IOException {
+		// GIVEN
+		String styles = "<w:styles " + W + "><w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/></w:style>"
+				+ "<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/>"
+				+ "<w:pPr><w:numPr><w:numId w:val=\"0\"/></w:numPr></w:pPr></w:style></w:styles>";
+		DocxDocument document = new DocxDocument(new ByteArrayInputStream(packageWithoutNumbering(styles)));
+
+		// WHEN
+		TestDocuments.parse("# One\n\nText.\n\n## Two\n\n- item").accept(new DocxVisitor(document, ProjectProperties.empty()));
+
+		// THEN
+		List<XWPFParagraph> paragraphs = TestDocuments.reload(document).getParagraphs();
+		assertThat(paragraphs.stream().map(XWPFParagraph::getText).collect(Collectors.toList()), contains("One", "Text.", "Two", "item"));
+		assertThat(paragraphs.get(0).getNumID(), equalTo(null));
+		assertThat(paragraphs.get(2).getNumID(), equalTo(null));
+		// lists are still numbered
+		assertThat(paragraphs.get(3).getNumID() != null, equalTo(true));
+	}
+
 	private static boolean headingPageBreak(String styles) throws IOException {
 		String xml = "<w:styles " + W + "><w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/></w:style>"
 				+ styles + "</w:styles>";

@@ -202,7 +202,10 @@ def styles_xml(t):
                             + f'<w:color w:val="{color}"/><w:sz w:val="{hs}"/><w:szCs w:val="{hs}"/>')
         # generator starts top level headings, except the first one, on a new page if heading 1 style says so
         page_break = '<w:pageBreakBefore/>' if level == 1 and t.get('heading_page_break', True) else ''
-        ppr = (f'<w:keepNext/><w:keepLines/>{page_break}{border}<w:spacing w:before="{before}" w:after="{after}"/>'
+        # numbering instance 0 is Word's explicit no numbering; generator leaves headings unnumbered if heading 1 has it
+        no_numbers = '' if t.get('heading_numbers', True) else '<w:numPr><w:numId w:val="0"/></w:numPr>'
+        ppr = (f'<w:keepNext/><w:keepLines/>{page_break}{no_numbers}{border}'
+               f'<w:spacing w:before="{before}" w:after="{after}"/>'
                f'<w:jc w:val="left"/><w:outlineLvl w:val="{level - 1}"/>')
         headings += pstyle(f'Heading{level}', f'heading {level}', ppr, rp, extra='<w:uiPriority w:val="9"/>')
 
