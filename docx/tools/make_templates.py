@@ -11,7 +11,7 @@ escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-asse
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
 phase-gate, expense-report, incident-report, sla, policy,
-job-description and press-release.
+job-description, press-release and cv.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -326,8 +326,9 @@ def sect_pr(t, has_header, has_footer, title_page, has_first_footer=False):
             + ('<w:titlePg/>' if title_page else '') + '<w:docGrid w:linePitch="360"/></w:sectPr>')
 
 
-def write_docx(path, t, body, header=None, footer=None, title_page=False, first_footer=None):
-    """Write template; with title page, header and footer apply from second page and first footer to first page."""
+def write_docx(path, t, body, header=None, footer=None, title_page=False, first_footer=None, company='{{company.name}}'):
+    """Write template; with title page, header and footer apply from second page and first footer to first page.
+    Company is the Company document property, empty for personal documents, e.g. a CV."""
     document = (XML_DECL + f'<w:document {W_NS}><w:body>{body}'
                 + sect_pr(t, header is not None, footer is not None, title_page, first_footer is not None)
                 + '</w:body></w:document>')
@@ -368,7 +369,7 @@ def write_docx(path, t, body, header=None, footer=None, title_page=False, first_
         '<dc:creator>{{document.author}}</dc:creator><cp:lastModifiedBy>{{document.author}}</cp:lastModifiedBy>'
         '</cp:coreProperties>',
         'docProps/app.xml': XML_DECL + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
-        '<Application>Microsoft Office Word</Application><Company>{{company.name}}</Company></Properties>',
+        f'<Application>Microsoft Office Word</Application><Company>{company}</Company></Properties>',
         'word/_rels/document.xml.rels': XML_DECL + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
         + rels + '</Relationships>',
         'word/document.xml': document,
@@ -3261,6 +3262,49 @@ def press_release(out):
     write_docx(out / 'press-release.docx', t, body, None, footer)
 
 
+def cv(out):
+    """Curriculum vitae: name as title and headline as subtitle beside contact lines, email, phone, location and
+    website, each hidden when its value is missing; accent rule; profile box, shaded with a thick left bar, its label
+    kept when the summary is missing. Headings are unnumbered, from heading styles with numbering off: experience,
+    education, skills and languages are document content, as top level headings with a rule, that flow continuously,
+    roles and degrees as second level headings. Name and page X / Y footer; no company, not even as document property."""
+    accent, dark, muted, light = '0E7490', '1F2937', '6B7280', 'ECF6F8'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=21, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False, heading_numbers=False, h1_rule='CBD5E1', after=100,
+             heading_sizes=[22, 22, 21, 21, 21, 21], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(240, 100), (160, 20), (140, 20), (120, 20), (120, 20), (120, 20)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="48"/><w:szCs w:val="48"/>',
+             subtitle_ppr='<w:spacing w:after="0"/>',
+             subtitle_rpr=f'<w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # paragraph mark is 1 point, so that a contact line left empty collapses
+    contact_ppr = ('<w:spacing w:after="0" w:line="264" w:lineRule="auto"/><w:jc w:val="right"/>'
+                   '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    contact = ''.join(para(run(text, color=muted, size=19), 'NoSpacing', contact_ppr)
+                      for text in ('{{cv.email}}', '{{cv.phone}}', '{{cv.location}}', '{{cv.website}}'))
+    left_w = CONTENT_W * 62 // 100
+    # profile box: thick left bar, shaded; right border in shading color pads the text
+    box_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="36" w:space="10" w:color="{accent}"/>'
+               f'<w:right w:val="single" w:sz="4" w:space="8" w:color="{light}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="240" w:right="180"/>')
+    body = (layout_table('cv header', [left_w, CONTENT_W - left_w],
+                         [para(run('{{document.title}}'), 'Title') + para(run('{{document.subtitle}}'), 'Subtitle'),
+                          contact])
+            + para('', 'NoSpacing', f'<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="{accent}"/></w:pBdr>'
+                   '<w:spacing w:before="160" w:after="240"/>')
+            + para(run('Profile', bold=True, caps=True, color=accent, size=17, spacing=20), 'NoSpacing',
+                   box_ppr + '<w:spacing w:before="0" w:after="0"/>')
+            + para(run('{{cv.summary}}', size=21), 'NoSpacing',
+                   box_ppr + '<w:spacing w:before="0" w:after="0" w:line="276" w:lineRule="auto"/>')
+            + spacer(80))
+    footer = para(run('{{document.title}}') + run(' · Curriculum vitae') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'cv.docx', t, body, None, footer, company='')
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3284,6 +3328,6 @@ if __name__ == '__main__':
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
                  dependency_summary, benefits_summary, action_summary, risk_summary,
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
-                 sla, policy, job_description, press_release):
+                 sla, policy, job_description, press_release, cv):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

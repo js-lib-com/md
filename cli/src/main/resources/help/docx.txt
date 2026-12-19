@@ -52,7 +52,7 @@ Templates:
   assumptions-log, assumptions-summary, benefits-register, benefits-summary,
   budget, business-case, business-plan, change-log, change-request,
   change-summary, charter, closure-report, communication-plan, contract,
-  credit-note, dashboard, decision-log, decision-summary, default,
+  credit-note, cv, dashboard, decision-log, decision-summary, default,
   delivery-note, dependency-log, dependency-summary, engagement-plan,
   escalation, executive-status, expense-report, handover, hello-world,
   incident-report, invoice, issue-log, issue-summary, job-description,

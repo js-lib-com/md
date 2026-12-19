@@ -15,7 +15,7 @@ risk-summary, raci, communication-plan, budget, resource-plan,
 resource-request, procurement-plan, quality-plan, test-plan, test-report,
 change-request, phase-gate, lessons-learned, lessons-workshop,
 retrospective, closure-report, handover, release-notes, incident-report,
-minimal, academic, memo, policy, job-description, press-release, agenda,
+minimal, academic, memo, policy, job-description, press-release, cv, agenda,
 minutes, letter, invoice, quotation, purchase-order, delivery-note,
 credit-note, proforma-invoice, receipt, statement, payment-reminder,
 timesheet, expense-report, contract, nda, sla or hello-world.
