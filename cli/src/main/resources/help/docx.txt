@@ -57,7 +57,7 @@ Templates:
   escalation, executive-status, expense-report, handover, hello-world,
   incident-report, invoice, issue-log, issue-summary, job-description,
   kickoff, lessons-learned, lessons-register, lessons-summary,
-  lessons-workshop, letter, manual, memo, minimal, minutes, nda,
+  lessons-workshop, letter, manual, memo, minimal, minutes, nda, newsletter,
   payment-reminder, phase-gate, policy, press-release, procurement-plan,
   proforma-invoice, proposal, purchase-order, quality-plan, quotation, raci,
   receipt, release-notes, report, requirements, resource-plan,

@@ -11,7 +11,7 @@ escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-asse
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
 phase-gate, expense-report, incident-report, sla, policy,
-job-description, press-release, cv and sop.
+job-description, press-release, cv, sop and newsletter.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3321,6 +3321,53 @@ def sop(out):
            ('Frequency', '{{sop.frequency}}')], 'Procedure')
 
 
+def newsletter(out):
+    """Newsletter: masthead banner in accent color with title as newsletter name and issue number on the right,
+    subtitle as tagline and period on the right; in this issue box, shaded with a thick left bar, its label kept when
+    the contents line is missing. Headings are unnumbered, from heading styles with numbering off: articles are top
+    level headings with a rule, that flow continuously, with second level subheads. Company, newsletter name, issue,
+    contact and page X / Y footer."""
+    accent, dark, muted, light = 'B45309', '1F2937', '6B7280', 'FDF4E7'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=21, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False, heading_numbers=False, h1_rule='F3D9B5',
+             heading_sizes=[30, 23, 21, 21, 21, 21], heading_colors=[dark, accent, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(360, 120), (200, 60), (160, 40), (120, 40), (120, 40), (120, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>',
+             title_rpr='<w:b/><w:bCs/><w:color w:val="FFFFFF"/><w:sz w:val="60"/><w:szCs w:val="60"/>',
+             subtitle_ppr='<w:spacing w:after="0"/>',
+             subtitle_rpr='<w:color w:val="FDE9CF"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # left and right borders in shading color pad the banner text inside the shading; empty exact height paragraphs
+    # give shaded space above and below, since space before and after a paragraph is not shaded
+    banner_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="4" w:space="12" w:color="{accent}"/>'
+                  f'<w:right w:val="single" w:sz="4" w:space="12" w:color="{accent}"/></w:pBdr>'
+                  f'<w:shd w:val="clear" w:color="auto" w:fill="{accent}"/>'
+                  f'<w:tabs><w:tab w:val="right" w:pos="{CONTENT_W - 500}"/></w:tabs><w:ind w:left="250" w:right="250"/>')
+    banner_pad = para('', 'NoSpacing', banner_ppr + '<w:spacing w:after="0" w:line="320" w:lineRule="exact"/>')
+    # inside box: thick left bar, shaded; right border in shading color pads the text
+    box_ppr = (f'<w:pBdr><w:left w:val="single" w:sz="36" w:space="10" w:color="{accent}"/>'
+               f'<w:right w:val="single" w:sz="4" w:space="8" w:color="{light}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="240" w:right="180"/>')
+    body = (banner_pad
+            + para(run('{{document.title}}') + tab() + run('Issue {{newsletter.issue}}', bold=True, size=24), 'Title',
+                   banner_ppr)
+            + para(run('{{document.subtitle}}') + tab() + run('{{newsletter.period}}', color='FFFFFF', size=22),
+                   'Subtitle', banner_ppr)
+            + banner_pad
+            + spacer(240)
+            + para(run('In this issue', bold=True, caps=True, color=accent, size=17, spacing=20), 'NoSpacing',
+                   box_ppr + '<w:spacing w:before="0" w:after="0"/>')
+            + para(run('{{newsletter.inside}}', size=21), 'NoSpacing',
+                   box_ppr + '<w:spacing w:before="0" w:after="0" w:line="276" w:lineRule="auto"/>')
+            + spacer(60))
+    footer = para(run('{{company.name}}', bold=True) + run(' · {{document.title}}') + run(' · Issue {{newsletter.issue}}')
+                  + run(' · {{newsletter.contact}}') + tab() + tab() + field('PAGE') + run(' / ') + field('NUMPAGES'),
+                  'Footer')
+    write_docx(out / 'newsletter.docx', t, body, None, footer)
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3345,6 +3392,6 @@ if __name__ == '__main__':
                  dependency_summary, benefits_summary, action_summary, risk_summary,
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
                  sla, policy, job_description, press_release,
-                 cv, sop):
+                 cv, sop, newsletter):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
