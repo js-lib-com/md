@@ -16,8 +16,8 @@ resource-request, procurement-plan, quality-plan, test-plan, test-report,
 change-request, phase-gate, lessons-learned, lessons-workshop,
 retrospective, closure-report, handover, release-notes, incident-report,
 minimal, academic, memo, policy, sop, job-description, press-release, cv,
-newsletter, agenda, minutes, letter, invoice, quotation, purchase-order,
-delivery-note, credit-note, proforma-invoice, receipt, statement,
-payment-reminder, timesheet, expense-report, contract, nda, sla or
-hello-world.
+newsletter, certificate, agenda, minutes, letter, invoice, quotation,
+purchase-order, delivery-note, credit-note, proforma-invoice, receipt,
+statement, payment-reminder, timesheet, expense-report, contract, nda, sla
+or hello-world.
 See "mdt docx --help" for template authoring notes.

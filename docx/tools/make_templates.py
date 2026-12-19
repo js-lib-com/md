@@ -11,7 +11,7 @@ escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-asse
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
 phase-gate, expense-report, incident-report, sla, policy,
-job-description, press-release, cv, sop and newsletter.
+job-description, press-release, cv, sop, newsletter and certificate.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -320,9 +320,16 @@ def sect_pr(t, has_header, has_footer, title_page, has_first_footer=False):
         refs += '<w:footerReference w:type="default" r:id="rIdFooter"/>'
     size = (f'w:w="{PAGE_H}" w:h="{PAGE_W}" w:orient="landscape"' if t.get('landscape')
             else f'w:w="{PAGE_W}" w:h="{PAGE_H}"')
+    # page border, e.g. for a certificate: (style, size in eighths of a point, color), 24 points from page edge
+    borders = ''
+    if t.get('page_border'):
+        style, sz, color = t['page_border']
+        edge = f'w:val="{style}" w:sz="{sz}" w:space="24" w:color="{color}"'
+        borders = (f'<w:pgBorders w:offsetFrom="page"><w:top {edge}/><w:left {edge}/><w:bottom {edge}/>'
+                   f'<w:right {edge}/></w:pgBorders>')
     return (f'<w:sectPr>{refs}<w:pgSz {size} w:code="9"/>'
             f'<w:pgMar w:top="{MARGIN}" w:right="{MARGIN}" w:bottom="{MARGIN}" w:left="{MARGIN}" '
-            'w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="708"/>'
+            f'w:header="709" w:footer="709" w:gutter="0"/>{borders}<w:cols w:space="708"/>'
             + ('<w:titlePg/>' if title_page else '') + '<w:docGrid w:linePitch="360"/></w:sectPr>')
 
 
@@ -3368,6 +3375,55 @@ def newsletter(out):
     write_docx(out / 'newsletter.docx', t, body, None, footer)
 
 
+def certificate(out):
+    """Certificate, e.g. of completion or achievement, on one landscape page with a double page border: issuer from
+    company name, title, recipient on a rule, subtitle as reason, course or achievement and details line, each
+    centered and hidden when its value is missing; two signature blocks, each with name and role over a signature line;
+    certificate number and award date. No header or footer; document content is not expected."""
+    accent, dark, muted, light = '7C5A10', '1F2937', '6B7280', 'FBF6EA'
+    t = dict(body_font='Georgia', heading_font='Georgia', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             landscape=True, heading_page_break=False, page_border=('double', 18, accent),
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(240, 100), (200, 80), (160, 60), (120, 40), (120, 40), (120, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:before="120" w:after="240" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/>',
+             title_rpr=f'<w:color w:val="{accent}"/><w:sz w:val="64"/><w:szCs w:val="64"/>',
+             subtitle_ppr='<w:spacing w:after="120"/><w:jc w:val="center"/>',
+             subtitle_rpr=f'<w:i/><w:iCs/><w:color w:val="{muted}"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    center = '<w:jc w:val="center"/>'
+    # paragraph properties in schema order: borders, spacing, indentation, justification
+    line = lambda content, after=120, before=0, border='', ind='': para(
+        content, 'NoSpacing', f'{border}<w:spacing w:before="{before}" w:after="{after}"/>{ind}{center}')
+    name_w = LANDSCAPE_W * 60 // 100
+    side = (LANDSCAPE_W - name_w) // 2
+    # signature blocks set in from the page sides, with a gap between them
+    edge_w, sign_w = LANDSCAPE_W * 8 // 100, LANDSCAPE_W * 28 // 100
+    gap = LANDSCAPE_W - 2 * edge_w - 2 * sign_w
+
+    def signature(name, role):
+        rule = f'<w:pBdr><w:top w:val="single" w:sz="6" w:space="6" w:color="{muted}"/></w:pBdr>'
+        return (line(run(name, bold=True, size=22), 20, 1000, rule) + line(run(role, color=muted, size=19), 0))
+
+    body = (spacer(1100)
+            + line(run('{{company.name}}', bold=True, caps=True, color=accent, size=22, spacing=60), 120)
+            + para(run('{{document.title}}'), 'Title')
+            + line(run('This certifies that', italic=True, color=muted, size=24), 280)
+            + line(run('{{certificate.recipient}}', bold=True, size=48), 360,
+                   border=f'<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="6" w:color="{accent}"/></w:pBdr>',
+                   ind=f'<w:ind w:left="{side}" w:right="{side}"/>')
+            + line(run('{{document.subtitle}}', size=24), 80)
+            + line(run('{{certificate.course}}', bold=True, color=accent, size=32), 120)
+            + line(run('{{certificate.details}}', color=muted, size=20), 120)
+            + layout_table('certificate signatures', [edge_w, sign_w, gap, sign_w, edge_w],
+                           [para(''), signature('{{certificate.signer}}', '{{certificate.role}}'), para(''),
+                            signature('{{certificate.signer2}}', '{{certificate.role2}}'), para('')])
+            + line(run('Certificate no. {{certificate.number}}', color=muted, size=17)
+                   + run(' · Awarded {{document.date}}', color=muted, size=17), 0, 600))
+    write_docx(out / 'certificate.docx', t, body)
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3392,6 +3448,6 @@ if __name__ == '__main__':
                  dependency_summary, benefits_summary, action_summary, risk_summary,
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
                  sla, policy, job_description, press_release,
-                 cv, sop, newsletter):
+                 cv, sop, newsletter, certificate):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
