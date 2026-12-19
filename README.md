@@ -140,6 +140,7 @@ Built-in templates, all A4 except `hello-world`, which is US Letter:
 | `charter`              | Project charter: title block and project facts table with sponsor, manager, dates and budget                | no              |
 | `kickoff`              | Project kickoff: title banner, meeting details and start, finish, budget and team tiles                     | no              |
 | `schedule`             | Project schedule on landscape pages: details and start, finish, progress and milestone tiles                | no              |
+| `wbs`                  | Work breakdown structure on landscape pages: details and work package, effort, budget and deliverable tiles | no              |
 | `roadmap`              | Project roadmap on landscape pages: details line and now, next and later horizon blocks                     | no              |
 | `risk-register`        | Risk register on landscape pages: owner, review date and high, medium and low risk tiles                    | no              |
 | `risk-assessment`      | Risk assessment: facts table with risk appetite, assessment tiles and scoring matrix                        | no              |
@@ -372,6 +373,12 @@ status date, each line left out, label included, when its value is not set. Summ
 `schedule.finish`, `schedule.progress` and `schedule.milestone` (next milestone). Tasks, milestones and timeline tables
 are `#` headings in `document.md`, numbered and without page breaks; timeline bars can be drawn with block characters,
 e.g. `` `░░████░░` ``, which have the same width, so bars line up.
+
+`wbs`, a work breakdown structure, has the same layout as `risk-register` and shows details `wbs.owner`,
+`document.version`, `document.date` and `wbs.baseline`, each line left out, label included, when its value is not
+set. Summary tiles show `wbs.packages` (work packages), `wbs.effort`, `wbs.budget` and `wbs.deliverables`, added up by
+hand from the WBS. The WBS table, with codes such as 1 and 1.1 and summary rows in bold, and the WBS dictionary are `#`
+headings in `document.md`, numbered and without page breaks.
 
 `roadmap`, a project or product roadmap, uses A4 landscape pages and shows `document.title`, `document.subtitle` and a
 details line: `roadmap.owner`, `document.version`, `document.date` and `roadmap.horizon`, each part left out when its
@@ -725,7 +732,7 @@ not set: `company.name` as issuer, `document.title`, e.g. `Certificate of Comple
 `document.date` as award date. There is no header or footer, and `document.md` is usually left empty.
 
 `report`, `manual`, `specification`, `business-plan`, `proposal`, `business-case`, `statement-of-work`, `status-report`,
-`executive-status`, `dashboard`, `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`,
+`executive-status`, `dashboard`, `charter`, `requirements`, `kickoff`, `schedule`, `wbs`, `roadmap`, `risk-register`,
 `risk-assessment`, `risk-response`, `stakeholder-register`, `engagement-plan`, `issue-log`, `issue-summary`,
 `escalation`, `change-log`, `change-summary`, `decision-log`, `decision-summary`, `lessons-register`, `lessons-summary`,
 `assumptions-log`, `assumptions-summary`, `dependency-log`, `dependency-summary`, `benefits-register`,
@@ -775,7 +782,7 @@ from template are added with built-in definitions. Top level headings, except th
 the template `heading 1` style has the Word *Page break before* option, from Paragraph, Line and Page Breaks; built-in
 `default`, `report`, `manual`, `specification`, `business-plan`, `hello-world`, `letter` and the commercial templates
 have it, so their chapters start on a new page, while `proposal`, `business-case`, `statement-of-work`, `status-report`,
-`executive-status`, `dashboard`, `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`,
+`executive-status`, `dashboard`, `charter`, `requirements`, `kickoff`, `schedule`, `wbs`, `roadmap`, `risk-register`,
 `risk-assessment`, `risk-response`, `stakeholder-register`, `engagement-plan`, `issue-log`, `issue-summary`,
 `escalation`, `change-log`, `change-summary`, `decision-log`, `decision-summary`, `lessons-register`, `lessons-summary`,
 `assumptions-log`, `assumptions-summary`, `dependency-log`, `dependency-summary`, `benefits-register`,

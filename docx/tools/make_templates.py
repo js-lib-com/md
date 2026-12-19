@@ -11,7 +11,7 @@ escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-asse
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
 dependency-summary, benefits-summary, action-summary, risk-summary, business-case, statement-of-work,
 phase-gate, expense-report, incident-report, sla, policy,
-job-description, press-release, cv, sop, newsletter and certificate.
+job-description, press-release, cv, sop, newsletter, certificate and wbs.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3424,6 +3424,17 @@ def certificate(out):
     write_docx(out / 'certificate.docx', t, body)
 
 
+def wbs(out):
+    """Work breakdown structure on landscape pages: details with owner, version, date and baseline beside summary tiles
+    for work packages, effort, budget and deliverables. WBS table, with codes, and WBS dictionary are document content."""
+    accent = '3F6212'
+    register(out, 'wbs.docx', 'Work breakdown structure', 'wbs summary', accent, 'F2F6EC',
+             [('Owner: {{wbs.owner}}', dict(bold=True)), ('Version: {{document.version}}', {}),
+              ('Date: {{document.date}}', {}), ('Baseline: {{wbs.baseline}}', {})],
+             [('Work packages', '{{wbs.packages}}', accent), ('Effort', '{{wbs.effort}}', '2563EB'),
+              ('Budget', '{{wbs.budget}}', '16A34A'), ('Deliverables', '{{wbs.deliverables}}', 'F59E0B')])
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3448,6 +3459,6 @@ if __name__ == '__main__':
                  dependency_summary, benefits_summary, action_summary, risk_summary,
                  business_case, statement_of_work, phase_gate, expense_report, incident_report,
                  sla, policy, job_description, press_release,
-                 cv, sop, newsletter, certificate):
+                 cv, sop, newsletter, certificate, wbs):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
