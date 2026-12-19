@@ -8,7 +8,7 @@ retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
-issue-summary and change-summary.
+issue-summary, change-summary and decision-summary.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -687,88 +687,12 @@ def stakeholder_register(out):
               ('Monitor', '{{stakeholder.monitor}}', '94A3B8')])
 
 
-def issue_summary(out):
-    """Issue log summary: issue log summary label with period on the right, title as project name and subtitle;
-    details with owner, issue log and date, each line hidden when its value is missing; flow tiles for issues opened,
-    closed, net change and open now; age of open issues strip, from under a week to over three months, bars darker
-    as issues get older. Issues needing attention, open issues by priority and closed issues are document content, as
-    top level headings that flow continuously. Company, title and page X / Y footer."""
-    accent, dark, muted, light = '9A3412', '1F2937', '6B7280', 'FDF3EE'
-    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
-             heading_page_break=False,
-             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
-             heading_bold=[True] * 6, heading_italic=(5, 6),
-             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
-             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
-             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
-             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
-             subtitle_ppr='<w:spacing w:after="200"/>',
-             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
-             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
-    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
-    # so that a line left empty collapses
-    detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
-                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
-    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
-
-    def box(label, value, color, right=170):
-        # left border in shading color pads text inside the shading; right indent leaves a gap to the next box
-        ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{color}"/>'
-               f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
-               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="{right}"/>'
-               '<w:spacing w:after="0"/>')
-        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', ppr)
-                + para(run(value, bold=True, size=28, color=dark), 'NoSpacing', ppr))
-
-    tile_w = CONTENT_W // 4
-    widths = [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w]
-    caption = lambda text: para(run(text, bold=True, caps=True, color=accent, size=16, spacing=20), 'NoSpacing',
-                                '<w:spacing w:after="80"/>')
-    body = (para(run('Issue log summary', bold=True, caps=True, color=accent, size=20, spacing=30) + tab()
-                 + run('{{summary.period}}', bold=True, color=accent, size=22), 'NoSpacing',
-                 '<w:tabs><w:tab w:val="right" w:pos="' + str(CONTENT_W) + '"/></w:tabs><w:spacing w:after="60"/>')
-            + para(run('{{document.title}}'), 'Title')
-            + para(run('{{document.subtitle}}'), 'Subtitle')
-            + detail('Owner: {{summary.owner}}', bold=True)
-            + detail('Issue log: {{summary.log}}')
-            + detail('Date: {{document.date}}')
-            + spacer(240)
-            + caption('This period')
-            + layout_table('issue flow', widths,
-                           [box('Opened', '{{summary.opened}}', 'DC2626'),
-                            box('Closed', '{{summary.closed}}', '16A34A'),
-                            box('Net change', '{{summary.net}}', '475569'),
-                            box('Open now', '{{summary.open}}', accent)])
-            + spacer(240)
-            + caption('Age of open issues')
-            + layout_table('issue age', widths,
-                           [box('Under 1 week', '{{summary.week}}', 'FCD9C4'),
-                            box('1 to 4 weeks', '{{summary.month}}', 'F59E6B'),
-                            box('1 to 3 months', '{{summary.quarter}}', 'EA580C'),
-                            box('Over 3 months', '{{summary.older}}', '7C2D12')])
-            + spacer(120))
-    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
-                  + field('NUMPAGES'), 'Footer')
-    write_docx(out / 'issue-summary.docx', t, body, None, footer)
-
-
-def issue_log(out):
-    """Issue log on landscape pages: details with owner, version, date and next review beside summary tiles for open,
-    high priority, overdue and closed issues. Open and closed issues tables are document content."""
-    register(out, 'issue-log.docx', 'Issue log', 'issue summary', 'B45309', 'FDF6EC',
-             [('Owner: {{issue.owner}}', dict(bold=True)), ('Version: {{document.version}}', {}),
-              ('Date: {{document.date}}', {}), ('Next review: {{issue.review}}', {})],
-             [('Open', '{{issue.open}}', '475569'), ('High priority', '{{issue.high}}', 'DC2626'),
-              ('Overdue', '{{issue.overdue}}', 'F59E0B'), ('Closed', '{{issue.closed}}', '16A34A')])
-
-
-def change_summary(out):
-    """Change summary: change summary label with period on the right, title as project name and subtitle; details
-    with owner, change board, change log and date, each line hidden when its value is missing; this period tiles for
-    raised, approved, rejected and pending changes; approved to date tiles for cost and schedule impact, contingency
-    used and contingency left. Decisions needed, approved changes and outlook are document content, as top level
+def summary(out, file_name, label, period, accent, light, details, rows):
+    """Periodic summary of a log, e.g. issues or changes: label with period on the right, title as project name and
+    subtitle; details lines, each hidden when its value is missing; rows of four tiles, each row a (caption, table
+    caption, tiles) tuple and each tile a (label, value, bar color) tuple. Sections are document content, as top level
     headings that flow continuously. Company, title and page X / Y footer."""
-    accent, dark, muted, light = '155E75', '1F2937', '6B7280', 'EDF6F8'
+    dark, muted = '1F2937', '6B7280'
     t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
              heading_page_break=False,
              heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
@@ -784,7 +708,6 @@ def change_summary(out):
     # so that a line left empty collapses
     detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
                   '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
-    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
 
     def box(label, value, color):
         # left border in shading color pads tile text inside the shading
@@ -797,34 +720,84 @@ def change_summary(out):
 
     tile_w = CONTENT_W // 4
     widths = [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w]
-    caption = lambda text: para(run(text, bold=True, caps=True, color=accent, size=16, spacing=20), 'NoSpacing',
-                                '<w:spacing w:after="80"/>')
-    body = (para(run('Change summary', bold=True, caps=True, color=accent, size=20, spacing=30) + tab()
-                 + run('{{changes.period}}', bold=True, color=accent, size=22), 'NoSpacing',
+    body = (para(run(label, bold=True, caps=True, color=accent, size=20, spacing=30) + tab()
+                 + run(period, bold=True, color=accent, size=22), 'NoSpacing',
                  '<w:tabs><w:tab w:val="right" w:pos="' + str(CONTENT_W) + '"/></w:tabs><w:spacing w:after="60"/>')
             + para(run('{{document.title}}'), 'Title')
             + para(run('{{document.subtitle}}'), 'Subtitle')
-            + detail('Owner: {{changes.owner}}', bold=True)
-            + detail('Change board: {{changes.board}}')
-            + detail('Change log: {{changes.log}}')
-            + detail('Date: {{document.date}}')
-            + spacer(240)
-            + caption('This period')
-            + layout_table('change flow', widths,
-                           [box('Raised', '{{changes.raised}}', '475569'),
-                            box('Approved', '{{changes.approved}}', '16A34A'),
-                            box('Rejected', '{{changes.rejected}}', 'DC2626'),
-                            box('Pending', '{{changes.pending}}', 'F59E0B')])
-            + spacer(240)
-            + caption('Approved to date')
-            + layout_table('change impact', widths,
-                           [box('Cost', '{{changes.cost}}', accent), box('Schedule', '{{changes.schedule}}', accent),
-                            box('Contingency used', '{{changes.used}}', 'F59E0B'),
-                            box('Contingency left', '{{changes.left}}', '16A34A')])
-            + spacer(120))
+            + ''.join(para(run(text, **props), 'NoSpacing', detail_ppr) for text, props in details))
+    for caption, table_caption, tiles in rows:
+        body += (spacer(240)
+                 + para(run(caption, bold=True, caps=True, color=accent, size=16, spacing=20), 'NoSpacing',
+                        '<w:spacing w:after="80"/>')
+                 + layout_table(table_caption, widths, [box(*tile) for tile in tiles]))
+    body += spacer(120)
     footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
                   + field('NUMPAGES'), 'Footer')
-    write_docx(out / 'change-summary.docx', t, body, None, footer)
+    write_docx(out / file_name, t, body, None, footer)
+
+
+def issue_summary(out):
+    """Issue log summary: issue log summary label with period on the right, title as project name and subtitle;
+    details with owner, issue log and date, each line hidden when its value is missing; flow tiles for issues opened,
+    closed, net change and open now; age of open issues strip, from under a week to over three months, bars darker
+    as issues get older. Issues needing attention, open issues by priority and closed issues are document content, as
+    top level headings that flow continuously. Company, title and page X / Y footer."""
+    summary(out, 'issue-summary.docx', 'Issue log summary', '{{summary.period}}', '9A3412', 'FDF3EE',
+            [('Owner: {{summary.owner}}', dict(bold=True)), ('Issue log: {{summary.log}}', {}),
+             ('Date: {{document.date}}', {})],
+            [('This period', 'issue flow',
+              [('Opened', '{{summary.opened}}', 'DC2626'), ('Closed', '{{summary.closed}}', '16A34A'),
+               ('Net change', '{{summary.net}}', '475569'), ('Open now', '{{summary.open}}', '9A3412')]),
+             ('Age of open issues', 'issue age',
+              [('Under 1 week', '{{summary.week}}', 'FCD9C4'), ('1 to 4 weeks', '{{summary.month}}', 'F59E6B'),
+               ('1 to 3 months', '{{summary.quarter}}', 'EA580C'), ('Over 3 months', '{{summary.older}}', '7C2D12')])])
+
+
+def change_summary(out):
+    """Change summary: change summary label with period on the right, title as project name and subtitle; details
+    with owner, change board, change log and date, each line hidden when its value is missing; this period tiles for
+    raised, approved, rejected and pending changes; approved to date tiles for cost and schedule impact, contingency
+    used and contingency left. Decisions needed, approved changes and outlook are document content, as top level
+    headings that flow continuously. Company, title and page X / Y footer."""
+    summary(out, 'change-summary.docx', 'Change summary', '{{changes.period}}', '155E75', 'EDF6F8',
+            [('Owner: {{changes.owner}}', dict(bold=True)), ('Change board: {{changes.board}}', {}),
+             ('Change log: {{changes.log}}', {}), ('Date: {{document.date}}', {})],
+            [('This period', 'change flow',
+              [('Raised', '{{changes.raised}}', '475569'), ('Approved', '{{changes.approved}}', '16A34A'),
+               ('Rejected', '{{changes.rejected}}', 'DC2626'), ('Pending', '{{changes.pending}}', 'F59E0B')]),
+             ('Approved to date', 'change impact',
+              [('Cost', '{{changes.cost}}', '155E75'), ('Schedule', '{{changes.schedule}}', '155E75'),
+               ('Contingency used', '{{changes.used}}', 'F59E0B'),
+               ('Contingency left', '{{changes.left}}', '16A34A')])])
+
+
+def decision_summary(out):
+    """Decision summary: decision summary label with period on the right, title as project name and subtitle;
+    details with owner, decision body, decision log and date, each line hidden when its value is missing; this period
+    tiles for decided, pending, overdue and revisited decisions; decision speed tiles for average days to decide,
+    oldest pending, decided on time and escalated. Decisions needed, decisions taken and outlook are document content,
+    as top level headings that flow continuously. Company, title and page X / Y footer."""
+    summary(out, 'decision-summary.docx', 'Decision summary', '{{decisions.period}}', '44403C', 'F5F5F4',
+            [('Owner: {{decisions.owner}}', dict(bold=True)), ('Decided by: {{decisions.body}}', {}),
+             ('Decision log: {{decisions.log}}', {}), ('Date: {{document.date}}', {})],
+            [('This period', 'decision flow',
+              [('Decided', '{{decisions.decided}}', '16A34A'), ('Pending', '{{decisions.pending}}', 'F59E0B'),
+               ('Overdue', '{{decisions.overdue}}', 'DC2626'), ('Revisited', '{{decisions.revisited}}', '475569')]),
+             ('Decision speed', 'decision speed',
+              [('Days to decide', '{{decisions.days}}', '44403C'), ('Oldest pending', '{{decisions.oldest}}', 'F59E0B'),
+               ('Decided on time', '{{decisions.ontime}}', '16A34A'),
+               ('Escalated', '{{decisions.escalated}}', 'DC2626')])])
+
+
+def issue_log(out):
+    """Issue log on landscape pages: details with owner, version, date and next review beside summary tiles for open,
+    high priority, overdue and closed issues. Open and closed issues tables are document content."""
+    register(out, 'issue-log.docx', 'Issue log', 'issue summary', 'B45309', 'FDF6EC',
+             [('Owner: {{issue.owner}}', dict(bold=True)), ('Version: {{document.version}}', {}),
+              ('Date: {{document.date}}', {}), ('Next review: {{issue.review}}', {})],
+             [('Open', '{{issue.open}}', '475569'), ('High priority', '{{issue.high}}', 'DC2626'),
+              ('Overdue', '{{issue.overdue}}', 'F59E0B'), ('Closed', '{{issue.closed}}', '16A34A')])
 
 
 def change_log(out):
@@ -2966,6 +2939,6 @@ if __name__ == '__main__':
                  resource_request, test_plan, test_report,
                  risk_response, escalation, lessons_workshop, engagement_plan,
                  raci, executive_status, risk_assessment, issue_summary,
-                 change_summary):
+                 change_summary, decision_summary):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
