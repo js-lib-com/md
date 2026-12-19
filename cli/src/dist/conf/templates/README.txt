@@ -10,11 +10,11 @@ stakeholder-register, engagement-plan, issue-log, issue-summary, escalation,
 change-log, change-summary, decision-log, decision-summary,
 lessons-register, lessons-summary, assumptions-log, assumptions-summary,
 dependency-log, dependency-summary, benefits-register, benefits-summary,
-action-log, action-summary, raci, communication-plan, budget, resource-plan,
-resource-request, procurement-plan, quality-plan, test-plan, test-report,
-change-request, lessons-learned, lessons-workshop, retrospective,
-closure-report, handover, release-notes, minimal, academic, memo, agenda,
-minutes, letter, invoice, quotation, purchase-order, delivery-note,
-credit-note, proforma-invoice, receipt, statement, payment-reminder,
-timesheet, contract, nda or hello-world.
+action-log, action-summary, risk-summary, raci, communication-plan, budget,
+resource-plan, resource-request, procurement-plan, quality-plan, test-plan,
+test-report, change-request, lessons-learned, lessons-workshop,
+retrospective, closure-report, handover, release-notes, minimal, academic,
+memo, agenda, minutes, letter, invoice, quotation, purchase-order,
+delivery-note, credit-note, proforma-invoice, receipt, statement,
+payment-reminder, timesheet, contract, nda or hello-world.
 See "mdt docx --help" for template authoring notes.

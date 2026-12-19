@@ -9,7 +9,8 @@ change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
 issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary,
-dependency-summary, benefits-summary and action-summary.
+dependency-summary, benefits-summary, action-summary
+and risk-summary.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -3012,6 +3013,24 @@ def nda(out):
                      'Confidentiality period: {{nda.term}}'),
               footer_right='Confidential')
 
+def risk_summary(out):
+    """Risk register summary: risk summary label with period on the right, title as project name and subtitle; details
+    with owner, risk register and date, each line hidden when its value is missing; this period tiles for risks raised,
+    closed, open now and high; exposure tiles for trend, responses overdue, risks become issues and contingency left.
+    Top risks, closed risks and outlook are document content, as top level headings that flow continuously. Company,
+    title and page X / Y footer."""
+    summary(out, 'risk-summary.docx', 'Risk register summary', '{{risk.period}}', '7F1D1D', 'FBF0F0',
+            [('Owner: {{risk.owner}}', dict(bold=True)), ('Risk register: {{risk.log}}', {}),
+             ('Date: {{document.date}}', {})],
+            [('This period', 'risk flow',
+              [('Raised', '{{risk.raised}}', '475569'), ('Closed', '{{risk.closed}}', '16A34A'),
+               ('Open now', '{{risk.total}}', '7F1D1D'), ('High', '{{risk.high}}', 'DC2626')]),
+             ('Exposure', 'risk exposure',
+              [('Trend', '{{risk.trend}}', '7F1D1D'), ('Responses overdue', '{{risk.overdue}}', 'F59E0B'),
+               ('Became issues', '{{risk.issues}}', 'DC2626'),
+               ('Contingency left', '{{risk.contingency}}', '16A34A')])])
+
+
 if __name__ == '__main__':
     default_out = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'resources' / 'templates'
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else default_out
@@ -3033,6 +3052,6 @@ if __name__ == '__main__':
                  risk_response, escalation, lessons_workshop, engagement_plan,
                  raci, executive_status, risk_assessment, issue_summary,
                  change_summary, decision_summary, lessons_summary, assumptions_summary,
-                 dependency_summary, benefits_summary, action_summary):
+                 dependency_summary, benefits_summary, action_summary, risk_summary):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
