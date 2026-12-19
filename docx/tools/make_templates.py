@@ -8,7 +8,8 @@ retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
 escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
-issue-summary, change-summary, decision-summary, lessons-summary and assumptions-summary.
+issue-summary, change-summary, decision-summary, lessons-summary, assumptions-summary and
+dependency-summary.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -827,6 +828,25 @@ def assumptions_summary(out):
                ('Overdue', '{{assumptions.overdue}}', 'DC2626'),
                ('High impact open', '{{assumptions.high}}', 'F59E0B'),
                ('Now risk or issue', '{{assumptions.became}}', '475569')])])
+
+
+def dependency_summary(out):
+    """Dependency log summary: dependency summary label with period on the right, title as project name and subtitle;
+    details with owner, dependency log and date, each line hidden when its value is missing; status tiles for tracked,
+    met, at risk and late dependencies; direction and timing tiles for incoming and outgoing dependencies, due within
+    30 days and met on time. Dependencies to watch, met dependencies and outlook are document content, as top level
+    headings that flow continuously. Company, title and page X / Y footer."""
+    summary(out, 'dependency-summary.docx', 'Dependency log summary', '{{dependencies.period}}', '78350F', 'FAF5EE',
+            [('Owner: {{dependencies.owner}}', dict(bold=True)), ('Dependency log: {{dependencies.log}}', {}),
+             ('Date: {{document.date}}', {})],
+            [('Status at period end', 'dependency status',
+              [('Tracked', '{{dependencies.tracked}}', '475569'), ('Met', '{{dependencies.met}}', '16A34A'),
+               ('At risk', '{{dependencies.risk}}', 'F59E0B'), ('Late', '{{dependencies.late}}', 'DC2626')]),
+             ('Direction and timing', 'dependency timing',
+              [('Incoming', '{{dependencies.incoming}}', '78350F'),
+               ('Outgoing', '{{dependencies.outgoing}}', '78350F'),
+               ('Due in 30 days', '{{dependencies.due}}', 'F59E0B'),
+               ('Met on time', '{{dependencies.ontime}}', '16A34A')])])
 
 
 def issue_log(out):
@@ -2978,6 +2998,7 @@ if __name__ == '__main__':
                  resource_request, test_plan, test_report,
                  risk_response, escalation, lessons_workshop, engagement_plan,
                  raci, executive_status, risk_assessment, issue_summary,
-                 change_summary, decision_summary, lessons_summary, assumptions_summary):
+                 change_summary, decision_summary, lessons_summary, assumptions_summary,
+                 dependency_summary):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))
