@@ -7,8 +7,8 @@ communication-plan, agenda, budget, issue-log, quality-plan, handover, kickoff,
 retrospective, requirements, roadmap, dashboard, resource-plan, procurement-plan,
 change-log, decision-log, lessons-register, assumptions-log, dependency-log,
 benefits-register, action-log, resource-request, test-plan, test-report, risk-response,
-escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment and
-issue-summary.
+escalation, lessons-workshop, engagement-plan, raci, executive-status, risk-assessment,
+issue-summary and change-summary.
 
 Usage: python docx/tools/make_templates.py [output-dir]
 
@@ -760,6 +760,71 @@ def issue_log(out):
               ('Date: {{document.date}}', {}), ('Next review: {{issue.review}}', {})],
              [('Open', '{{issue.open}}', '475569'), ('High priority', '{{issue.high}}', 'DC2626'),
               ('Overdue', '{{issue.overdue}}', 'F59E0B'), ('Closed', '{{issue.closed}}', '16A34A')])
+
+
+def change_summary(out):
+    """Change summary: change summary label with period on the right, title as project name and subtitle; details
+    with owner, change board, change log and date, each line hidden when its value is missing; this period tiles for
+    raised, approved, rejected and pending changes; approved to date tiles for cost and schedule impact, contingency
+    used and contingency left. Decisions needed, approved changes and outlook are document content, as top level
+    headings that flow continuously. Company, title and page X / Y footer."""
+    accent, dark, muted, light = '155E75', '1F2937', '6B7280', 'EDF6F8'
+    t = dict(body_font='Calibri', heading_font='Calibri', body_size=22, text=dark, accent=accent, muted=muted, light=light,
+             heading_page_break=False,
+             heading_sizes=[26, 23, 22, 22, 22, 22], heading_colors=[accent, dark, dark, dark, muted, muted],
+             heading_bold=[True] * 6, heading_italic=(5, 6),
+             heading_spacing=[(320, 100), (240, 80), (200, 60), (160, 40), (160, 40), (160, 40)],
+             table_header_fill=accent, table_header_text='FFFFFF', table_bands=True, quote_bar=accent,
+             title_ppr='<w:spacing w:after="40" w:line="240" w:lineRule="auto"/>',
+             title_rpr=f'<w:b/><w:bCs/><w:color w:val="{dark}"/><w:sz w:val="40"/><w:szCs w:val="40"/>',
+             subtitle_ppr='<w:spacing w:after="200"/>',
+             subtitle_rpr=f'<w:color w:val="{muted}"/><w:sz w:val="26"/><w:szCs w:val="26"/>',
+             front_rpr=f'<w:b/><w:bCs/><w:color w:val="{accent}"/><w:sz w:val="26"/><w:szCs w:val="26"/>')
+    # label and value share one text element, so that a missing value hides the whole line; paragraph mark is 1 point,
+    # so that a line left empty collapses
+    detail_ppr = ('<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>'
+                  '<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>')
+    detail = lambda text, **p: para(run(text, **p), 'NoSpacing', detail_ppr)
+
+    def box(label, value, color):
+        # left border in shading color pads tile text inside the shading
+        ppr = (f'<w:pBdr><w:top w:val="single" w:sz="24" w:space="4" w:color="{color}"/>'
+               f'<w:left w:val="single" w:sz="4" w:space="6" w:color="{light}"/></w:pBdr>'
+               f'<w:shd w:val="clear" w:color="auto" w:fill="{light}"/><w:ind w:left="130" w:right="170"/>'
+               '<w:spacing w:after="0"/>')
+        return (para(run(label, bold=True, caps=True, color=muted, size=16, spacing=20), 'NoSpacing', ppr)
+                + para(run(value, bold=True, size=28, color=dark), 'NoSpacing', ppr))
+
+    tile_w = CONTENT_W // 4
+    widths = [tile_w, tile_w, tile_w, CONTENT_W - 3 * tile_w]
+    caption = lambda text: para(run(text, bold=True, caps=True, color=accent, size=16, spacing=20), 'NoSpacing',
+                                '<w:spacing w:after="80"/>')
+    body = (para(run('Change summary', bold=True, caps=True, color=accent, size=20, spacing=30) + tab()
+                 + run('{{changes.period}}', bold=True, color=accent, size=22), 'NoSpacing',
+                 '<w:tabs><w:tab w:val="right" w:pos="' + str(CONTENT_W) + '"/></w:tabs><w:spacing w:after="60"/>')
+            + para(run('{{document.title}}'), 'Title')
+            + para(run('{{document.subtitle}}'), 'Subtitle')
+            + detail('Owner: {{changes.owner}}', bold=True)
+            + detail('Change board: {{changes.board}}')
+            + detail('Change log: {{changes.log}}')
+            + detail('Date: {{document.date}}')
+            + spacer(240)
+            + caption('This period')
+            + layout_table('change flow', widths,
+                           [box('Raised', '{{changes.raised}}', '475569'),
+                            box('Approved', '{{changes.approved}}', '16A34A'),
+                            box('Rejected', '{{changes.rejected}}', 'DC2626'),
+                            box('Pending', '{{changes.pending}}', 'F59E0B')])
+            + spacer(240)
+            + caption('Approved to date')
+            + layout_table('change impact', widths,
+                           [box('Cost', '{{changes.cost}}', accent), box('Schedule', '{{changes.schedule}}', accent),
+                            box('Contingency used', '{{changes.used}}', 'F59E0B'),
+                            box('Contingency left', '{{changes.left}}', '16A34A')])
+            + spacer(120))
+    footer = para(run('{{company.name}}') + run(' · {{document.title}}') + tab() + tab() + field('PAGE') + run(' / ')
+                  + field('NUMPAGES'), 'Footer')
+    write_docx(out / 'change-summary.docx', t, body, None, footer)
 
 
 def change_log(out):
@@ -2900,6 +2965,7 @@ if __name__ == '__main__':
                  benefits_register, action_log,
                  resource_request, test_plan, test_report,
                  risk_response, escalation, lessons_workshop, engagement_plan,
-                 raci, executive_status, risk_assessment, issue_summary):
+                 raci, executive_status, risk_assessment, issue_summary,
+                 change_summary):
         make(out)
         print('Created', out / (make.__name__.replace('_', '-') + '.docx'))

@@ -13,10 +13,10 @@ shell tools, can do the conversion without reading the generator source. Facts b
 `kickoff`, `retrospective`, `requirements`, `roadmap`, `dashboard`, `resource-plan`, `procurement-plan`, `change-log`,
 `decision-log`, `lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`,
 `resource-request`, `test-plan`, `test-report`, `risk-response`, `escalation`, `lessons-workshop`, `engagement-plan`,
-`raci`, `executive-status`, `risk-assessment` and `issue-summary` templates from scratch and is a working reference for
-every rule below. Every built-in template also needs a sample, `docx/src/main/resources/samples/<name>/`, with
-`document.properties` setting every variable of the template and `document.md` with the content it expects; a test
-generates every sample and fails on a missing sample or variable.
+`raci`, `executive-status`, `risk-assessment`, `issue-summary` and `change-summary` templates from scratch and is a
+working reference for every rule below. Every built-in template also needs a sample,
+`docx/src/main/resources/samples/<name>/`, with `document.properties` setting every variable of the template and
+`document.md` with the content it expects; a test generates every sample and fails on a missing sample or variable.
 
 ## How the generator uses a template
 
@@ -123,9 +123,10 @@ Conventional names used by the built-in templates: `document.subtitle`, `documen
 `assessment.owner`, `assessment.scope`, `assessment.appetite`, `assessment.review`, `assessment.assessed`,
 `assessment.above`, `assessment.highest`, `assessment.new`, `summary.period`, `summary.owner`, `summary.log`,
 `summary.opened`, `summary.closed`, `summary.net`, `summary.open`, `summary.week`, `summary.month`, `summary.quarter`,
-`summary.older`, `contract.number`, `contract.place`, `contract.party1`, `contract.party2`, `company.representative`,
-`company.role`, `recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when
-they fit, so that existing `document.properties` files work with the new template.
+`summary.older`, `changes.period`, `changes.log`, `changes.cost`, `changes.schedule`, `changes.used`, `changes.left`,
+`contract.number`, `contract.place`, `contract.party1`, `contract.party2`, `company.representative`, `company.role`,
+`recipient.registration`, `recipient.role`, `nda.purpose`, `nda.effective`, `nda.term`. Reuse them when they fit, so
+that existing `document.properties` files work with the new template.
 
 ### Missing values hide their text element
 
@@ -200,11 +201,11 @@ Notes:
   content. Without the property top level headings follow each other, as in the built-in `proposal`, `status-report`,
   `executive-status`, `dashboard`, `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`,
   `risk-assessment`, `risk-response`, `stakeholder-register`, `issue-log`, `issue-summary`, `escalation`, `change-log`,
-  `decision-log`, `lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`, `raci`,
-  `communication-plan`, `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`,
-  `test-report`, `change-request`, `lessons-learned`, `lessons-workshop`, `engagement-plan`, `retrospective`,
-  `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract` and
-  `nda` templates. Keep the property of the source document unless asked otherwise.
+  `change-summary`, `decision-log`, `lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`,
+  `action-log`, `raci`, `communication-plan`, `budget`, `resource-plan`, `resource-request`, `procurement-plan`,
+  `quality-plan`, `test-plan`, `test-report`, `change-request`, `lessons-learned`, `lessons-workshop`,
+  `engagement-plan`, `retrospective`, `closure-report`, `handover`, `release-notes`, `minimal`, `academic`, `memo`,
+  `agenda`, `minutes`, `contract` and `nda` templates. Keep the property of the source document unless asked otherwise.
 - Generated tables use `tblLook` `04A0`: the table style `firstRow` and `firstCol` conditional formats apply, banded
   rows too; there is no last row or last column formatting.
 - Table columns width is computed from text length and the font size of the default paragraph style, or document

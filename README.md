@@ -148,6 +148,7 @@ Built-in templates, all A4 except `hello-world`, which is US Letter:
 | `issue-summary`        | Issue log summary: period, details, issue flow tiles and age of open issues strip                           | no              |
 | `escalation`           | Issue escalation: number on the label line, facts table, decision needed box and impact tiles               | no              |
 | `change-log`           | Change log on landscape pages: details beside raised, approved, rejected and pending change tiles           | no              |
+| `change-summary`       | Change summary: period, details, change flow tiles and approved impact and contingency tiles                | no              |
 | `decision-log`         | Decision log on landscape pages: details beside decided, pending, overdue and revisited tiles               | no              |
 | `lessons-register`     | Lessons register on landscape pages: details beside logged, applied, open and shared tiles                  | no              |
 | `assumptions-log`      | Assumptions log on landscape pages: details beside logged, validated, open and invalid tiles                | no              |
@@ -391,6 +392,14 @@ when the question is not set. Tiles show `escalation.issue`, e.g. the issue log 
 `escalation.schedule` and `escalation.cost` impact. Issue, options, recommendation and decision are `#` headings in
 `document.md`.
 
+`change-summary`, a change summary for the change board or steering group, reports changes without the full log and
+shares `changes.*` names with `change-log`: `changes.period` on the right of the label line, `document.title` and
+`document.subtitle`, then details `changes.owner`, `changes.board`, `changes.log` (change log version) and
+`document.date`, each line left out when its value is not set. This period tiles show `changes.raised`,
+`changes.approved`, `changes.rejected` and `changes.pending`; approved to date tiles show `changes.cost`,
+`changes.schedule`, `changes.used` (contingency used) and `changes.left` (contingency left). Decisions needed, approved
+changes and outlook are `#` headings in `document.md`.
+
 `change-log`, a project change log on landscape pages, has the same layout as `issue-log`: details `changes.owner`,
 `changes.board` (change board), `document.version`, `document.date` and `changes.review` (next review), each line left
 out when its value is not set, beside tiles for `changes.raised`, `changes.approved`, `changes.rejected` and
@@ -555,8 +564,8 @@ its label, and has "Confidential" in every page footer. Definitions, obligations
 
 `report`, `manual`, `specification`, `business-plan`, `proposal`, `status-report`, `executive-status`, `dashboard`,
 `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-assessment`, `risk-response`,
-`stakeholder-register`, `engagement-plan`, `issue-log`, `issue-summary`, `escalation`, `change-log`, `decision-log`,
-`lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`, `raci`,
+`stakeholder-register`, `engagement-plan`, `issue-log`, `issue-summary`, `escalation`, `change-log`, `change-summary`,
+`decision-log`, `lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`, `raci`,
 `communication-plan`, `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`,
 `test-report`, `change-request`, `lessons-learned`, `lessons-workshop`, `retrospective`, `closure-report`, `handover`,
 `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `letter`, `invoice`, `quotation`, `purchase-order`,
@@ -602,8 +611,8 @@ the template `heading 1` style has the Word *Page break before* option, from Par
 `default`, `report`, `manual`, `specification`, `business-plan`, `hello-world`, `letter` and the commercial templates
 have it, so their chapters start on a new page, while `proposal`, `status-report`, `executive-status`, `dashboard`,
 `charter`, `requirements`, `kickoff`, `schedule`, `roadmap`, `risk-register`, `risk-assessment`, `risk-response`,
-`stakeholder-register`, `engagement-plan`, `issue-log`, `issue-summary`, `escalation`, `change-log`, `decision-log`,
-`lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`, `raci`,
+`stakeholder-register`, `engagement-plan`, `issue-log`, `issue-summary`, `escalation`, `change-log`, `change-summary`,
+`decision-log`, `lessons-register`, `assumptions-log`, `dependency-log`, `benefits-register`, `action-log`, `raci`,
 `communication-plan`, `budget`, `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`,
 `test-report`, `change-request`, `lessons-learned`, `lessons-workshop`, `retrospective`, `closure-report`, `handover`,
 `release-notes`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract` and `nda` flow continuously. A template
