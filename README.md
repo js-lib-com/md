@@ -735,8 +735,8 @@ have it, so their chapters start on a new page, while `proposal`, `business-case
 `benefits-summary`, `action-log`, `action-summary`, `risk-summary`, `raci`, `communication-plan`, `budget`,
 `resource-plan`, `resource-request`, `procurement-plan`, `quality-plan`, `test-plan`, `test-report`, `change-request`,
 `phase-gate`, `lessons-learned`, `lessons-workshop`, `retrospective`, `closure-report`, `handover`, `release-notes`,
-`incident-report`, `minimal`, `academic`, `memo`, `agenda`, `minutes`, `contract` and `nda` flow continuously. A
-template without lists, thus without numbering part, is accepted too.
+`incident-report`, `minimal`, `academic`, `memo`, `policy`, `agenda`, `minutes`, `contract`, `nda` and `sla` flow
+continuously. A template without lists, thus without numbering part, is accepted too.
 
 `revisions.md` rows are added to the template table whose Alt Text title, from Word Table Properties, is `revisions`.
 Templates without table titles, e.g. derived from the built-in one before it had the title, use their second table. A
